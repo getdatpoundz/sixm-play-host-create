@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Download, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 
+import { AudiencePaths } from "@/components/landing/AudiencePaths";
+import { FinalCta } from "@/components/landing/FinalCta";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { LauncherPreview } from "@/components/landing/LauncherPreview";
 import { Logo } from "@/components/landing/Logo";
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import {
   Accordion,
   AccordionContent,
@@ -28,14 +31,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const nav = [
-  { href: "#spela", label: "Spela" },
-  { href: "#hosta", label: "Hosta" },
-  { href: "#skapa", label: "Skapa" },
-  { href: "#sakerhet", label: "Säkerhet" },
-  { href: "#fragor", label: "Frågor" },
-];
 
 const security = [
   {
@@ -92,30 +87,7 @@ end, false)`;
 function Index() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5">
-          <a href="#top" aria-label="SIXM">
-            <Logo />
-          </a>
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Huvudmeny">
-            {nav.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className="eyebrow text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <a
-            href="#spela"
-            className="eyebrow shrink-0 border-r-4 border-primary bg-foreground px-4 py-2.5 text-background transition-colors hover:bg-primary hover:text-primary-foreground"
-          >
-            Kom igång
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="top">
         <section className="relative isolate overflow-hidden">
@@ -170,6 +142,8 @@ function Index() {
         <section className="mx-auto -mt-28 max-w-6xl px-5 lg:-mt-36">
           <LauncherPreview />
         </section>
+
+        <AudiencePaths />
 
         <section id="spela" className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
@@ -302,6 +276,8 @@ function Index() {
             ))}
           </Accordion>
         </section>
+
+        <FinalCta />
       </main>
 
       <footer className="border-t border-border">

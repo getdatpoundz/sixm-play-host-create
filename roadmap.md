@@ -1,6 +1,8 @@
 # Roadmap
 
-- [x] Använd stillbilden som bakgrund överst på sidan
-- [x] Lägg till en tydlig knapp för SIXM Launcher överst på sidan
-- [x] Förbättra landningssidan med mobilmeny, tydliga genvägar och ett starkare avslut
-- [x] Aktivera direktnedladdningen av SIXM Launcher och visa version, plattform och filstorlek
+- [x] Activate the direct SIXM Launcher download with version, platform and file size
+- [x] Link every Join Discord button to the Discord invite
+- [x] Rebuild the landing page in English from the brief: navigation, hero, How It Works, What is SIXM, launcher preview, game modes
+- [x] Add Features, Server Owners, Roadmap and FAQ sections (own wording until the rest of the brief arrives)
+- [ ] Replace own wording in game modes 2–6 and the later sections — waiting for the rest of the brief from the user
+- [ ] Swap the drawn launcher previews for real launcher screenshots — waiting for screenshots from the user

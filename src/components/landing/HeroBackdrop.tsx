@@ -4,7 +4,7 @@ export function HeroBackdrop() {
   return (
     <img
       src={heroCity}
-      alt="Regnvåt stadsgata i skymningen med en svart sportbil under palmer"
+      alt="Rain-soaked city street at dusk with a black sports car under palm trees"
       width={1792}
       height={1008}
       fetchPriority="high"

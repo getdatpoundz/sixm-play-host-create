@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Landing page sections live in `src/components/landing/`, composed in `src/routes/index.tsx`. Why: keeps the route file readable as sections grow.
+- Colors and fonts come only from the tokens and utilities in `src/styles.css`. Why: one place to restyle the brand.

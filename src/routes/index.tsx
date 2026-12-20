@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Fingerprint, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Download, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { LauncherPreview } from "@/components/landing/LauncherPreview";
@@ -139,9 +139,18 @@ function Index() {
               dina regler.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled
+                aria-describedby="launcher-download-status"
+                className="eyebrow inline-flex items-center gap-2 bg-primary px-6 py-4 text-base text-primary-foreground disabled:cursor-not-allowed"
+              >
+                <Download aria-hidden="true" className="h-5 w-5 shrink-0" />
+                Ladda ner SIXM Launcher
+              </button>
               <a
                 href="#spela"
-                className="eyebrow inline-flex items-center gap-2 bg-primary px-6 py-4 text-base text-primary-foreground transition-transform hover:-translate-y-0.5"
+                className="eyebrow inline-flex items-center gap-2 border border-foreground/40 bg-background/40 px-6 py-4 text-base backdrop-blur-sm transition-colors hover:border-foreground"
               >
                 Så funkar det <ArrowRight className="h-4 w-4" />
               </a>
@@ -152,6 +161,9 @@ function Index() {
                 Starta en server
               </a>
             </div>
+            <p id="launcher-download-status" className="mt-3 text-sm text-muted-foreground">
+              Nedladdningen är inte tillgänglig ännu.
+            </p>
           </div>
         </section>
 

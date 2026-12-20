@@ -111,15 +111,15 @@ function Index() {
               dina regler.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <button
-                type="button"
-                disabled
+              <a
+                href="https://sixm-downloads.seyedpourarya.chatgpt.site/SIXM_Van_0.15.0.zip"
+                download="SIXM_Van_0.15.0.zip"
                 aria-describedby="launcher-download-status"
-                className="eyebrow inline-flex items-center gap-2 bg-primary px-6 py-4 text-base text-primary-foreground disabled:cursor-not-allowed"
+                className="eyebrow inline-flex items-center gap-2 bg-primary px-6 py-4 text-base text-primary-foreground"
               >
                 <Download aria-hidden="true" className="h-5 w-5 shrink-0" />
                 Ladda ner SIXM Launcher
-              </button>
+              </a>
               <a
                 href="#spela"
                 className="eyebrow inline-flex items-center gap-2 border border-foreground/40 bg-background/40 px-6 py-4 text-base backdrop-blur-sm transition-colors hover:border-foreground"
@@ -134,7 +134,7 @@ function Index() {
               </a>
             </div>
             <p id="launcher-download-status" className="mt-3 text-sm text-muted-foreground">
-              Nedladdningen är inte tillgänglig ännu.
+              Alpha 0.15.0 · Windows x64 · 36,4 MB
             </p>
           </div>
         </section>

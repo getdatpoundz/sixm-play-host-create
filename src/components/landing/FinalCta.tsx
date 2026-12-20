@@ -20,15 +20,15 @@ export function FinalCta() {
             egen.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled
+            <a
+              href="https://sixm-downloads.seyedpourarya.chatgpt.site/SIXM_Van_0.15.0.zip"
+              download="SIXM_Van_0.15.0.zip"
               aria-describedby="slut-cta-nedladdning"
-              className="eyebrow inline-flex items-center gap-2 bg-primary-foreground px-6 py-4 text-base text-primary disabled:cursor-not-allowed"
+              className="eyebrow inline-flex items-center gap-2 bg-primary-foreground px-6 py-4 text-base text-primary"
             >
               <Download className="h-5 w-5" aria-hidden="true" />
               Ladda ner SIXM Launcher
-            </button>
+            </a>
             <a
               href="#spela"
               className="eyebrow inline-flex items-center gap-2 border border-primary-foreground/40 px-6 py-4 text-base transition-colors hover:bg-primary-foreground hover:text-primary"
@@ -37,7 +37,7 @@ export function FinalCta() {
             </a>
           </div>
           <p id="slut-cta-nedladdning" className="mt-3 text-sm text-primary-foreground/70">
-            Launchern kommer snart. Nedladdningen aktiveras när filen finns på plats.
+            Alpha 0.15.0 · Windows x64 · 36,4 MB
           </p>
         </div>
       </div>

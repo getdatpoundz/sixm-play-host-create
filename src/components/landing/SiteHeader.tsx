@@ -45,7 +45,7 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5">
-        <a href="#top" aria-label="SIXM home">
+        <a href="#top" aria-label="SIXM home" className="shrink-0">
           <Logo />
         </a>
         <nav className="hidden items-center gap-7 xl:flex" aria-label="Main">

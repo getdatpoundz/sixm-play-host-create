@@ -1,6 +1,7 @@
 import { Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { AccountLink } from "@/components/account/AccountLink";
 import { DiscordButton, DownloadButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
 import {
@@ -44,9 +45,9 @@ export function SiteHeader() {
           : "border-transparent bg-background/35 backdrop-blur-sm",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-5 sm:gap-6">
         <a href="#top" aria-label="SIXM home" className="shrink-0">
-          <Logo />
+          <Logo className="h-6 sm:h-7" />
         </a>
         <nav className="hidden items-center gap-7 xl:flex" aria-label="Main">
           {nav.map((item) => (
@@ -59,9 +60,10 @@ export function SiteHeader() {
             </a>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <DiscordButton size="sm" className="hidden md:inline-flex" />
-          <DownloadButton size="sm" />
+          <AccountLink compact />
+          <DownloadButton size="sm" shortOnPhones className="px-3 sm:px-4" />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button
@@ -104,6 +106,7 @@ export function SiteHeader() {
               </nav>
               <div className="grid gap-2 border-t border-border p-5">
                 <DownloadButton className="w-full" />
+                <AccountLink className="w-full" onNavigate={() => setOpen(false)} />
                 <DiscordButton className="w-full" />
               </div>
             </SheetContent>

@@ -1,0 +1,139 @@
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+
+const inputClass =
+  "h-12 rounded-none border-input bg-background px-4 text-base shadow-none focus-visible:ring-2 md:text-base";
+
+export function EmailField({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id} className="eyebrow text-xs text-foreground/80">
+        Email
+      </Label>
+      <Input
+        id={id}
+        type="email"
+        name="email"
+        autoComplete="email"
+        inputMode="email"
+        required
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={inputClass}
+      />
+    </div>
+  );
+}
+
+export function PasswordField({
+  id,
+  label,
+  value,
+  onChange,
+  autoComplete,
+  minLength,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: "current-password" | "new-password";
+  minLength?: number;
+  hint?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id} className="eyebrow text-xs text-foreground/80">
+        {label}
+      </Label>
+      <div className="relative">
+        <Input
+          id={id}
+          type={visible ? "text" : "password"}
+          name={id}
+          autoComplete={autoComplete}
+          required
+          {...(minLength ? { minLength } : {})}
+          {...(hint ? { "aria-describedby": `${id}-hint` } : {})}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className={cn(inputClass, "pr-12")}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((current) => !current)}
+          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          aria-pressed={visible}
+          className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {visible ? (
+            <EyeOff className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+      {hint ? (
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <button
+      type="submit"
+      disabled={busy}
+      className="eyebrow inline-flex w-full items-center justify-center gap-2 bg-primary px-7 py-4 text-base text-primary-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-70"
+    >
+      {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
+      {children}
+    </button>
+  );
+}
+
+export function Notice({
+  tone,
+  children,
+}: {
+  tone: "error" | "success";
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cn(
+        "border-l-2 bg-background px-4 py-3 text-sm",
+        tone === "error" ? "border-destructive text-foreground" : "border-primary text-foreground",
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function LoadingPanel({ label }: { label: string }) {
+  return (
+    <div role="status" className="flex min-h-48 items-center justify-center gap-3 text-muted-foreground">
+      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  );
+}

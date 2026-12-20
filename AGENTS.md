@@ -33,3 +33,4 @@ use the editor.
 
 - Landing page sections live in `src/components/landing/`, composed in `src/routes/index.tsx`. Why: keeps the route file readable as sections grow.
 - Colors and fonts come only from the tokens and utilities in `src/styles.css`. Why: one place to restyle the brand.
+- Sign-in state comes only from the single `AuthProvider` in `src/routes/__root.tsx` (`useAuth()`); account UI lives in `src/components/account/`, pure auth helpers in `src/lib/account.ts`. Why: one auth listener, and email-link handling must run before the auth client loads.

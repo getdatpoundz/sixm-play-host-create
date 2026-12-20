@@ -1,0 +1,288 @@
+import { Link } from "@tanstack/react-router";
+import { MailCheck } from "lucide-react";
+import { useState, type FormEvent } from "react";
+
+import { useAuth } from "@/components/account/AuthProvider";
+import { EmailField, Notice, PasswordField, SubmitButton } from "@/components/account/Fields";
+import { supabase } from "@/integrations/supabase/client";
+import { MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase } from "@/lib/account";
+import { cn } from "@/lib/utils";
+
+export type AuthMode = "signin" | "signup" | "forgot";
+
+function redirectTo(path: string) {
+  return `${authRedirectBase(window.location.hostname, window.location.origin)}${path}`;
+}
+
+const tabClass =
+  "eyebrow flex-1 border-b-2 px-2 pb-3 text-center text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+
+export function AuthForms({ mode }: { mode: AuthMode }) {
+  const { linkError, clearLinkError } = useAuth();
+  const [email, setEmail] = useState("");
+
+  return (
+    <div className="grid gap-6">
+      {mode === "forgot" ? null : (
+        <nav aria-label="Account" className="flex gap-2">
+          <Link
+            to="/account"
+            aria-current={mode === "signin" ? "page" : undefined}
+            className={cn(
+              tabClass,
+              mode === "signin"
+                ? "border-primary text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground",
+            )}
+          >
+            Sign in
+          </Link>
+          <Link
+            to="/account"
+            search={{ mode: "signup" }}
+            aria-current={mode === "signup" ? "page" : undefined}
+            className={cn(
+              tabClass,
+              mode === "signup"
+                ? "border-primary text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground",
+            )}
+          >
+            Create account
+          </Link>
+        </nav>
+      )}
+      {linkError ? <Notice tone="error">{linkError}</Notice> : null}
+      {mode === "signin" ? (
+        <SignInForm key="signin" email={email} setEmail={setEmail} onSubmit={clearLinkError} />
+      ) : mode === "signup" ? (
+        <SignUpForm key="signup" email={email} setEmail={setEmail} onSubmit={clearLinkError} />
+      ) : (
+        <ForgotForm key="forgot" email={email} setEmail={setEmail} onSubmit={clearLinkError} />
+      )}
+    </div>
+  );
+}
+
+type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: () => void };
+
+function SignInForm({ email, setEmail, onSubmit }: FormProps) {
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [resent, setResent] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    onSubmit();
+    setBusy(true);
+    setError(null);
+    setResent(false);
+    setUnconfirmed(false);
+    try {
+      const { error: failure } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (failure) {
+        setError(authErrorMessage(failure));
+        setUnconfirmed(failure.code === "email_not_confirmed");
+      }
+    } catch (failure) {
+      setError(authErrorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resend() {
+    setBusy(true);
+    try {
+      const { error: failure } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: redirectTo("/account") },
+      });
+      if (failure) {
+        setError(authErrorMessage(failure));
+      } else {
+        setError(null);
+        setUnconfirmed(false);
+        setResent(true);
+      }
+    } catch (failure) {
+      setError(authErrorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-5" noValidate={false}>
+      <EmailField id="signin-email" value={email} onChange={setEmail} />
+      <PasswordField
+        id="signin-password"
+        label="Password"
+        value={password}
+        onChange={setPassword}
+        autoComplete="current-password"
+      />
+      {error ? (
+        <Notice tone="error">
+          <p>{error}</p>
+          {unconfirmed ? (
+            <button
+              type="button"
+              onClick={resend}
+              disabled={busy}
+              className="mt-2 font-medium text-primary underline underline-offset-4 hover:text-foreground"
+            >
+              Send the confirmation email again
+            </button>
+          ) : null}
+        </Notice>
+      ) : null}
+      {resent ? (
+        <Notice tone="success">
+          We sent a new confirmation email. Open the link in it, then sign in.
+        </Notice>
+      ) : null}
+      <SubmitButton busy={busy}>{busy ? "Signing in" : "Sign in"}</SubmitButton>
+      <Link
+        to="/account"
+        search={{ mode: "forgot" }}
+        className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
+      >
+        Forgot your password?
+      </Link>
+    </form>
+  );
+}
+
+function SignUpForm({ email, setEmail, onSubmit }: FormProps) {
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    onSubmit();
+    setError(null);
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const address = email.trim();
+      const { data, error: failure } = await supabase.auth.signUp({
+        email: address,
+        password,
+        options: { emailRedirectTo: redirectTo("/account") },
+      });
+      if (failure) setError(authErrorMessage(failure));
+      // With email confirmation on there is no session yet: the visitor is not signed in.
+      else if (!data.session) setSentTo(address);
+    } catch (failure) {
+      setError(authErrorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <div role="status" className="grid gap-4">
+        <MailCheck className="h-8 w-8 text-primary" aria-hidden="true" />
+        <h2 className="display text-3xl">Check your email</h2>
+        <p className="text-foreground/80">
+          We sent a confirmation link to <span className="break-all font-medium text-foreground">{sentTo}</span>.
+          Open it to activate your account, then sign in. If this email already has an account,
+          sign in or reset your password instead.
+        </p>
+        <Link
+          to="/account"
+          className="justify-self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground"
+        >
+          Go to sign in
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-5">
+      <EmailField id="signup-email" value={email} onChange={setEmail} />
+      <PasswordField
+        id="signup-password"
+        label="Password"
+        value={password}
+        onChange={setPassword}
+        autoComplete="new-password"
+        minLength={MIN_PASSWORD_LENGTH}
+        hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+      />
+      {error ? <Notice tone="error">{error}</Notice> : null}
+      <SubmitButton busy={busy}>{busy ? "Creating account" : "Create account"}</SubmitButton>
+      <p className="text-sm text-muted-foreground">
+        We only ask for an email and a password. You confirm your email before the first sign-in.
+      </p>
+    </form>
+  );
+}
+
+function ForgotForm({ email, setEmail, onSubmit }: FormProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    onSubmit();
+    setBusy(true);
+    setError(null);
+    try {
+      const address = email.trim();
+      const { error: failure } = await supabase.auth.resetPasswordForEmail(address, {
+        redirectTo: redirectTo("/reset-password"),
+      });
+      if (failure) setError(authErrorMessage(failure));
+      else setSentTo(address);
+    } catch (failure) {
+      setError(authErrorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-5">
+      <div>
+        <h2 className="display text-3xl">Reset your password</h2>
+        <p className="mt-2 text-foreground/80">
+          Enter your account email and we will send you a link to choose a new password.
+        </p>
+      </div>
+      {sentTo ? (
+        <Notice tone="success">
+          If an account exists for <span className="break-all font-medium">{sentTo}</span>, a reset
+          link is on its way. It can be used once.
+        </Notice>
+      ) : (
+        <form onSubmit={submit} className="grid gap-5">
+          <EmailField id="forgot-email" value={email} onChange={setEmail} />
+          {error ? <Notice tone="error">{error}</Notice> : null}
+          <SubmitButton busy={busy}>{busy ? "Sending" : "Send reset link"}</SubmitButton>
+        </form>
+      )}
+      <Link
+        to="/account"
+        className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
+      >
+        Back to sign in
+      </Link>
+    </div>
+  );
+}

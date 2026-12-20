@@ -6,3 +6,4 @@
 - [x] Add Features, Server Owners, Roadmap and FAQ sections (own wording until the rest of the brief arrives)
 - [ ] Replace own wording in game modes 2–6 and the later sections — waiting for the rest of the brief from the user
 - [ ] Swap the drawn launcher previews for real launcher screenshots — waiting for screenshots from the user
+- [x] Add shared email and password accounts: Sign in / Account in the header, /account, forgot password and /reset-password

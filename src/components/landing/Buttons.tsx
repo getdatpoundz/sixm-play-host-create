@@ -25,17 +25,21 @@ export function DownloadButton({
   size = "lg",
   tone = "primary",
   describedBy,
+  shortOnPhones = false,
   className,
 }: {
   size?: Size;
   tone?: "primary" | "inverse";
   describedBy?: string;
+  /** Shows just "Download" on narrow phones so the header fits; the full name stays for screen readers. */
+  shortOnPhones?: boolean;
   className?: string;
 }) {
   return (
     <a
       href={DOWNLOAD_URL}
       download={DOWNLOAD_FILE}
+      {...(shortOnPhones ? { "aria-label": "Download SIXM" } : {})}
       {...(describedBy ? { "aria-describedby": describedBy } : {})}
       className={cn(
         base,
@@ -47,7 +51,13 @@ export function DownloadButton({
       )}
     >
       <Download aria-hidden="true" className={size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
-      Download SIXM
+      {shortOnPhones ? (
+        <span>
+          Download<span className="hidden sm:inline"> SIXM</span>
+        </span>
+      ) : (
+        "Download SIXM"
+      )}
     </a>
   );
 }

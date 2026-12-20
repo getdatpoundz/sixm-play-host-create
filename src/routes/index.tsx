@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 
-import heroCity from "@/assets/hero-city.jpg";
+import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { LauncherPreview } from "@/components/landing/LauncherPreview";
 import { Logo } from "@/components/landing/Logo";
 import {
@@ -119,14 +119,7 @@ function Index() {
 
       <main id="top">
         <section className="relative isolate overflow-hidden">
-          <img
-            src={heroCity}
-            alt="Regnvåt stadsgata i skymningen med en svart sportbil under palmer"
-            width={1792}
-            height={1008}
-            fetchPriority="high"
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
-          />
+          <HeroBackdrop />
           <div className="hero-fade absolute inset-0 -z-10" />
           <div className="absolute inset-0 -z-10 bg-background/60 md:hidden" />
           <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-background to-transparent" />

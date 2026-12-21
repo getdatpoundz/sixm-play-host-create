@@ -37,3 +37,4 @@ use the editor.
 - Marketplace: UI in `src/components/marketplace/`, shared rules in `src/lib/marketplace.ts`, logic in `src/lib/marketplace.server.ts` behind `src/lib/marketplace.functions.ts`. Every marketplace write goes through those server functions; the browser only reads (and uploads files to its own storage folder). Why: review status and roles must never be settable by a client, including the launcher.
 
 - Documentation topics live in `src/lib/documentation.ts`, shared by the navigation and `/docs`. Why: guide titles, anchors and release status stay consistent.
+- Public pages build their head tags with `pageHead()` from `src/lib/seo.ts` (fixed site address, canonical on leaf routes only); every route sets `staticData.sitemap`. Why: one canonical address and a sitemap that follows the router.

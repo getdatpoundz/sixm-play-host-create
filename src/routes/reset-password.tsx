@@ -12,6 +12,7 @@ const title = "Choose a new password — SIXM";
 const description = "Choose a new password for your SIXM account using the link from your email.";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title },

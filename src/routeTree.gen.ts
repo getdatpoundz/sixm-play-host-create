@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
 import { Route as MarketplaceDashboardRouteImport } from './routes/marketplace.dashboard'
@@ -38,6 +39,11 @@ const DocsRoute = DocsRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/docs'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/docs'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/docs'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   DocsRoute: typeof DocsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   MarketplaceSlugRoute: typeof MarketplaceSlugRoute
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
   MarketplacePublishRoute: typeof MarketplacePublishRoute
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marketplace/': {
@@ -240,6 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   DocsRoute: DocsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   MarketplaceSlugRoute: MarketplaceSlugRoute,
   MarketplaceDashboardRoute: MarketplaceDashboardRoute,
   MarketplacePublishRoute: MarketplacePublishRoute,

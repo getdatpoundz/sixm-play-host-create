@@ -16,7 +16,11 @@ const faq = [
   },
   {
     q: "What is SIXM?",
-    a: "SIXM is an independent multiplayer platform under development for GTA VI, designed for players, server owners and developers. Account registration is open; launcher downloads are coming soon.",
+    a: "SIXM is an independent GTA 6 (GTA VI) multiplayer platform under development, designed for players, server owners and developers. The goals are Free Roam with friends, custom roleplay servers and community scripts in one launcher. Account registration is open; launcher downloads are coming soon.",
+  },
+  {
+    q: "Is SIXM like FiveM for GTA 6?",
+    a: "SIXM aims to bring custom multiplayer servers, scripts and one launcher to GTA VI, the kind of community multiplayer FiveM players know from GTA V. SIXM is an independent project and is not affiliated with FiveM. A FiveM import tool is in testing to help server owners adapt existing setups.",
   },
   {
     q: "Is SIXM affiliated with Rockstar Games?",

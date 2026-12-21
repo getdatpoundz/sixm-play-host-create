@@ -9,7 +9,7 @@ const modes = [
   },
   {
     title: "Roleplay",
-    text: "Choose a career and help shape a community-driven world.",
+    text: "Choose a career and help shape a community-driven GTA 6 roleplay (RP) world.",
     status: "Planned",
   },
   {

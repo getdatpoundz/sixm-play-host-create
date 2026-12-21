@@ -11,6 +11,7 @@ import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { getDashboard } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/marketplace/dashboard")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "My scripts — SIXM Script Marketplace" },

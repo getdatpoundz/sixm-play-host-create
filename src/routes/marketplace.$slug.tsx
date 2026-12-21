@@ -12,6 +12,7 @@ import { fieldClass, outlineButton, primaryButton } from "@/components/marketpla
 import { Textarea } from "@/components/ui/textarea";
 import { formatBytes, formatDate } from "@/lib/marketplace";
 import { getScript, reportScript } from "@/lib/marketplace.functions";
+import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const scriptOptions = (slug: string) =>
@@ -25,22 +26,18 @@ const scriptOptions = (slug: string) =>
   });
 
 export const Route = createFileRoute("/marketplace/$slug")({
+  staticData: { sitemap: true },
   loader: ({ context, params }) => context.queryClient.ensureQueryData(scriptOptions(params.slug)),
   head: ({ loaderData }) => {
     if (!loaderData) {
       return { meta: [{ title: "Script — SIXM Script Marketplace" }, { name: "robots", content: "noindex" }] };
     }
-    const title = `${loaderData.title} — SIXM Script Marketplace`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: loaderData.summary },
-        { property: "og:title", content: title },
-        { property: "og:description", content: loaderData.summary },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary" },
-      ],
-    };
+    return pageHead({
+      title: `${loaderData.title} — GTA 6 Server Script | SIXM Marketplace`,
+      description: loaderData.summary,
+      path: `/marketplace/${loaderData.slug}`,
+      type: "article",
+    });
   },
   errorComponent: ScriptError,
   notFoundComponent: ScriptMissing,

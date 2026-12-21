@@ -14,6 +14,7 @@ import { getReviewQueue, removeScript, resolveReport, reviewVersion } from "@/li
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/marketplace/review")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Review scripts — SIXM Script Marketplace" },

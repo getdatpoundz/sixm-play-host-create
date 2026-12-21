@@ -3,16 +3,15 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { DiscordButton } from "@/components/landing/Buttons";
 import { documentationGroups } from "@/lib/documentation";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/docs")({
-  head: () => ({ meta: [
-    { title: "SIXM Documentation — Play, host and create scripts" },
-    { name: "description", content: "SIXM account and script marketplace guides, launcher release status, hosting plans and FiveM import guidance." },
-    { property: "og:title", content: "SIXM Documentation" },
-    { property: "og:description", content: "Confirmed guides and development status for players, server owners and creators." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  staticData: { sitemap: true },
+  head: () => pageHead({
+    title: "SIXM Docs — Play, Host a GTA 6 Server & Create Scripts",
+    description: "SIXM documentation: account and script marketplace guides, launcher status, GTA 6 (GTA VI) server hosting plans and FiveM server import guidance.",
+    path: "/docs",
+  }),
   component: DocumentationPage,
 });
 

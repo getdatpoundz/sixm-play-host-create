@@ -20,22 +20,15 @@ import { fieldClass, primaryButton } from "@/components/marketplace/styles";
 import { Input } from "@/components/ui/input";
 import { displayNameSchema, firstIssue, listingSchema, versionSchema } from "@/lib/marketplace";
 import { createScript, getDashboard } from "@/lib/marketplace.functions";
+import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-const title = "Publish a script — SIXM Script Marketplace";
-const description = "Share your custom script with SIXM server owners. Upload a .zip, describe it and SIXM reviews it before it is listed.";
+const title = "Publish a GTA 6 Server Script — SIXM Script Marketplace";
+const description = "Share your custom GTA 6 (GTA VI) server script with SIXM server owners. Upload a .zip, describe it and SIXM reviews it before it is listed.";
 
 export const Route = createFileRoute("/marketplace/publish")({
-  head: () => ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  staticData: { sitemap: false },
+  head: () => pageHead({ title, description, path: "/marketplace/publish" }),
   component: PublishPage,
 });
 

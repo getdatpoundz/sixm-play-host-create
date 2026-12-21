@@ -13,7 +13,7 @@ export function Hero() {
               The next generation of <span className="text-primary">GTA VI</span> multiplayer.
             </h1>
             <p className="mt-7 max-w-lg text-lg text-foreground/80 sm:text-xl">
-              The launcher is ready. We’re now refining multiplayer networking to keep player movement
+              SIXM is an independent multiplayer platform for GTA 6. The launcher is ready. We’re now refining multiplayer networking to keep player movement
               and shared gameplay in sync across clients and hosted servers. Public servers and
               launcher downloads come next.
             </p>

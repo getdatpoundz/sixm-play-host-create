@@ -36,7 +36,7 @@ export function ServerOwners() {
             id="server-owners-title"
           >
             After public servers and launcher downloads open, the next step is giving you the tools
-            to build your own server or bring over a FiveM setup. Choose your scripts, menus and economy.
+            to build your own GTA 6 server or bring over a FiveM setup. Choose your scripts, menus and economy.
           </SectionHeading>
           <div className="mt-9 flex flex-wrap gap-3">
             <DiscordButton />

@@ -10,11 +10,12 @@ import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { Input } from "@/components/ui/input";
 import { CATEGORIES, PAGE_SIZE, isCategory } from "@/lib/marketplace";
 import { listScripts } from "@/lib/marketplace.functions";
+import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-const title = "SIXM Script Marketplace — free scripts for your server";
+const title = "Free GTA 6 Server Scripts — SIXM Script Marketplace";
 const description =
-  "Browse free custom scripts made by the SIXM community, reviewed by SIXM before they are listed. Download them for your server or publish your own.";
+  "Browse free custom scripts for SIXM GTA 6 (GTA VI) multiplayer servers, reviewed by SIXM before listing. Download them for your server or publish your own.";
 
 const searchSchema = z.object({
   q: z.string().default("").catch(""),
@@ -31,20 +32,12 @@ const listOptions = (filters: Filters) =>
   });
 
 export const Route = createFileRoute("/marketplace/")({
+  staticData: { sitemap: true },
   validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams({ q: "", category: "", page: 1 })] },
   loaderDeps: ({ search }) => ({ q: search.q, category: search.category, page: search.page }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(listOptions(deps)),
-  head: () => ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => pageHead({ title, description, path: "/marketplace" }),
   errorComponent: MarketplaceError,
   notFoundComponent: () => (
     <MarketplaceShell>

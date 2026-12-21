@@ -23,6 +23,7 @@ import { firstIssue, formatBytes, formatDate, listingSchema, versionSchema, type
 import { addVersion, getOwnScript, setPublished, updateScript } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/marketplace/edit/$scriptId")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Manage script — SIXM Script Marketplace" },

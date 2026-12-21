@@ -5,26 +5,19 @@ import { AccountShell } from "@/components/account/AccountShell";
 import { AuthForms } from "@/components/account/AuthForms";
 import { useAuth } from "@/components/account/AuthProvider";
 import { LoadingPanel } from "@/components/account/Fields";
+import { pageHead } from "@/lib/seo";
 
-const title = "Your SIXM account — sign in or create an account";
+const title = "SIXM Account — Sign In or Register for GTA 6 Multiplayer";
 const description =
-  "Sign in to your SIXM account or create one with an email and password. One account for joinsixm.com and the SIXM launcher.";
+  "Sign in or register a free SIXM account with your email and password. One account for joinsixm.com and the SIXM launcher for GTA 6 (GTA VI) multiplayer.";
 
 export const Route = createFileRoute("/account")({
   validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "forgot" } => {
     const mode = search["mode"];
     return mode === "signup" || mode === "forgot" ? { mode } : {};
   },
-  head: () => ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  staticData: { sitemap: false },
+  head: () => pageHead({ title, description, path: "/account" }),
   component: AccountPage,
 });
 

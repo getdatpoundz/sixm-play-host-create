@@ -1,4 +1,5 @@
 import type { User } from "@supabase/supabase-js";
+import { Link } from "@tanstack/react-router";
 import { BadgeCheck, LogOut, Loader2 } from "lucide-react";
 import { useState } from "react";
 
@@ -37,6 +38,23 @@ export function AccountPanel({ user }: { user: User }) {
         This is your SIXM account. Sign-in from the SIXM launcher is planned for an upcoming
         release and will use the same email and password.
       </p>
+      <div className="grid gap-3 border-t border-border pt-6">
+        <p className="eyebrow text-xs text-muted-foreground">Script Marketplace</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Link
+            to="/marketplace/dashboard"
+            className="eyebrow inline-flex items-center justify-center border border-foreground/40 px-4 py-3 text-sm text-foreground transition-colors hover:border-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            My scripts & library
+          </Link>
+          <Link
+            to="/marketplace"
+            className="eyebrow inline-flex items-center justify-center border border-foreground/40 px-4 py-3 text-sm text-foreground transition-colors hover:border-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Browse scripts
+          </Link>
+        </div>
+      </div>
       <div className="grid gap-3">
         <DownloadButton className="w-full" describedBy="account-release" />
         <ReleaseMeta id="account-release" />

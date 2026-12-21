@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 import { Logo } from "@/components/landing/Logo";
 
 const links = [
@@ -24,6 +26,9 @@ export function SiteFooter() {
                 {link.label}
               </a>
             ))}
+            <Link to="/marketplace" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
+              Script Marketplace
+            </Link>
           </nav>
           <p className="max-w-2xl text-sm text-muted-foreground">
             SIXM is an independent project and is not affiliated with, endorsed by or sponsored

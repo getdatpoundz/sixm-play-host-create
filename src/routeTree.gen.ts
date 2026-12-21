@@ -12,6 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
+import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
+import { Route as MarketplaceDashboardRouteImport } from './routes/marketplace.dashboard'
+import { Route as MarketplacePublishRouteImport } from './routes/marketplace.publish'
+import { Route as MarketplaceReviewRouteImport } from './routes/marketplace.review'
+import { Route as MarketplaceEditScriptIdRouteImport } from './routes/marketplace.edit.$scriptId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +34,117 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
+  id: '/marketplace/',
+  path: '/marketplace/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceSlugRoute = MarketplaceSlugRouteImport.update({
+  id: '/marketplace/$slug',
+  path: '/marketplace/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceDashboardRoute = MarketplaceDashboardRouteImport.update({
+  id: '/marketplace/dashboard',
+  path: '/marketplace/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplacePublishRoute = MarketplacePublishRouteImport.update({
+  id: '/marketplace/publish',
+  path: '/marketplace/publish',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceReviewRoute = MarketplaceReviewRouteImport.update({
+  id: '/marketplace/review',
+  path: '/marketplace/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceEditScriptIdRoute = MarketplaceEditScriptIdRouteImport.update({
+  id: '/marketplace/edit/$scriptId',
+  path: '/marketplace/edit/$scriptId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/marketplace/$slug': typeof MarketplaceSlugRoute
+  '/marketplace/dashboard': typeof MarketplaceDashboardRoute
+  '/marketplace/publish': typeof MarketplacePublishRoute
+  '/marketplace/review': typeof MarketplaceReviewRoute
+  '/marketplace/': typeof MarketplaceIndexRoute
+  '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/marketplace/$slug': typeof MarketplaceSlugRoute
+  '/marketplace/dashboard': typeof MarketplaceDashboardRoute
+  '/marketplace/publish': typeof MarketplacePublishRoute
+  '/marketplace/review': typeof MarketplaceReviewRoute
+  '/marketplace': typeof MarketplaceIndexRoute
+  '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/marketplace/$slug': typeof MarketplaceSlugRoute
+  '/marketplace/dashboard': typeof MarketplaceDashboardRoute
+  '/marketplace/publish': typeof MarketplacePublishRoute
+  '/marketplace/review': typeof MarketplaceReviewRoute
+  '/marketplace/': typeof MarketplaceIndexRoute
+  '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account' | '/reset-password'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/reset-password'
+    | '/marketplace/$slug'
+    | '/marketplace/dashboard'
+    | '/marketplace/publish'
+    | '/marketplace/review'
+    | '/marketplace/'
+    | '/marketplace/edit/$scriptId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account' | '/reset-password'
-  id: '__root__' | '/' | '/account' | '/reset-password'
+  to:
+    | '/'
+    | '/account'
+    | '/reset-password'
+    | '/marketplace/$slug'
+    | '/marketplace/dashboard'
+    | '/marketplace/publish'
+    | '/marketplace/review'
+    | '/marketplace'
+    | '/marketplace/edit/$scriptId'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/reset-password'
+    | '/marketplace/$slug'
+    | '/marketplace/dashboard'
+    | '/marketplace/publish'
+    | '/marketplace/review'
+    | '/marketplace/'
+    | '/marketplace/edit/$scriptId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  MarketplaceSlugRoute: typeof MarketplaceSlugRoute
+  MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
+  MarketplacePublishRoute: typeof MarketplacePublishRoute
+  MarketplaceReviewRoute: typeof MarketplaceReviewRoute
+  MarketplaceIndexRoute: typeof MarketplaceIndexRoute
+  MarketplaceEditScriptIdRoute: typeof MarketplaceEditScriptIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +170,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/marketplace/': {
+      id: '/marketplace/'
+      path: '/marketplace'
+      fullPath: '/marketplace/'
+      preLoaderRoute: typeof MarketplaceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/$slug': {
+      id: '/marketplace/$slug'
+      path: '/marketplace/$slug'
+      fullPath: '/marketplace/$slug'
+      preLoaderRoute: typeof MarketplaceSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/dashboard': {
+      id: '/marketplace/dashboard'
+      path: '/marketplace/dashboard'
+      fullPath: '/marketplace/dashboard'
+      preLoaderRoute: typeof MarketplaceDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/publish': {
+      id: '/marketplace/publish'
+      path: '/marketplace/publish'
+      fullPath: '/marketplace/publish'
+      preLoaderRoute: typeof MarketplacePublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/review': {
+      id: '/marketplace/review'
+      path: '/marketplace/review'
+      fullPath: '/marketplace/review'
+      preLoaderRoute: typeof MarketplaceReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/edit/$scriptId': {
+      id: '/marketplace/edit/$scriptId'
+      path: '/marketplace/edit/$scriptId'
+      fullPath: '/marketplace/edit/$scriptId'
+      preLoaderRoute: typeof MarketplaceEditScriptIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +219,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  MarketplaceSlugRoute: MarketplaceSlugRoute,
+  MarketplaceDashboardRoute: MarketplaceDashboardRoute,
+  MarketplacePublishRoute: MarketplacePublishRoute,
+  MarketplaceReviewRoute: MarketplaceReviewRoute,
+  MarketplaceIndexRoute: MarketplaceIndexRoute,
+  MarketplaceEditScriptIdRoute: MarketplaceEditScriptIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

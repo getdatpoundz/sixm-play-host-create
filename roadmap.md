@@ -8,3 +8,8 @@
 - [ ] Replace own wording in game modes 2–6 and the later sections — waiting for the rest of the brief from the user
 - [ ] Swap the drawn launcher previews for real launcher screenshots — waiting for screenshots from the user
 - [x] Add shared email and password accounts: Sign in / Account in the header, /account, forgot password and /reset-password
+- [x] Script marketplace: browse, search and script pages for approved free scripts
+- [x] Creators publish scripts and new versions as ZIP uploads; members download and keep a library
+- [x] Admin review before listing, reports and removal (admin: seyedpour.arya@gmail.com)
+- [ ] Optional screenshots on script listings — not built yet
+- [ ] Paid scripts — later step, decided by the user; payout model to confirm first

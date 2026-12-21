@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -59,6 +60,9 @@ export function SiteHeader() {
               {item.label}
             </a>
           ))}
+          <Link to="/marketplace" className="eyebrow text-foreground/75 transition-colors hover:text-primary">
+            Marketplace
+          </Link>
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <DiscordButton size="sm" className="hidden md:inline-flex" />
@@ -97,12 +101,20 @@ export function SiteHeader() {
                       destination.current = item.href;
                       setOpen(false);
                     }}
-                    className="flex items-center justify-between border-b border-border px-3 py-4 transition-colors last:border-b-0 hover:text-primary"
+                    className="flex items-center justify-between border-b border-border px-3 py-4 transition-colors hover:text-primary"
                   >
                     <span className="display text-3xl">{item.label}</span>
                     <span className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
                   </a>
                 ))}
+                <Link
+                  to="/marketplace"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-between px-3 py-4 transition-colors hover:text-primary"
+                >
+                  <span className="display text-3xl">Marketplace</span>
+                  <span className="font-mono text-xs text-muted-foreground">0{nav.length + 1}</span>
+                </Link>
               </nav>
               <div className="grid gap-2 border-t border-border p-5">
                 <RegistrationButton className="w-full" onNavigate={() => setOpen(false)} />

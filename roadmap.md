@@ -1,6 +1,25 @@
 # Roadmap
 
-- [x] Rebuild the landing page around status, launcher, real marketplace scripts and interactive Play / Host / Create paths
-- [ ] Replace the drawn launcher previews with real launcher screenshots — waiting for screenshots from the user
-- [ ] Add optional screenshots to script listings — not built yet
-- [ ] Add paid scripts later — payout model and owner approval required first
+- [x] Add the confirmed Rust, Lua 5.4, JavaScript, HTML5, CSS, MariaDB and Windows technology strip below the hero, sliding left with pause and reduced-motion support
+
+- [x] Replace the opening with a dark-blue brand panel, remove generated pictures and prioritize registration
+- [x] Make all launcher downloads unavailable with Download soon messaging
+- [x] Link every Join Discord button to the Discord invite
+- [x] Rebuild the landing page in English from the brief: navigation, hero, How It Works, What is SIXM, launcher preview, game modes
+- [x] Add Features, Server Owners, Roadmap and FAQ sections (own wording until the rest of the brief arrives)
+- [ ] Replace own wording in game modes 2–6 and the later sections — waiting for the rest of the brief from the user
+- [ ] Swap the drawn launcher previews for real launcher screenshots — waiting for screenshots from the user
+- [x] Add shared email and password accounts: Sign in / Account in the header, /account, forgot password and /reset-password
+- [x] Script marketplace: browse, search and script pages for approved free scripts
+- [x] Creators publish scripts and new versions as ZIP uploads; members download and keep a library
+- [x] Admin review before listing, reports and removal (admin: seyedpour.arya@gmail.com)
+- [ ] Optional screenshots on script listings — not built yet
+- [ ] Paid scripts — later step, decided by the user; payout model to confirm first
+
+- [x] Align landing copy with the uploaded concept trailer and distinguish website features from multiplayer plans
+- [x] Align the roadmap and feature status with owner-provided official Discord copy
+- [x] Add developer and creator recruitment with Discord channel instructions and privacy guidance
+
+- [x] Reflect the completed launcher, current networking synchronization work and public-server/download launch sequence across the landing page
+
+- [x] Add collapsible Documentation navigation and real guides with clear public-release status

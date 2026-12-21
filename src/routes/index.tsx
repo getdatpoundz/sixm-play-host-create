@@ -1,12 +1,15 @@
-import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { AudiencePaths } from "@/components/landing/AudiencePaths";
 import { Contribute } from "@/components/landing/Contribute";
 import { Faq } from "@/components/landing/Faq";
 import { Features } from "@/components/landing/Features";
+import { FinalCta } from "@/components/landing/FinalCta";
 import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LauncherShowcase } from "@/components/landing/LauncherShowcase";
-import { MarketplaceSpotlight, marketplaceSpotlightOptions } from "@/components/landing/MarketplaceSpotlight";
+import { Roadmap } from "@/components/landing/Roadmap";
+import { ServerOwners } from "@/components/landing/ServerOwners";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { TechnologyStrip } from "@/components/landing/TechnologyStrip";
@@ -46,13 +49,10 @@ const description =
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  loader: ({ context }) => context.queryClient.ensureQueryData(marketplaceSpotlightOptions),
   head: () => ({
     ...pageHead({ title, description, path: "/", card: "summary_large_image" }),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(structuredData) }],
   }),
-  errorComponent: HomeError,
-  notFoundComponent: HomeNotFound,
   component: Index,
 });
 
@@ -63,45 +63,17 @@ function Index() {
       <main id="top">
         <Hero />
         <TechnologyStrip />
-        <Features />
-        <LauncherShowcase />
-        <MarketplaceSpotlight />
+        <HowItWorks />
         <AudiencePaths />
+        <LauncherShowcase />
+        <Features />
+        <ServerOwners />
+        <Roadmap />
         <Contribute />
         <Faq />
+        <FinalCta />
       </main>
       <SiteFooter />
     </div>
-  );
-}
-
-function HomeError({ reset }: ErrorComponentProps) {
-  const router = useRouter();
-  return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col items-start justify-center px-5 py-24">
-      <p className="eyebrow text-primary">SIXM</p>
-      <h1 className="display mt-4 text-6xl">The page could not load.</h1>
-      <p className="mt-5 text-lg text-muted-foreground">Something went wrong while loading the latest marketplace scripts.</p>
-      <button
-        type="button"
-        className="eyebrow mt-8 bg-primary px-6 py-3.5 text-primary-foreground"
-        onClick={() => {
-          void router.invalidate();
-          reset();
-        }}
-      >
-        Try again
-      </button>
-    </main>
-  );
-}
-
-function HomeNotFound() {
-  return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col items-start justify-center px-5 py-24">
-      <p className="eyebrow text-primary">SIXM</p>
-      <h1 className="display mt-4 text-6xl">Page not found.</h1>
-      <Link to="/" className="eyebrow mt-8 border border-foreground/40 px-6 py-3.5 hover:border-primary hover:text-primary">Back to SIXM</Link>
-    </main>
   );
 }

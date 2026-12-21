@@ -3,10 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { Logo } from "@/components/landing/Logo";
 
 const links = [
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#features", label: "Features" },
-  { href: "#server-owners", label: "Server Owners" },
-  { href: "#roadmap", label: "Roadmap" },
+  { href: "#features", label: "Status" },
+  { href: "#launcher", label: "Launcher" },
+  { href: "#marketplace-spotlight", label: "Marketplace" },
+  { href: "#platform", label: "Play · Host · Create" },
+  { href: "#contribute", label: "Community" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -18,22 +19,14 @@ export function SiteFooter() {
         <div className="grid gap-6">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3">
             {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary"
-              >
+              <a key={link.href} href={link.href} className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
                 {link.label}
               </a>
             ))}
-            <Link to="/marketplace" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
-              Script Marketplace
-            </Link>
+            <Link to="/marketplace" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">Browse scripts</Link>
           </nav>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            SIXM is an independent project and is not affiliated with, endorsed by or sponsored
-            by Rockstar Games or Take-Two Interactive. All trademarks belong to their respective
-            owners. GTA VI game files are not included.
+            SIXM is an independent project and is not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive. All trademarks belong to their respective owners. GTA VI game files are not included.
           </p>
         </div>
       </div>

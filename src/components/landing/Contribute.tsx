@@ -1,35 +1,51 @@
-import { ArrowUpRight } from "lucide-react";
+import { Code2, Video } from "lucide-react";
 
-import { DiscordButton } from "@/components/landing/Buttons";
-import { SectionHeading } from "@/components/landing/SectionHeading";
+import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 
 export function Contribute() {
   return (
-    <section id="contribute" aria-labelledby="contribute-title" className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-5 py-24 sm:py-32">
-        <SectionHeading eyebrow="Build SIXM with us" title="Developers & creators wanted." id="contribute-title">
-          Help build an independent multiplayer platform for GTA VI, or help tell its story.
-        </SectionHeading>
-        <div className="mt-12 grid border-t border-border md:grid-cols-2">
-          <article className="border-b border-border py-8 md:border-b-0 md:border-r md:pr-12">
-            <p className="eyebrow text-primary">01 / Developers</p>
-            <h3 className="display mt-5 text-4xl">Help shape what comes next.</h3>
-            <p className="mt-5 text-lg text-muted-foreground">Enjoy C++, game networking, Lua or building tools for server owners? We’re actively looking for people like you.</p>
-            <p className="mt-5 leading-relaxed text-foreground/85">In <span className="font-mono text-primary">dev-talk</span>, share one project you’ve worked on and which part of SIXM you’d like to help build. A public repo or short demo is welcome.</p>
-          </article>
-          <article className="py-8 md:pl-12">
-            <p className="eyebrow text-primary">02 / YouTubers, streamers & influencers</p>
-            <h3 className="display mt-5 text-4xl">Tell the SIXM story.</h3>
-            <p className="mt-5 text-lg text-muted-foreground">Want to film a first look, interview the team or follow a playtest?</p>
-            <p className="mt-5 leading-relaxed text-foreground/85">On Discord, open <strong>Channels & Roles</strong> and select <strong>Make videos or stream</strong> to unlock <span className="font-mono text-primary">creator-collabs</span>. Share your channel and one video idea there.</p>
-          </article>
-        </div>
-        <div className="mt-8 flex flex-col items-start justify-between gap-6 border-t border-border pt-8 sm:flex-row sm:items-center">
-          <div className="max-w-xl">
-            <p className="text-sm text-muted-foreground">Please keep private contact details out of your post.</p>
-            <p className="mt-2 text-sm text-muted-foreground">Visit <span className="font-mono text-foreground">preview</span> for first looks and <span className="font-mono text-foreground">feedback</span> for suggestions.</p>
+    <section id="contribute" aria-labelledby="contribute-title" className="px-4 pb-4 sm:px-6 sm:pb-6">
+      <div className="mx-auto grid max-w-[88rem] bg-primary text-primary-foreground lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+        <div className="flex flex-col justify-between px-6 py-14 sm:px-10 sm:py-20 lg:px-14">
+          <div>
+            <p className="eyebrow">Build SIXM with us</p>
+            <h2 id="contribute-title" className="display mt-5 max-w-2xl text-6xl sm:text-8xl">
+              Be there from the start.
+            </h2>
+            <p className="mt-6 max-w-xl text-lg text-primary-foreground/80 sm:text-xl">
+              Create your account, follow networking progress and help build an independent GTA VI multiplayer platform.
+            </p>
           </div>
-          <div className="flex items-center gap-3"><ArrowUpRight className="hidden h-5 w-5 text-primary sm:block" aria-hidden="true" /><DiscordButton /></div>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <RegistrationButton tone="inverse" />
+            <DiscordButton tone="inverse" />
+          </div>
+        </div>
+
+        <div className="border-t border-primary-foreground/25 px-6 py-10 sm:px-10 lg:border-l lg:border-t-0 lg:px-12 lg:py-16">
+          <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-5 border-b border-primary-foreground/25 pb-9">
+            <Code2 className="mt-1 h-7 w-7" aria-hidden="true" />
+            <div>
+              <p className="eyebrow">01 / Developers</p>
+              <h3 className="display mt-4 text-3xl">Help shape what comes next.</h3>
+              <p className="mt-3 text-primary-foreground/80">
+                Into C++, game networking, Lua or tools for server owners? In <span className="font-mono">dev-talk</span>, share one project and what you would like to build.
+              </p>
+            </div>
+          </article>
+          <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-5 py-9">
+            <Video className="mt-1 h-7 w-7" aria-hidden="true" />
+            <div>
+              <p className="eyebrow">02 / Creators</p>
+              <h3 className="display mt-4 text-3xl">Tell the SIXM story.</h3>
+              <p className="mt-3 text-primary-foreground/80">
+                Select <strong>Make videos or stream</strong> under Channels & Roles on Discord to unlock <span className="font-mono">creator-collabs</span>.
+              </p>
+            </div>
+          </article>
+          <p className="border-t border-primary-foreground/25 pt-5 text-sm text-primary-foreground/70">
+            Keep private contact details out of public posts. Use <span className="font-mono">preview</span> for first looks and <span className="font-mono">feedback</span> for suggestions.
+          </p>
         </div>
       </div>
     </section>

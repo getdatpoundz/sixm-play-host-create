@@ -1,0 +1,101 @@
+import { Link } from "@tanstack/react-router";
+
+import { formatDate } from "@/lib/marketplace";
+import { ACTION_LABELS, ADMIN_ACTIONS, type AdminAction, type AdminOverview } from "@/lib/admin";
+
+function Figure({ label, value, note }: { label: string; value: number; note?: string }) {
+  return (
+    <div className="border border-border bg-card p-5">
+      <dt className="eyebrow text-xs text-muted-foreground">{label}</dt>
+      <dd className="display mt-2 text-5xl">{value.toLocaleString("en-GB")}</dd>
+      {note ? <p className="mt-1 text-sm text-muted-foreground">{note}</p> : null}
+    </div>
+  );
+}
+
+function actionLabel(action: string): string {
+  return (ADMIN_ACTIONS as readonly string[]).includes(action) ? ACTION_LABELS[action as AdminAction] : action;
+}
+
+export function Overview({ data }: { data: AdminOverview }) {
+  const { stats } = data;
+  const peak = Math.max(1, ...stats.daily.map((day) => day.count));
+  const share = stats.total ? Math.round((stats.confirmed / stats.total) * 100) : 0;
+  const waiting = data.pendingReviews + data.openReports;
+
+  return (
+    <div className="grid gap-10">
+      <section aria-labelledby="figures-heading">
+        <h2 id="figures-heading" className="sr-only">
+          Signup figures
+        </h2>
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Figure label="Registered" value={stats.total} />
+          <Figure label="Today" value={stats.today} note="Since midnight UTC" />
+          <Figure label="Last 7 days" value={stats.last7} />
+          <Figure label="Last 30 days" value={stats.last30} />
+          <Figure label="Email confirmed" value={stats.confirmed} note={`${share}% of all accounts`} />
+          <Figure label="Not confirmed" value={stats.total - stats.confirmed} />
+          <Figure label="Suspended" value={stats.suspended} />
+          <Figure label="Waiting for you" value={waiting} note={`${data.pendingReviews} to review · ${data.openReports} reports`} />
+        </dl>
+        {waiting ? (
+          <Link to="/marketplace/review" className="eyebrow mt-4 inline-block text-xs text-primary hover:underline">
+            Open the review queue →
+          </Link>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="chart-heading" className="border border-border bg-card p-5 sm:p-6">
+        <h2 id="chart-heading" className="eyebrow text-xs text-muted-foreground">
+          Signups per day · last 30 days (UTC)
+        </h2>
+        <ol className="mt-5 flex h-36 items-end gap-1" aria-label="Signups per day">
+          {stats.daily.map((day) => (
+            <li
+              key={day.day}
+              title={`${formatDate(day.day)}: ${day.count}`}
+              className="flex h-full min-w-0 flex-1 items-end"
+            >
+              <span
+                className={day.count ? "block w-full bg-primary" : "block w-full bg-border"}
+                style={{ height: day.count ? `${Math.max(6, (day.count / peak) * 100)}%` : "2px" }}
+              />
+              <span className="sr-only">
+                {formatDate(day.day)}: {day.count}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-2 flex justify-between font-mono text-xs text-muted-foreground">
+          <span>{formatDate(stats.daily[0]?.day ?? null)}</span>
+          <span>Busiest day: {peak === 1 && !stats.last30 ? 0 : peak}</span>
+          <span>{formatDate(stats.daily.at(-1)?.day ?? null)}</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="log-heading">
+        <h2 id="log-heading" className="display text-3xl">
+          Admin log
+        </h2>
+        {data.log.length ? (
+          <ul className="mt-4 divide-y divide-border border border-border bg-card">
+            {data.log.map((item) => (
+              <li key={item.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3 text-sm">
+                <span className="min-w-0 break-all">
+                  <span className="text-muted-foreground">{item.adminEmail}</span> · {actionLabel(item.action)}{" "}
+                  <span className="font-medium">{item.targetEmail}</span>
+                </span>
+                <span className="font-mono text-xs text-muted-foreground">{formatDate(item.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 border border-border bg-surface p-5 text-muted-foreground">
+            Nothing yet. Suspensions, deletions and admin changes are recorded here.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

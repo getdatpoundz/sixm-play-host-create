@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_actions: {
+        Row: {
+          action: string
+          admin_email: string
+          admin_id: string
+          created_at: string
+          id: string
+          target_email: string
+          target_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_email: string
+          admin_id: string
+          created_at?: string
+          id?: string
+          target_email: string
+          target_user_id: string
+        }
+        Update: {
+          action?: string
+          admin_email?: string
+          admin_id?: string
+          created_at?: string
+          id?: string
+          target_email?: string
+          target_user_id?: string
+        }
+        Relationships: []
+      }
       creators: {
         Row: {
           created_at: string
@@ -240,6 +271,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_accounts: {
+        Args: {
+          _days: number
+          _filter: string
+          _limit: number
+          _offset: number
+          _search: string
+        }
+        Returns: {
+          account_email: string
+          account_id: string
+          confirmed_at: string
+          is_admin: boolean
+          is_suspended: boolean
+          last_seen_at: string
+          registered_at: string
+          script_count: number
+          total_count: number
+        }[]
+      }
+      admin_signup_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

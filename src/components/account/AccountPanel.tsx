@@ -5,11 +5,13 @@ import { useState } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
 import { Notice } from "@/components/account/Fields";
+import { useIsAdmin } from "@/components/marketplace/MarketplaceShell";
 import { DownloadButton, ReleaseMeta } from "@/components/landing/Buttons";
 import { authErrorMessage } from "@/lib/account";
 
 export function AccountPanel({ user }: { user: User }) {
   const { signOut } = useAuth();
+  const admin = useIsAdmin();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,6 +57,14 @@ export function AccountPanel({ user }: { user: User }) {
           </Link>
         </div>
       </div>
+      {admin ? (
+        <Link
+          to="/admin"
+          className="eyebrow inline-flex items-center justify-center bg-primary px-4 py-3 text-sm text-primary-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Admin panel
+        </Link>
+      ) : null}
       <div className="grid gap-3">
         <DownloadButton className="w-full" describedBy="account-release" />
         <ReleaseMeta id="account-release" />

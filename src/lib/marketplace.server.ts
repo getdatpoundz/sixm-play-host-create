@@ -481,7 +481,7 @@ export async function setPublished(caller: Caller, input: { id: string; publishe
 
 // ---------- Downloads and reports ----------
 
-async function isAdmin(caller: Caller): Promise<boolean> {
+export async function isAdmin(caller: Caller): Promise<boolean> {
   const { data, error } = await caller.supabase.rpc("has_role", { _user_id: caller.userId, _role: "admin" });
   return !error && data === true;
 }

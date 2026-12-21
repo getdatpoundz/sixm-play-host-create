@@ -13,6 +13,10 @@
 - [x] Script marketplace: browse, search and script pages for approved free scripts
 - [x] Creators publish scripts and new versions as ZIP uploads; members download and keep a library
 - [x] Admin review before listing, reports and removal (admin: seyedpour.arya@gmail.com)
+- [x] Admin panel: signup figures, account list with search, filters and CSV export, suspend/reactivate/delete, admin access and an admin log
+- [ ] Admin panel: early access list (mark accounts, queue position) — next step
+- [ ] Admin panel: marketplace figures and review tab inside the panel — after early access
+- [ ] Admin panel: visitor figures and signup rate — last step, needs data from the published site
 - [ ] Optional screenshots on script listings — not built yet
 - [ ] Paid scripts — later step, decided by the user; payout model to confirm first
 

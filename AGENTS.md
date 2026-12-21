@@ -38,3 +38,4 @@ use the editor.
 
 - Documentation topics live in `src/lib/documentation.ts`, shared by the navigation and `/docs`. Why: guide titles, anchors and release status stay consistent.
 - Public pages build their head tags with `pageHead()` from `src/lib/seo.ts` (fixed site address, canonical on leaf routes only); every route sets `staticData.sitemap`. Why: one canonical address and a sitemap that follows the router.
+- Admin panel: UI in `src/components/admin/`, shared rules in `src/lib/admin.ts`, logic in `src/lib/admin.server.ts` behind `src/lib/admin.functions.ts`. Account data is read only through service-role-only database functions after the server has checked the admin role, and every account change is written to the admin log. Why: signup emails must never be reachable from the browser's own database access.

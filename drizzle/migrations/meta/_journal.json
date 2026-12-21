@@ -15,6 +15,13 @@
       "when": 1797891220492,
       "tag": "0001_tighten_role_check_and_creator_names",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797895747007,
+      "tag": "0002_admin_panel",
+      "breakpoints": true
     }
   ]
 }

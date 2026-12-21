@@ -5,7 +5,6 @@ import { Contribute } from "@/components/landing/Contribute";
 import { Faq } from "@/components/landing/Faq";
 import { Features } from "@/components/landing/Features";
 import { FinalCta } from "@/components/landing/FinalCta";
-import { GameModes } from "@/components/landing/GameModes";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LauncherShowcase } from "@/components/landing/LauncherShowcase";
@@ -67,7 +66,6 @@ function Index() {
         <HowItWorks />
         <AudiencePaths />
         <LauncherShowcase />
-        <GameModes />
         <Features />
         <ServerOwners />
         <Roadmap />

@@ -5,6 +5,7 @@ import {
   cleanSearch,
   isDownloadable,
   listingSchema,
+  relocatedFilePath,
   slugify,
   statusAfterNewVersion,
   statusAfterReview,
@@ -64,5 +65,13 @@ describe("marketplace uploads and listings", () => {
     expect(slugify("  Taxi Job: Déluxe!  ")).toBe("taxi-job-deluxe");
     expect(slugify("!!!")).toBe("script");
     expect(cleanSearch("taxi%,title.eq.(x)")).toBe("taxi title eq x");
+  });
+});
+
+describe("withdrawn downloads", () => {
+  it("moves a hidden script's file to a new path inside the same creator folder", () => {
+    const next = relocatedFilePath("user-1/old-file.zip", "new-id");
+    expect(next).toBe("user-1/new-id.zip");
+    expect(next).not.toBe("user-1/old-file.zip");
   });
 });

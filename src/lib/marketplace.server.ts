@@ -14,6 +14,7 @@ import {
   isCategory,
   isDownloadable,
   listingSchema,
+  relocatedFilePath,
   slugify,
   statusAfterNewVersion,
   statusAfterReview,
@@ -421,6 +422,33 @@ export async function addVersion(caller: Caller, input: NewVersionInput & { scri
   return { ok: true };
 }
 
+/**
+ * Moves every stored file of a script to a new path, so download links issued before the script
+ * was hidden stop working at once instead of when they expire.
+ */
+async function withdrawIssuedLinks(scriptId: string): Promise<boolean> {
+  const versions = await supabaseAdmin.from("script_versions").select("id, file_path").eq("script_id", scriptId);
+  if (versions.error) return false;
+  let ok = true;
+  for (const version of versions.data) {
+    const next = relocatedFilePath(version.file_path, crypto.randomUUID());
+    const bucket = supabaseAdmin.storage.from(SCRIPT_BUCKET);
+    const moved = await bucket.move(version.file_path, next);
+    if (moved.error) {
+      console.error("withdrawIssuedLinks move", moved.error.message);
+      ok = false;
+      continue;
+    }
+    const saved = await supabaseAdmin.from("script_versions").update({ file_path: next }).eq("id", version.id);
+    if (saved.error) {
+      console.error("withdrawIssuedLinks save", saved.error.message);
+      await bucket.move(next, version.file_path);
+      ok = false;
+    }
+  }
+  return ok;
+}
+
 export async function setPublished(caller: Caller, input: { id: string; published: boolean }): Promise<ActionResult> {
   const script = await supabaseAdmin
     .from("scripts")
@@ -444,7 +472,11 @@ export async function setPublished(caller: Caller, input: { id: string; publishe
     .from("scripts")
     .update({ status: next, updated_at: new Date().toISOString() })
     .eq("id", script.data.id);
-  return error ? fail("The change could not be saved. Try again.") : { ok: true };
+  if (error) return fail("The change could not be saved. Try again.");
+  if (!input.published && !(await withdrawIssuedLinks(script.data.id))) {
+    return fail("The script is hidden, but download links already handed out may work for up to a minute.");
+  }
+  return { ok: true };
 }
 
 // ---------- Downloads and reports ----------
@@ -635,6 +667,9 @@ export async function removeScript(caller: Caller, input: { scriptId: string; no
     .eq("script_id", input.scriptId)
     .in("status", ["approved", "pending"]);
   if (withdrawn.error) return fail("The script was hidden, but its files could not be withdrawn. Try again.");
+  if (!(await withdrawIssuedLinks(input.scriptId))) {
+    return fail("The script was removed, but download links already handed out may work for up to a minute.");
+  }
   await supabaseAdmin
     .from("script_reports")
     .update({ status: "resolved", resolved_at: now })

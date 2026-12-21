@@ -119,6 +119,12 @@ export function isDownloadable(script: ScriptStatus, version: VersionStatus): bo
   return script === "approved" && version === "approved";
 }
 
+/** A fresh storage path in the same creator folder; moving a file there ends download links already handed out. */
+export function relocatedFilePath(path: string, id: string): string {
+  const folder = path.split("/")[0] ?? "";
+  return `${folder}/${id}.zip`;
+}
+
 export function validateScriptFile(file: { name: string; size: number }): string | null {
   if (!file.name.toLowerCase().endsWith(".zip")) return "Upload the script as a .zip file.";
   if (file.size === 0) return "That file is empty.";

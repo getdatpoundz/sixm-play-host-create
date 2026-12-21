@@ -9,7 +9,7 @@ const modes = [
   },
   {
     title: "Roleplay",
-    text: "Build a character, choose a career and live your own story.",
+    text: "Choose a career and help shape a community-driven world.",
     status: "Planned",
   },
   {
@@ -43,10 +43,10 @@ export function GameModes() {
     >
       <SectionHeading
         eyebrow="Explore game modes"
-        title="Game modes in development."
+        title="Your world. More ways to play."
         id="game-modes-title"
       >
-        Free roam is in development. The other modes are planned, not available to play yet.
+        The trailer presents an open-world multiplayer vision. The modes below are development ideas, not experiences available to play today.
       </SectionHeading>
 
       <ul className="mt-14 grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">

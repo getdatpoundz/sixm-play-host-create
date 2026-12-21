@@ -90,10 +90,10 @@ function FriendsMock() {
 function SetupMock() {
   const checks = [
     { label: "GTA VI installation found", state: "done" },
-    { label: "Game version 1.0.2.1", state: "done" },
+    { label: "Game compatibility check", state: "done" },
     { label: "Separate game profile", state: "working" },
-    { label: "VODKA 0.8.1", state: "approval" },
-    { label: "VISE 0.9.1", state: "approval" },
+    { label: "Required components", state: "approval" },
+    { label: "Setup permissions", state: "approval" },
   ];
   return (
     <div className="border border-border bg-card">
@@ -228,8 +228,8 @@ export function LauncherShowcase() {
           title="Everything starts here."
           id="launcher-title"
         >
-          Your gateway to SIXM. Manage your installation, connect with friends and prepare your
-          next multiplayer session from one place.
+          One launcher is the vision: game setup, playing with friends and server tools in one place.
+          These illustrated screens explain the concept; launcher downloads are coming soon.
         </SectionHeading>
 
         <Tabs
@@ -291,8 +291,8 @@ export function LauncherShowcase() {
               </TabsContent>
             ))}
             <p className="mt-4 text-sm text-muted-foreground">
-              Previews are illustrations, not live data. Public GTA VI servers are not operating
-              yet.
+              Previews are illustrations, not live data or verified feature demonstrations. Public
+              multiplayer is not available through this website.
             </p>
           </div>
         </Tabs>

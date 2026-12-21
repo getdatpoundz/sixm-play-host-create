@@ -15,7 +15,7 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 
 const title = "SIXM — The next generation of GTA VI multiplayer";
 const description =
-  "SIXM is an independent multiplayer platform in Public Alpha for GTA VI. Play with friends, build a community and create your own experiences.";
+  "SIXM is an independent multiplayer platform in development for GTA VI. Register now, explore free community scripts and follow the custom-server vision.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -13,17 +13,17 @@ const steps = [
   {
     icon: FolderOpen,
     title: "Select GTA VI",
-    text: "Choose your existing GTA VI installation folder. SIXM checks your installation and identifies the required components.",
+    text: "The launcher concept starts with your own game installation. Supported versions and setup instructions will be confirmed before downloads return.",
   },
   {
     icon: Settings2,
     title: "Automatic Setup",
-    text: "Approve the required components and let SIXM prepare your separate game profile and dependencies.",
+    text: "The goal is to prepare the components needed for SIXM from one place, with clear instructions and your approval.",
   },
   {
     icon: Play,
     title: "Start Your Session",
-    text: "Prepare your save file, create a private room or join a friend using an invitation code. Launch your game through SIXM.",
+    text: "Playing together and creating your own server are part of the concept. Multiplayer access is not available through this website.",
   },
 ];
 
@@ -33,18 +33,17 @@ const requirements = [
     items: [
       "Windows x64",
       "A compatible GTA VI installation",
-      "GTA VI version 1.0.2.1 for the current Alpha",
+      "Supported game versions to be confirmed",
       "Internet connection during initial setup",
-      "An individual compatible save file for in-game testing",
-      "Chrome or Edge",
+      "Final setup requirements to be confirmed before release",
     ],
   },
   {
     title: "Good to know",
     items: [
-      "Additional third-party components, including VODKA 0.8.1 and VISE 0.9.1, are required. The launcher can prepare them once you approve.",
+      "The trailer is a concept presentation, not an installation guide.",
       "GTA VI game files are not included.",
-      "The current Alpha is experimental and unsigned.",
+      "Do not treat concept footage as proof of a supported public release.",
       "Keep Windows security protections enabled and stop if a component is blocked.",
     ],
   },
@@ -62,7 +61,7 @@ export function HowItWorks() {
         title="How the launcher works."
         id="how-it-works-title"
       >
-        Create your account now. These setup steps are for when launcher downloads return.
+        Create your account now. These are the intended setup steps, not instructions for an available release.
       </SectionHeading>
 
       <ol className="relative mt-16 grid gap-10 lg:grid-cols-4 lg:gap-8">
@@ -94,7 +93,7 @@ export function HowItWorks() {
 
       <Collapsible className="mt-8 border border-border bg-surface">
         <CollapsibleTrigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-          <span className="eyebrow">Alpha requirements</span>
+          <span className="eyebrow">Before the launcher arrives</span>
           <ChevronDown
             className="h-5 w-5 shrink-0 transition-transform group-data-[state=open]:rotate-180"
             aria-hidden="true"

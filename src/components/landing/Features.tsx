@@ -2,25 +2,23 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 
 const groups = [
   {
-    title: "Alpha 0.15.0 capabilities",
+    title: "Open on the website",
     available: true,
     items: [
-      ["Launcher and automatic setup", "SIXM checks your GTA VI installation and prepares the required components with your approval."],
-      ["Separate game profile", "SIXM prepares its own game profile next to your existing installation."],
-      ["Private rooms", "Create a room and invite friends with an invitation code."],
-      ["Server browser interface", "Filter available test environments and manage favorites."],
-      ["Local test servers", "Create and manage test servers on your own PC from the launcher."],
-      ["FiveM configuration analysis", "See which of your existing resources require adaptation."],
+      ["One SIXM account", "Register with your email and password. The website and separate Windows launcher are designed to use the same account."],
+      ["Free script marketplace", "Browse community scripts, read installation guides and download approved releases when listings are available."],
+      ["Publish your scripts", "Submit your own free script as a ZIP. SIXM reviews new scripts and file releases before they are listed."],
+      ["Your script library", "Keep track of the scripts you download through your account."],
     ],
   },
   {
-    title: "Planned",
+    title: "The concept trailer vision",
     available: false,
     items: [
-      ["Public community servers", "Servers anyone can discover and join from the server browser."],
-      ["Always-online hosting", "Run a community server around the clock, beyond your own PC."],
-      ["Resources and scripting", "Tools for building custom jobs, vehicles, economies and game modes."],
-      ["Game modes", "Free roam is in development. Roleplay, racing and more follow."],
+      ["Play together", "Explore GTA VI with your crew in custom multiplayer experiences."],
+      ["Your server. Your rules.", "Create your own server and shape it with custom scripts and game modes."],
+      ["FiveM adaptation", "Understand what needs adapting when bringing an existing FiveM server to SIXM. Automatic compatibility is not promised."],
+      ["One launcher", "A single starting point for game setup, multiplayer sessions and server tools."],
     ],
   },
 ] as const;
@@ -29,9 +27,9 @@ export function Features() {
   return (
     <section id="features" aria-labelledby="features-title" className="border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-24 sm:py-32">
-        <SectionHeading eyebrow="Features" title="Alpha capabilities. Future plans." id="features-title">
-          Launcher downloads are temporarily unavailable. Here is what the Alpha was designed
-          to support, and what is still planned.
+        <SectionHeading eyebrow="Features" title="Available now. Built for what comes next." id="features-title">
+          Start with your account and free scripts. Multiplayer and launcher scenes in the concept
+          trailer show the direction of SIXM, not features you can play today.
         </SectionHeading>
 
         <div className="mt-16 grid gap-16 lg:grid-cols-2 lg:gap-20">

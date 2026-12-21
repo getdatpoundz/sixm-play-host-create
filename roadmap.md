@@ -13,3 +13,6 @@
 - [x] Admin review before listing, reports and removal (admin: seyedpour.arya@gmail.com)
 - [ ] Optional screenshots on script listings — not built yet
 - [ ] Paid scripts — later step, decided by the user; payout model to confirm first
+
+- [x] Align landing copy with the uploaded concept trailer and distinguish website features from multiplayer plans
+- [ ] Confirm detailed SIXM features and release status against Discord channel content — waiting for the owner to upload or paste it

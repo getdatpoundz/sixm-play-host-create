@@ -13,8 +13,8 @@ export function Hero() {
               The next generation of <span className="text-primary">GTA VI</span> multiplayer.
             </h1>
             <p className="mt-7 max-w-lg text-lg text-foreground/80 sm:text-xl">
-              One platform for players, server owners and creators. Create your SIXM account now.
-              The launcher is coming soon.
+              Your city. Your rules. Play together, build your own server and create custom experiences.
+              Register now and explore the free script marketplace. The launcher is coming soon.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <RegistrationButton />

@@ -24,23 +24,23 @@ const faq = [
   },
   {
     q: "Do I need my own copy of GTA VI?",
-    a: "Yes. You need a compatible GTA VI installation. GTA VI game files are not included with SIXM. The current Alpha requires GTA VI version 1.0.2.1.",
+    a: "Yes. You need a compatible GTA VI installation. GTA VI game files are not included with SIXM. Supported versions and final requirements will be confirmed before launcher downloads return.",
   },
   {
-    q: "What does the Alpha support?",
-    a: "Alpha capabilities include separate game setup, private rooms with invitation codes, local test servers and FiveM configuration analysis. Downloads are currently unavailable, so these are not actions new visitors can try today.",
+    q: "Does the concept trailer show available gameplay?",
+    a: "No. It presents the vision: playing together, custom servers, FiveM adaptation, a script marketplace and one launcher. Account registration and the free script marketplace are available on the website; the trailer is not proof of playable multiplayer.",
   },
   {
     q: "Are public servers available?",
-    a: "Not yet. Public community servers are planned. The server browser in the Alpha shows test environments only.",
+    a: "Not yet. Public community servers are planned. The trailer and launcher illustrations show the intended experience, not live public servers.",
   },
   {
-    q: "Why does Windows warn me about the launcher?",
-    a: "The current Alpha is experimental and unsigned, so Windows may show a warning. Keep Windows security protections enabled and stop if a component is blocked.",
+    q: "Can I share or sell scripts?",
+    a: "You can submit free scripts now with your SIXM account. New scripts and file releases are reviewed before listing. Paid scripts are planned for a later stage. Check each listing for installation instructions and compatibility; a review is not a security or compatibility guarantee.",
   },
   {
     q: "Will my FiveM resources work?",
-    a: "Not automatically. The launcher can analyze an existing FiveM configuration and show which resources require adaptation.",
+    a: "Not automatically. FiveM adaptation tools are part of the concept. Compatibility must be checked for each resource; automatic conversion is not promised.",
   },
 ];
 

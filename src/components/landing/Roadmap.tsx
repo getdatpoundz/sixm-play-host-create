@@ -4,35 +4,34 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 const phases = [
   {
     when: "Now",
-    title: "Accounts open",
+    title: "Accounts and free scripts",
     status: "Alpha",
     items: [
       "Email and password registration",
+      "Free script marketplace",
+      "Creator submissions and SIXM review",
+      "Downloads and a personal script library",
       "Launcher downloads temporarily unavailable",
-      "Alpha: launcher with automatic setup",
-      "Alpha: private rooms with invitation codes",
-      "Alpha: local test servers",
-      "Alpha: FiveM configuration analysis",
     ],
   },
   {
     when: "Next",
-    title: "Playing together",
+    title: "One launcher. Play together.",
     status: "In Development",
     items: [
-      "Free roam sessions",
-      "A smoother, more stable setup",
-      "Improvements based on Alpha feedback",
+      "Windows launcher development",
+      "Multiplayer experiences shown in the concept trailer",
+      "Feedback from the SIXM community",
     ],
   },
   {
     when: "Later",
-    title: "Open communities",
+    title: "Your server. Your rules.",
     status: "Planned",
     items: [
-      "Public community servers",
-      "Always-online hosting",
-      "Resources, scripting and custom game modes",
+      "Custom servers and game modes",
+      "FiveM resource adaptation tools",
+      "Paid scripts in the marketplace",
     ],
   },
 ] as const;
@@ -45,8 +44,8 @@ export function Roadmap() {
       className="mx-auto max-w-7xl px-5 py-24 sm:py-32"
     >
       <SectionHeading eyebrow="Roadmap" title="Where SIXM is headed." id="roadmap-title">
-        We build in the open and share progress on Discord. Plans can change, and we do not
-        promise dates.
+        Join the official SIXM Discord to follow development. This roadmap separates the website
+        from our concept vision. Plans can change; no release dates are promised.
       </SectionHeading>
 
       <ol className="relative mt-16 grid gap-12 lg:grid-cols-3 lg:gap-10">

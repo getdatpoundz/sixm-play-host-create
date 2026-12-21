@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ServerHostingRouteImport } from './routes/server-hosting'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
@@ -45,6 +46,11 @@ const DocsRoute = DocsRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServerHostingRoute = ServerHostingRouteImport.update({
+  id: '/server-hosting',
+  path: '/server-hosting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/docs'
     | '/reset-password'
+    | '/server-hosting'
     | '/sitemap.xml'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/docs'
     | '/reset-password'
+    | '/server-hosting'
     | '/sitemap.xml'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/docs'
     | '/reset-password'
+    | '/server-hosting'
     | '/sitemap.xml'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   DocsRoute: typeof DocsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ServerHostingRoute: typeof ServerHostingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   MarketplaceSlugRoute: typeof MarketplaceSlugRoute
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
@@ -221,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/server-hosting': {
+      id: '/server-hosting'
+      path: '/server-hosting'
+      fullPath: '/server-hosting'
+      preLoaderRoute: typeof ServerHostingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   DocsRoute: DocsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ServerHostingRoute: ServerHostingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   MarketplaceSlugRoute: MarketplaceSlugRoute,
   MarketplaceDashboardRoute: MarketplaceDashboardRoute,

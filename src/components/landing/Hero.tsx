@@ -1,3 +1,6 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
+
 import { DiscordButton, DownloadButton, RegistrationButton, ReleaseMeta } from "@/components/landing/Buttons";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 
@@ -28,8 +31,16 @@ export function Hero() {
             <DownloadButton
               size="xl"
               describedBy="hero-release"
-              className="w-full border-foreground/35 bg-hero/85 text-foreground/75 sm:w-auto"
+              className="w-full border-2 border-download-outline bg-hero/85 text-foreground/75 sm:w-auto"
             />
+            <Link
+              to="/docs"
+              hash="create-server"
+              className="eyebrow inline-flex items-center justify-center gap-2 border border-foreground/35 px-5 py-3 text-sm text-foreground transition-colors hover:border-foreground hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Create your own server
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
             <ReleaseMeta id="hero-release" className="max-w-sm" />
           </div>
         </div>

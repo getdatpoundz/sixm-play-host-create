@@ -174,3 +174,40 @@
 @utility reveal {
   opacity: 1;
 }
+
+/* A short, eased move followed by a long reading pause, looping without a jump. */
+.technology-window {
+  container-type: inline-size;
+}
+
+.technology-tile {
+  width: 50cqw;
+}
+
+.technology-track {
+  animation: technology-slide 35s infinite;
+}
+
+@media (min-width: 640px) {
+  .technology-tile { width: calc(100cqw / 4); }
+}
+
+@media (min-width: 1024px) {
+  .technology-tile { width: calc(100cqw / 7); }
+}
+
+@keyframes technology-slide {
+  0%, 12% { transform: translateX(0); }
+  14.2857%, 26.2857% { transform: translateX(-7.142857%); }
+  28.5714%, 40.5714% { transform: translateX(-14.285714%); }
+  42.8571%, 54.8571% { transform: translateX(-21.428571%); }
+  57.1428%, 69.1428% { transform: translateX(-28.571428%); }
+  71.4285%, 83.4285% { transform: translateX(-35.714285%); }
+  85.7142%, 97.7142% { transform: translateX(-42.857142%); }
+  100% { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .technology-track { animation: none; }
+  .technology-tile * { transition: none; }
+}

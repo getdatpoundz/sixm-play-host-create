@@ -12,6 +12,7 @@ import { Roadmap } from "@/components/landing/Roadmap";
 import { ServerOwners } from "@/components/landing/ServerOwners";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
+import { TechnologyStrip } from "@/components/landing/TechnologyStrip";
 
 const title = "SIXM — The next generation of GTA VI multiplayer";
 const description =
@@ -37,6 +38,7 @@ function Index() {
       <SiteHeader />
       <main id="top">
         <Hero />
+        <TechnologyStrip />
         <HowItWorks />
         <AudiencePaths />
         <LauncherShowcase />

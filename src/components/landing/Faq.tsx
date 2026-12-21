@@ -32,7 +32,7 @@ const faq = [
   },
   {
     q: "Are public servers available?",
-    a: "Not yet. Public community servers are planned. The trailer and launcher illustrations show the intended experience, not live public servers.",
+    a: "Not yet. Private Free Roam sessions are in testing. The goal is two or three public servers, with friends meeting at the airport and driving together; these are targets, not live servers.",
   },
   {
     q: "Can I share or sell scripts?",
@@ -40,7 +40,7 @@ const faq = [
   },
   {
     q: "Will my FiveM resources work?",
-    a: "Not automatically. FiveM adaptation tools are part of the concept. Compatibility must be checked for each resource; automatic conversion is not promised.",
+    a: "Not automatically. A FiveM import tool is in testing: it reads server.cfg and flags dependencies and resources to review. Owners will get clear steps for what needs adapting; automatic conversion is not promised.",
   },
 ];
 

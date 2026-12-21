@@ -6,13 +6,13 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 const items = [
   {
     title: "Start with a local test server",
-    text: "The concept envisions server creation and management through the launcher. Downloads are not available yet.",
+    text: "First-time hosts will be able to start from scratch, choosing their own scripts, menus and economy. Hosting remains planned.",
     status: "Planned",
   },
   {
     title: "Check your FiveM setup",
-    text: "FiveM adaptation is part of the vision. Existing resources should not be assumed to work without changes.",
-    status: "Planned",
+    text: "The import tool is in testing. It reads server.cfg and flags dependencies and resources to review, rather than promising automatic compatibility.",
+    status: "In Development",
   },
   {
     title: "Open your community to the public",

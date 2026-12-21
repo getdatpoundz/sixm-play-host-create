@@ -17,4 +17,5 @@
 - [ ] Paid scripts — later step, decided by the user; payout model to confirm first
 
 - [x] Align landing copy with the uploaded concept trailer and distinguish website features from multiplayer plans
-- [ ] Confirm detailed SIXM features and release status against Discord channel content — waiting for the owner to upload or paste it
+- [x] Align the roadmap and feature status with owner-provided official Discord copy
+- [x] Add developer and creator recruitment with Discord channel instructions and privacy guidance

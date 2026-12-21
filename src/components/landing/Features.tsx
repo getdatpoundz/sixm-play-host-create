@@ -12,13 +12,13 @@ const groups = [
     ],
   },
   {
-    title: "The concept trailer vision",
+    title: "In testing and planned",
     available: false,
     items: [
-      ["Play together", "Explore GTA VI with your crew in custom multiplayer experiences."],
+      ["Private Free Roam testing", "Private sessions are in testing. The public goal is to meet friends at the airport, find them on the map and drive together."],
       ["Your server. Your rules.", "Create your own server and shape it with custom scripts and game modes."],
-      ["FiveM adaptation", "Understand what needs adapting when bringing an existing FiveM server to SIXM. Automatic compatibility is not promised."],
-      ["One launcher", "A single starting point for game setup, multiplayer sessions and server tools."],
+      ["FiveM import tool", "In testing: reads your server.cfg and flags dependencies and resources to review. Importing does not guarantee automatic compatibility."],
+      ["Windows launcher", "In testing as the starting point for SIXM. Public downloads remain temporarily unavailable."],
     ],
   },
 ] as const;
@@ -28,8 +28,8 @@ export function Features() {
     <section id="features" aria-labelledby="features-title" className="border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-24 sm:py-32">
         <SectionHeading eyebrow="Features" title="Available now. Built for what comes next." id="features-title">
-          Start with your account and free scripts. Multiplayer and launcher scenes in the concept
-          trailer show the direction of SIXM, not features you can play today.
+          Start with your account and free scripts. The Windows launcher, private Free Roam sessions and FiveM import tool
+          are in testing. Public gameplay and launcher downloads are not available yet.
         </SectionHeading>
 
         <div className="mt-16 grid gap-16 lg:grid-cols-2 lg:gap-20">

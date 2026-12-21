@@ -12,6 +12,7 @@ const base =
 const sizes = {
   sm: "px-4 py-2.5 text-sm",
   lg: "px-7 py-4 text-base",
+  xl: "px-9 py-6 text-lg sm:px-12 sm:py-7 sm:text-xl",
 };
 
 type Size = keyof typeof sizes;
@@ -52,7 +53,7 @@ export function DownloadButton({
         className,
       )}
     >
-      <Download aria-hidden="true" className={size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
+      <Download aria-hidden="true" className={size === "xl" ? "h-6 w-6" : size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
       {shortOnPhones ? <span>Download<span className="hidden sm:inline"> soon</span></span> : "Download soon"}
     </button>
   );

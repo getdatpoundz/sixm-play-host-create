@@ -34,8 +34,7 @@ export function Hero() {
               className="w-full border-2 border-download-outline bg-hero/85 text-foreground/75 sm:w-auto"
             />
             <Link
-              to="/docs"
-              hash="create-server"
+              to="/server-hosting"
               className="eyebrow inline-flex items-center justify-center gap-2 border border-foreground/35 px-5 py-3 text-sm text-foreground transition-colors hover:border-foreground hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               Create your own server

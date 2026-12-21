@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add a dedicated server-hosting page inspired by FiveM, with own-server and import paths, honest release status and a link from the opening server button
+
 - [x] Add the confirmed Rust, Lua 5.4, JavaScript, HTML5, CSS, MariaDB and Windows technology strip below the hero, sliding left with pause and reduced-motion support
 
 - [x] Replace the opening with a dark-blue brand panel, remove generated pictures and prioritize registration

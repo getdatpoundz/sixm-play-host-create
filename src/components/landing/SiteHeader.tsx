@@ -2,7 +2,7 @@ import { Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { AccountLink } from "@/components/account/AccountLink";
-import { DiscordButton, DownloadButton } from "@/components/landing/Buttons";
+import { DiscordButton, DownloadButton, RegistrationButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
 import {
   Sheet,
@@ -63,7 +63,7 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <DiscordButton size="sm" className="hidden md:inline-flex" />
           <AccountLink compact />
-          <DownloadButton size="sm" shortOnPhones className="px-3 sm:px-4" />
+          <DownloadButton size="sm" className="hidden px-3 sm:inline-flex sm:px-4" />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button
@@ -86,7 +86,7 @@ export function SiteHeader() {
             >
               <SheetHeader className="border-b border-border px-6 py-5 text-left">
                 <SheetTitle className="display text-3xl">Menu</SheetTitle>
-                <SheetDescription>Public Alpha 0.15.0 · Windows x64</SheetDescription>
+                <SheetDescription>Register now · Launcher coming soon</SheetDescription>
               </SheetHeader>
               <nav className="grid flex-1 content-start overflow-y-auto px-3 py-2" aria-label="Mobile">
                 {nav.map((item, index) => (
@@ -105,6 +105,7 @@ export function SiteHeader() {
                 ))}
               </nav>
               <div className="grid gap-2 border-t border-border p-5">
+                <RegistrationButton className="w-full" onNavigate={() => setOpen(false)} />
                 <DownloadButton className="w-full" />
                 <AccountLink className="w-full" onNavigate={() => setOpen(false)} />
                 <DiscordButton className="w-full" />

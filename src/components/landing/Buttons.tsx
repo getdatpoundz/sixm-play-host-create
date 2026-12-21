@@ -1,7 +1,10 @@
-import { Download } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Download } from "lucide-react";
+
+import { useAuth } from "@/components/account/AuthProvider";
 
 import { cn } from "@/lib/utils";
-import { DISCORD_URL, DOWNLOAD_FILE, DOWNLOAD_URL, RELEASE_META } from "@/lib/site";
+import { DISCORD_URL } from "@/lib/site";
 
 const base =
   "eyebrow inline-flex shrink-0 items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -36,29 +39,49 @@ export function DownloadButton({
   className?: string;
 }) {
   return (
-    <a
-      href={DOWNLOAD_URL}
-      download={DOWNLOAD_FILE}
-      {...(shortOnPhones ? { "aria-label": "Download SIXM" } : {})}
+    <button
+      type="button"
+      disabled
+      aria-label="Download soon"
       {...(describedBy ? { "aria-describedby": describedBy } : {})}
       className={cn(
         base,
         sizes[size],
+        "cursor-not-allowed border border-foreground/25 text-foreground/55",
+        tone === "inverse" && "border-primary-foreground/30 text-primary-foreground/60",
+        className,
+      )}
+    >
+      <Download aria-hidden="true" className={size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
+      {shortOnPhones ? <span>Download<span className="hidden sm:inline"> soon</span></span> : "Download soon"}
+    </button>
+  );
+}
+
+export function RegistrationButton({
+  tone = "primary", className, onNavigate,
+}: {
+  tone?: "primary" | "inverse";
+  className?: string;
+  onNavigate?: () => void;
+}) {
+  const { status } = useAuth();
+  const signedIn = status === "signedIn";
+  return (
+    <Link
+      to="/account"
+      search={signedIn ? {} : { mode: "signup" }}
+      {...(onNavigate ? { onClick: onNavigate } : {})}
+      className={cn(base, sizes.lg,
         tone === "primary"
           ? "bg-primary text-primary-foreground hover:bg-foreground hover:text-background"
           : "bg-primary-foreground text-primary hover:bg-background",
         className,
       )}
     >
-      <Download aria-hidden="true" className={size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
-      {shortOnPhones ? (
-        <span>
-          Download<span className="hidden sm:inline"> SIXM</span>
-        </span>
-      ) : (
-        "Download SIXM"
-      )}
-    </a>
+      {signedIn ? "Your account" : "Register now"}
+      <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+    </Link>
   );
 }
 
@@ -90,7 +113,7 @@ export function DiscordButton({
 export function ReleaseMeta({ id, className }: { id?: string; className?: string }) {
   return (
     <p {...(id ? { id } : {})} className={cn("font-mono text-xs text-muted-foreground", className)}>
-      {RELEASE_META}
+      Launcher downloads are temporarily unavailable.
     </p>
   );
 }
@@ -105,7 +128,7 @@ export function StatusTag({ status }: { status: "Alpha" | "In Development" | "Pl
         status === "Planned" && "border-foreground/30 bg-background/70 text-foreground/80",
       )}
     >
-      {status === "Alpha" ? "Available in Alpha" : status}
+      {status === "Alpha" ? "Alpha feature" : status}
     </span>
   );
 }

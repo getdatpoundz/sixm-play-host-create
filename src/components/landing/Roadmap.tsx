@@ -4,13 +4,15 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 const phases = [
   {
     when: "Now",
-    title: "Public Alpha 0.15.0",
+    title: "Accounts open",
     status: "Alpha",
     items: [
-      "Launcher with automatic setup",
-      "Private rooms with invitation codes",
-      "Local test servers",
-      "FiveM configuration analysis",
+      "Email and password registration",
+      "Launcher downloads temporarily unavailable",
+      "Alpha: launcher with automatic setup",
+      "Alpha: private rooms with invitation codes",
+      "Alpha: local test servers",
+      "Alpha: FiveM configuration analysis",
     ],
   },
   {

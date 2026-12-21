@@ -1,14 +1,11 @@
-import heroCity from "@/assets/hero-city.jpg";
+import symbol from "@/assets/sixm-symbol.png.asset.json";
 
 export function HeroBackdrop() {
   return (
-    <img
-      src={heroCity}
-      alt="Rain-soaked city street at dusk with a black sports car under palm trees"
-      width={1792}
-      height={1008}
-      fetchPriority="high"
-      className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -bottom-20 -right-24 -z-10 h-[28rem] w-[32rem] bg-hero-symbol opacity-40 sm:-bottom-32 sm:-right-28 sm:h-[42rem] sm:w-[48rem] sm:opacity-100"
+      style={{ maskImage: `url(${symbol.url})`, maskSize: "contain", maskRepeat: "no-repeat", maskPosition: "center" }}
     />
   );
 }

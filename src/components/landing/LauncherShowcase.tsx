@@ -222,7 +222,6 @@ export function LauncherShowcase() {
       aria-labelledby="launcher-title"
       className="relative border-y border-border bg-surface"
     >
-      <div className="grid-lines absolute inset-0 opacity-30" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-5 py-24 sm:py-32">
         <SectionHeading
           eyebrow="Meet the SIXM Launcher"
@@ -259,7 +258,7 @@ export function LauncherShowcase() {
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="mt-0">
                 <figure>
-                  <div className="border border-border bg-background shadow-glow">
+                  <div className="border border-border bg-background">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-4 py-3">
                       <p className="eyebrow truncate text-xs text-muted-foreground">
                         SIXM Launcher · <span className="text-foreground">{tab.label}</span>

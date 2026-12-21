@@ -1,4 +1,4 @@
-import { DiscordButton, DownloadButton, ReleaseMeta } from "@/components/landing/Buttons";
+import { DiscordButton, DownloadButton, RegistrationButton, ReleaseMeta } from "@/components/landing/Buttons";
 
 export function FinalCta() {
   return (
@@ -11,18 +11,21 @@ export function FinalCta() {
           SIXM
         </span>
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-10 sm:py-28">
-          <p className="eyebrow">Public Alpha 0.15.0</p>
+          <p className="eyebrow">Your SIXM account</p>
           <h2 id="final-cta-title" className="display mt-5 max-w-4xl text-6xl sm:text-8xl">
             Be there from the start.
           </h2>
           <p className="mt-6 max-w-xl text-lg text-primary-foreground/80 sm:text-xl">
-            Download the Alpha, join the community on Discord and help shape what SIXM becomes.
+            Create your account now and join the community on Discord. Launcher downloads are coming soon.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <DownloadButton tone="inverse" describedBy="final-release" />
+            <RegistrationButton tone="inverse" />
             <DiscordButton tone="inverse" />
           </div>
-          <ReleaseMeta id="final-release" className="mt-4 text-primary-foreground/70" />
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <DownloadButton size="sm" tone="inverse" describedBy="final-release" />
+            <ReleaseMeta id="final-release" className="text-primary-foreground/70" />
+          </div>
         </div>
       </div>
     </section>

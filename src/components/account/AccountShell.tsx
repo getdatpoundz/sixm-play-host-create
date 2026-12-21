@@ -17,7 +17,6 @@ export function AccountShell({
 }) {
   return (
     <div className="relative isolate flex min-h-svh flex-col bg-background">
-      <div className="grid-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
       <header className="border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5">
           <Link to="/" aria-label="SIXM home" className="shrink-0">

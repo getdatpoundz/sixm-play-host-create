@@ -2,7 +2,7 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 
 const groups = [
   {
-    title: "Available in Alpha 0.15.0",
+    title: "Alpha 0.15.0 capabilities",
     available: true,
     items: [
       ["Launcher and automatic setup", "SIXM checks your GTA VI installation and prepares the required components with your approval."],
@@ -29,9 +29,9 @@ export function Features() {
   return (
     <section id="features" aria-labelledby="features-title" className="border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-24 sm:py-32">
-        <SectionHeading eyebrow="Features" title="What works today. What comes next." id="features-title">
-          SIXM is early. Here is an honest view of what the Alpha does now and what is still on
-          the way.
+        <SectionHeading eyebrow="Features" title="Alpha capabilities. Future plans." id="features-title">
+          Launcher downloads are temporarily unavailable. Here is what the Alpha was designed
+          to support, and what is still planned.
         </SectionHeading>
 
         <div className="mt-16 grid gap-16 lg:grid-cols-2 lg:gap-20">

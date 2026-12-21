@@ -1,6 +1,5 @@
 import { ArrowRight } from "lucide-react";
 
-import hostImage from "@/assets/path-host.jpg";
 import { DiscordButton, StatusTag } from "@/components/landing/Buttons";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 
@@ -27,17 +26,8 @@ export function ServerOwners() {
     <section
       id="server-owners"
       aria-labelledby="server-owners-title"
-      className="relative isolate overflow-hidden border-y border-border"
+      className="border-y border-border bg-surface"
     >
-      <img
-        src={hostImage}
-        alt=""
-        width={1600}
-        height={900}
-        loading="lazy"
-        className="absolute inset-0 -z-20 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 -z-10 bg-background/88" />
       <div className="mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:py-32 lg:grid-cols-2 lg:gap-20">
         <div>
           <SectionHeading
@@ -45,8 +35,8 @@ export function ServerOwners() {
             title="Your community. Your server."
             id="server-owners-title"
           >
-            Get to know SIXM early. Test locally today, tell us what your community needs and
-            help shape hosting before public servers open.
+            Get to know SIXM early. Tell us what your community needs and help shape hosting
+            before public servers open. Launcher downloads are coming soon.
           </SectionHeading>
           <div className="mt-9 flex flex-wrap gap-3">
             <DiscordButton />

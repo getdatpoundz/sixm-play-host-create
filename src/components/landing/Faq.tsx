@@ -7,8 +7,16 @@ import {
 
 const faq = [
   {
+    q: "Can I download SIXM now?",
+    a: "Not right now. Launcher downloads are temporarily unavailable. You can create your SIXM account now and follow development on Discord. No release date has been announced.",
+  },
+  {
+    q: "Can I register before the launcher is available?",
+    a: "Yes. Create an account with your email and password, then confirm your email. Registration does not unlock a launcher download or immediate gameplay.",
+  },
+  {
     q: "What is SIXM?",
-    a: "SIXM is an independent multiplayer platform under development for GTA VI, designed for players, server owners and developers. It is currently in Public Alpha.",
+    a: "SIXM is an independent multiplayer platform under development for GTA VI, designed for players, server owners and developers. Account registration is open; launcher downloads are coming soon.",
   },
   {
     q: "Is SIXM affiliated with Rockstar Games?",
@@ -19,8 +27,8 @@ const faq = [
     a: "Yes. You need a compatible GTA VI installation. GTA VI game files are not included with SIXM. The current Alpha requires GTA VI version 1.0.2.1.",
   },
   {
-    q: "What can I do in the Alpha today?",
-    a: "You can install the launcher, let it set up a separate game profile, create a private room or join a friend with an invitation code, run local test servers and analyze an existing FiveM configuration.",
+    q: "What does the Alpha support?",
+    a: "Alpha capabilities include separate game setup, private rooms with invitation codes, local test servers and FiveM configuration analysis. Downloads are currently unavailable, so these are not actions new visitors can try today.",
   },
   {
     q: "Are public servers available?",

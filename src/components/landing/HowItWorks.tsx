@@ -7,8 +7,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 const steps = [
   {
     icon: Download,
-    title: "Download SIXM",
-    text: "Download the SIXM Launcher, extract the ZIP file and open SIXM.exe.",
+    title: "Download when available",
+    text: "Downloads are temporarily unavailable. Once released, extract the launcher ZIP and open SIXM.exe.",
   },
   {
     icon: FolderOpen,
@@ -59,10 +59,10 @@ export function HowItWorks() {
     >
       <SectionHeading
         eyebrow="How it works"
-        title="From download to your first session."
+        title="How the launcher works."
         id="how-it-works-title"
       >
-        Getting started with SIXM is simple.
+        Create your account now. These setup steps are for when launcher downloads return.
       </SectionHeading>
 
       <ol className="relative mt-16 grid gap-10 lg:grid-cols-4 lg:gap-8">

@@ -1,6 +1,7 @@
 # Roadmap
 
-- [x] Activate the direct SIXM Launcher download with version, platform and file size
+- [x] Replace the opening with a dark-blue brand panel, remove generated pictures and prioritize registration
+- [x] Make all launcher downloads unavailable with Download soon messaging
 - [x] Link every Join Discord button to the Discord invite
 - [x] Rebuild the landing page in English from the brief: navigation, hero, How It Works, What is SIXM, launcher preview, game modes
 - [x] Add Features, Server Owners, Roadmap and FAQ sections (own wording until the rest of the brief arrives)

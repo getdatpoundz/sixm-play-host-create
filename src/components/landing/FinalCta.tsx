@@ -16,7 +16,7 @@ export function FinalCta() {
             Be there from the start.
           </h2>
           <p className="mt-6 max-w-xl text-lg text-primary-foreground/80 sm:text-xl">
-            Create your account now and join the community on Discord. Launcher downloads are coming soon.
+            Create your account now and follow networking progress on Discord. The launcher is ready; public servers and downloads come next.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <RegistrationButton tone="inverse" />

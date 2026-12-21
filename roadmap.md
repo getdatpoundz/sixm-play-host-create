@@ -19,3 +19,5 @@
 - [x] Align landing copy with the uploaded concept trailer and distinguish website features from multiplayer plans
 - [x] Align the roadmap and feature status with owner-provided official Discord copy
 - [x] Add developer and creator recruitment with Discord channel instructions and privacy guidance
+
+- [x] Reflect the completed launcher, current networking synchronization work and public-server/download launch sequence across the landing page

@@ -49,8 +49,8 @@ export function AudiencePaths() {
           their own multiplayer experiences in GTA VI.
         </SectionHeading>
         <p className="mt-6 max-w-xl border-l-2 border-primary pl-4 text-sm text-muted-foreground">
-          Accounts and the free script marketplace are open. The trailer presents our multiplayer
-          vision, not a guarantee of playable features. Launcher downloads are coming soon.
+          Accounts and the free script marketplace are open. The launcher is complete, and multiplayer
+          synchronization is in development. Public servers and downloads come next, followed by hosting your own server.
         </p>
 
         <div className="mt-14 grid border-t border-border">

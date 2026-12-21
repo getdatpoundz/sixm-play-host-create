@@ -114,7 +114,7 @@ export function DiscordButton({
 export function ReleaseMeta({ id, className }: { id?: string; className?: string }) {
   return (
     <p {...(id ? { id } : {})} className={cn("font-mono text-xs text-muted-foreground", className)}>
-      Launcher downloads are temporarily unavailable.
+      Launcher ready · Public downloads coming with the servers.
     </p>
   );
 }

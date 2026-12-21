@@ -12,13 +12,13 @@ const groups = [
     ],
   },
   {
-    title: "In testing and planned",
+    title: "Ready, in development and next",
     available: false,
     items: [
-      ["Private Free Roam testing", "Private sessions are in testing. The public goal is to meet friends at the airport, find them on the map and drive together."],
-      ["Your server. Your rules.", "Create your own server and shape it with custom scripts and game modes."],
+      ["Multiplayer synchronization", "Current focus: keeping player movement and shared gameplay state consistent between players and hosted servers, including when network conditions vary."],
+      ["Public servers, then your own", "Public Free Roam servers and launcher downloads are next. Own-server creation and FiveM importing follow, with scripts, menus and an economy you choose."],
       ["FiveM import tool", "In testing: reads your server.cfg and flags dependencies and resources to review. Importing does not guarantee automatic compatibility."],
-      ["Windows launcher", "In testing as the starting point for SIXM. Public downloads remain temporarily unavailable."],
+      ["Windows launcher", "The launcher is complete. Public downloads will open alongside the public servers, after multiplayer synchronization is ready."],
     ],
   },
 ] as const;
@@ -28,8 +28,8 @@ export function Features() {
     <section id="features" aria-labelledby="features-title" className="border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-24 sm:py-32">
         <SectionHeading eyebrow="Features" title="Available now. Built for what comes next." id="features-title">
-          Start with your account and free scripts. The Windows launcher, private Free Roam sessions and FiveM import tool
-          are in testing. Public gameplay and launcher downloads are not available yet.
+          The launcher is complete. Multiplayer networking is the current development focus,
+          followed by public servers and launcher downloads. Accounts and free scripts are already open.
         </SectionHeading>
 
         <div className="mt-16 grid gap-16 lg:grid-cols-2 lg:gap-20">

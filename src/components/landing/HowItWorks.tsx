@@ -13,7 +13,7 @@ const steps = [
   {
     icon: FolderOpen,
     title: "Select GTA VI",
-    text: "The launcher concept starts with your own game installation. Supported versions and setup instructions will be confirmed before downloads return.",
+    text: "Setup starts with your own game installation. Supported versions and setup instructions will be confirmed before downloads return.",
   },
   {
     icon: Settings2,
@@ -23,7 +23,7 @@ const steps = [
   {
     icon: Play,
     title: "Start Your Session",
-    text: "Playing together and creating your own server are part of the concept. Multiplayer access is not available through this website.",
+    text: "Public Free Roam servers come after multiplayer synchronization is ready. Own-server hosting follows later; public gameplay is not available yet.",
   },
 ];
 
@@ -61,7 +61,7 @@ export function HowItWorks() {
         title="How the launcher works."
         id="how-it-works-title"
       >
-        Create your account now. These are the intended setup steps, not instructions for an available release.
+        The launcher is complete. While we refine multiplayer synchronization, you can register now. These setup steps are for the upcoming public release.
       </SectionHeading>
 
       <ol className="relative mt-16 grid gap-10 lg:grid-cols-4 lg:gap-8">
@@ -93,7 +93,7 @@ export function HowItWorks() {
 
       <Collapsible className="mt-8 border border-border bg-surface">
         <CollapsibleTrigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-          <span className="eyebrow">Before the launcher arrives</span>
+          <span className="eyebrow">Before public release</span>
           <ChevronDown
             className="h-5 w-5 shrink-0 transition-transform group-data-[state=open]:rotate-180"
             aria-hidden="true"

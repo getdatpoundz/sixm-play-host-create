@@ -228,8 +228,8 @@ export function LauncherShowcase() {
           title="Everything starts here."
           id="launcher-title"
         >
-          One launcher is the vision: game setup, playing with friends and server tools in one place.
-          These illustrated screens explain the concept; launcher downloads are coming soon.
+          The launcher is complete. Public downloads will open with the public servers after multiplayer
+          networking is ready. These are illustrated interface previews, not screenshots of the finished launcher.
         </SectionHeading>
 
         <Tabs

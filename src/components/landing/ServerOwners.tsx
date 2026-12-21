@@ -35,8 +35,8 @@ export function ServerOwners() {
             title="Your community. Your server."
             id="server-owners-title"
           >
-            Get to know SIXM early. Tell us what your community needs and help shape hosting
-            before public servers open. Launcher downloads are coming soon.
+            After public servers and launcher downloads open, the next step is giving you the tools
+            to build your own server or bring over a FiveM setup. Choose your scripts, menus and economy.
           </SectionHeading>
           <div className="mt-9 flex flex-wrap gap-3">
             <DiscordButton />

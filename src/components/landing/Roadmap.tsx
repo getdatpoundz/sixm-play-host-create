@@ -3,12 +3,12 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 
 const phases = [
   {
-    when: "01", title: "In testing", status: "In Development",
-    items: ["Windows launcher", "Private Free Roam sessions", "FiveM import tool: reads server.cfg and flags dependencies and resources to review"],
+    when: "01", title: "Multiplayer networking", status: "In Development",
+    items: ["Windows launcher complete", "Synchronize player movement and shared gameplay between clients and hosted servers", "Refine responsiveness and consistency across network conditions", "Validate the multiplayer experience before public access"],
   },
   {
-    when: "02", title: "Free Roam with friends", status: "Planned",
-    items: ["Meet at the airport, find friends on the map and drive together", "A fully explored map without story missions", "Optional push-to-talk", "Aiming for two or three public servers"],
+    when: "02", title: "Public servers & downloads", status: "Planned",
+    items: ["Open launcher downloads alongside public Free Roam servers", "Meet at the airport, find friends on the map and drive together", "A fully explored map without story missions", "Optional push-to-talk", "Aiming for two or three public servers"],
   },
   {
     when: "03", title: "Build your own server", status: "Planned",
@@ -28,8 +28,9 @@ export function Roadmap() {
       className="mx-auto max-w-7xl px-5 py-24 sm:py-32"
     >
       <SectionHeading eyebrow="Roadmap" title="Where SIXM is headed." id="roadmap-title">
-        Our first goal is Free Roam with friends. Later, server owners will be able to build their own worlds.
-        Private testing is not public access. Plans can change; no release dates are promised.
+        Launcher complete. Networking first. Public servers and downloads next, then tools to build
+        your own server and import a FiveM setup. Free scripts are already on the website; paid scripts come later.
+        No release dates are promised.
       </SectionHeading>
 
       <ol className="relative mt-16 grid gap-12 lg:grid-cols-4 lg:gap-8">

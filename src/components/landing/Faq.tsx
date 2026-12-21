@@ -8,7 +8,7 @@ import {
 const faq = [
   {
     q: "Can I download SIXM now?",
-    a: "Not right now. Launcher downloads are temporarily unavailable. You can create your SIXM account now and follow development on Discord. No release date has been announced.",
+    a: "Not right now. The launcher is complete, but public downloads will open alongside public servers after multiplayer synchronization is ready. Register now and follow progress on Discord. No release date has been announced.",
   },
   {
     q: "Can I register before the launcher is available?",
@@ -32,7 +32,7 @@ const faq = [
   },
   {
     q: "Are public servers available?",
-    a: "Not yet. Private Free Roam sessions are in testing. The goal is two or three public servers, with friends meeting at the airport and driving together; these are targets, not live servers.",
+    a: "Not yet. Current development focuses on synchronizing player movement and shared gameplay between clients and hosted servers. Public Free Roam servers and launcher downloads come next. Two or three public servers remain a target, not a live count.",
   },
   {
     q: "Can I share or sell scripts?",

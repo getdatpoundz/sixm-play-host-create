@@ -11,12 +11,12 @@ export function FinalCta() {
           SIXM
         </span>
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-10 sm:py-28">
-          <p className="eyebrow">Your SIXM account</p>
+          <p className="eyebrow">Early access</p>
           <h2 id="final-cta-title" className="display mt-5 max-w-4xl text-6xl sm:text-8xl">
-            Be there from the start.
+            Be one of the first in.
           </h2>
           <p className="mt-6 max-w-xl text-lg text-primary-foreground/80 sm:text-xl">
-            Create your account now and follow networking progress on Discord. The launcher is ready; public servers and downloads come next.
+            Register now to be one of the first to get early access when public servers and launcher downloads open. The launcher is ready; follow networking progress on Discord.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <RegistrationButton tone="inverse" />

@@ -36,7 +36,9 @@ function AccountPage() {
       intro={
         user
           ? "You are signed in on this device."
-          : "Sign in with your email and password, or create an account in a minute."
+          : mode === "signup"
+            ? "Register now to be one of the first to get early access when public servers and launcher downloads open."
+            : "Sign in with your email and password, or create an account in a minute."
       }
     >
       {status === "loading" ? (

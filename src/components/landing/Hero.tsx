@@ -16,7 +16,10 @@ export function Hero() {
               SIXM is an independent GTA 6 multiplayer platform. The launcher is ready while we
               refine multiplayer networking — public servers and downloads come next.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <p className="mt-6 max-w-lg border-l-2 border-primary pl-4 text-lg font-semibold text-foreground sm:text-xl">
+              Be one of the first to get early access. <span className="text-primary">Register now.</span>
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <RegistrationButton />
               <DiscordButton />
             </div>

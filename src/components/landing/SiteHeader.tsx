@@ -1,12 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Menu } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AccountLink } from "@/components/account/AccountLink";
 import { DiscordButton, DownloadButton, RegistrationButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { documentationGroups } from "@/lib/documentation";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DISCORD_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -44,9 +46,26 @@ function MenuColumns({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
+function DocumentationColumns({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <nav aria-label="Documentation" className="grid md:grid-cols-4">
+      {documentationGroups.map((group) => (
+        <div key={group.title} className="border-b border-border p-6 last:border-0 md:border-b-0 md:border-r md:p-8">
+          <h2 className="display mb-5 text-2xl">{group.title}</h2>
+          {group.topics.map((topic) => (
+            <Link key={topic.slug} to="/docs" hash={topic.slug} className={cn(menuLink, "px-3 hover:bg-card")} onClick={onNavigate}>{topic.title}</Link>
+          ))}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [panel, setPanel] = useState<"docs" | "marketplace">("docs");
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -60,17 +79,20 @@ export function SiteHeader() {
     <header data-scrolled={scrolled} className="fixed inset-x-0 top-0 z-40 border-b border-border bg-surface">
       <Popover open={expanded} onOpenChange={setExpanded}>
         <PopoverAnchor asChild>
-          <div className="mx-auto grid h-16 max-w-[88rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 sm:flex sm:gap-8">
+          <div className="mx-auto grid h-16 max-w-[88rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 sm:flex sm:gap-4 xl:gap-8">
             <Link to="/" aria-label="SIXM home" className="w-fit shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
               <Logo className="h-6 sm:h-7" />
             </Link>
-            <nav aria-label="Main" className="hidden flex-1 items-center gap-2 md:flex">
+            <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
               <Link to="/" activeOptions={{ exact: true }} className={cn(topLink, "data-[status=active]:text-foreground")}>Home</Link>
-              <PopoverTrigger asChild>
-                <button type="button" className={cn(topLink, "group data-[state=open]:bg-card data-[state=open]:text-primary")}>
-                  Marketplace <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+              {(["docs", "marketplace"] as const).map((name) => (
+                <button key={name} type="button" aria-expanded={expanded && panel === name} aria-controls={expanded && panel === name ? "sixm-nav-panel" : undefined}
+                  onClick={(event) => { trigger.current = event.currentTarget; setPanel(name); setExpanded(!(expanded && panel === name)); }}
+                  className={cn(topLink, "group px-3 xl:px-5", expanded && panel === name && "bg-card text-primary")}>
+                  {name === "docs" ? "Documentation" : "Marketplace"}
+                  <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && panel === name && "rotate-180")} aria-hidden="true" />
                 </button>
-              </PopoverTrigger>
+              ))}
               <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={topLink}>Community</a>
             </nav>
             <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
@@ -79,17 +101,23 @@ export function SiteHeader() {
               <DownloadButton size="sm" className="hidden lg:inline-flex" />
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
-                  <button type="button" aria-label="Open menu" className="inline-flex h-10 w-10 items-center justify-center border border-foreground/30 transition-colors hover:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+                  <button type="button" aria-label="Open menu" className="inline-flex h-10 w-10 items-center justify-center border border-foreground/30 transition-colors hover:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
                     <Menu className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </SheetTrigger>
                 <SheetContent side="right" className="flex w-[min(94vw,30rem)] flex-col border-border bg-surface p-0">
                   <SheetHeader className="border-b border-border px-6 py-5 text-left">
                     <SheetTitle className="display text-3xl">Explore SIXM</SheetTitle>
-                    <SheetDescription>Marketplace, your account and the community.</SheetDescription>
+                    <SheetDescription>Documentation, marketplace and your account.</SheetDescription>
                   </SheetHeader>
                   <div className="min-h-0 flex-1 overflow-y-auto">
                     <Link to="/" onClick={() => setOpen(false)} className="display block border-b border-border px-6 py-5 text-3xl hover:text-primary">Home</Link>
+                    <Accordion type="single" collapsible className="border-b border-border px-6">
+                      <AccordionItem value="documentation" className="border-0">
+                        <AccordionTrigger className="display py-5 text-3xl hover:no-underline">Documentation</AccordionTrigger>
+                        <AccordionContent className="-mx-6"><DocumentationColumns onNavigate={() => setOpen(false)} /></AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
                     <MenuColumns onNavigate={() => setOpen(false)} />
                   </div>
                   <div className="grid gap-2 border-t border-border p-5">
@@ -101,11 +129,11 @@ export function SiteHeader() {
             </div>
           </div>
         </PopoverAnchor>
-        <PopoverContent align="center" sideOffset={0} collisionPadding={20} className="hidden w-[var(--radix-popover-trigger-width)] max-w-[88rem] rounded-none border-border bg-surface p-0 shadow-none md:block" aria-label="SIXM marketplace menu">
-          <MenuColumns onNavigate={() => setExpanded(false)} />
+        <PopoverContent align="center" sideOffset={0} collisionPadding={20} id="sixm-nav-panel" onCloseAutoFocus={(event) => { event.preventDefault(); trigger.current?.focus({ preventScroll: true }); }} className="hidden max-h-[calc(100dvh-5rem)] w-[var(--radix-popover-trigger-width)] max-w-[88rem] overflow-y-auto rounded-none border-border bg-surface p-0 shadow-none lg:block" aria-label={panel === "docs" ? "SIXM documentation menu" : "SIXM marketplace menu"}>
+          {panel === "docs" ? <DocumentationColumns onNavigate={() => setExpanded(false)} /> : <MenuColumns onNavigate={() => setExpanded(false)} />}
           <div className="border-t border-border px-8 py-5">
-            <Link to="/marketplace" onClick={() => setExpanded(false)} className="display inline-flex items-center gap-3 text-lg hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-              All scripts <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <Link to={panel === "docs" ? "/docs" : "/marketplace"} onClick={() => setExpanded(false)} className="display inline-flex items-center gap-3 text-lg hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+              {panel === "docs" ? "All documentation" : "All scripts"} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </PopoverContent>

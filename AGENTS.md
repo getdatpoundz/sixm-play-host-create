@@ -35,3 +35,5 @@ use the editor.
 - Colors and fonts come only from the tokens and utilities in `src/styles.css`. Why: one place to restyle the brand.
 - Sign-in state comes only from the single `AuthProvider` in `src/routes/__root.tsx` (`useAuth()`); account UI lives in `src/components/account/`, pure auth helpers in `src/lib/account.ts`. Why: one auth listener, and email-link handling must run before the auth client loads.
 - Marketplace: UI in `src/components/marketplace/`, shared rules in `src/lib/marketplace.ts`, logic in `src/lib/marketplace.server.ts` behind `src/lib/marketplace.functions.ts`. Every marketplace write goes through those server functions; the browser only reads (and uploads files to its own storage folder). Why: review status and roles must never be settable by a client, including the launcher.
+
+- Documentation topics live in `src/lib/documentation.ts`, shared by the navigation and `/docs`. Why: guide titles, anchors and release status stay consistent.

@@ -21,3 +21,5 @@
 - [x] Add developer and creator recruitment with Discord channel instructions and privacy guidance
 
 - [x] Reflect the completed launcher, current networking synchronization work and public-server/download launch sequence across the landing page
+
+- [x] Add collapsible Documentation navigation and real guides with clear public-release status

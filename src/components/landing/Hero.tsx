@@ -27,7 +27,7 @@ export function Hero() {
               describedBy="hero-release"
               className="w-full border-foreground/35 bg-hero/85 text-foreground/75 sm:w-auto"
             />
-            <ReleaseMeta id="hero-release" className="max-w-64" />
+            <ReleaseMeta id="hero-release" className="max-w-80" />
           </div>
         </div>
       </div>

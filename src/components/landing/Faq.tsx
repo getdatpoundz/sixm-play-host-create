@@ -6,55 +6,21 @@ import {
 } from "@/components/ui/accordion";
 
 const faq = [
-  {
-    q: "Can I download SIXM now?",
-    a: "Not right now. The launcher is complete, but public downloads will open alongside public servers after multiplayer synchronization is ready. Register now and follow progress on Discord. No release date has been announced.",
-  },
-  {
-    q: "Can I register before the launcher is available?",
-    a: "Yes. Create an account with your email and password, then confirm your email. Registration does not unlock a launcher download or immediate gameplay.",
-  },
-  {
-    q: "What is SIXM?",
-    a: "SIXM is an independent GTA 6 (GTA VI) multiplayer platform under development, designed for players, server owners and developers. The goals are Free Roam with friends, custom roleplay servers and community scripts in one launcher. Account registration is open; launcher downloads are coming soon.",
-  },
-  {
-    q: "Is SIXM like FiveM for GTA 6?",
-    a: "SIXM aims to bring custom multiplayer servers, scripts and one launcher to GTA VI, the kind of community multiplayer FiveM players know from GTA V. SIXM is an independent project and is not affiliated with FiveM. A FiveM import tool is in testing to help server owners adapt existing setups.",
-  },
-  {
-    q: "Is SIXM affiliated with Rockstar Games?",
-    a: "No. SIXM is an independent project and is not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive. All trademarks belong to their respective owners.",
-  },
-  {
-    q: "Do I need my own copy of GTA VI?",
-    a: "Yes. You need a compatible GTA VI installation. GTA VI game files are not included with SIXM. Supported versions and final requirements will be confirmed before launcher downloads return.",
-  },
-  {
-    q: "Does the concept trailer show available gameplay?",
-    a: "No. It presents the vision: playing together, custom servers, FiveM adaptation, a script marketplace and one launcher. Account registration and the free script marketplace are available on the website; the trailer is not proof of playable multiplayer.",
-  },
-  {
-    q: "Are public servers available?",
-    a: "Not yet. Current development focuses on synchronizing player movement and shared gameplay between clients and hosted servers. Public Free Roam servers and launcher downloads come next. Two or three public servers remain a target, not a live count.",
-  },
-  {
-    q: "Can I share or sell scripts?",
-    a: "You can submit free scripts now with your SIXM account. New scripts and file releases are reviewed before listing. Paid scripts are planned for a later stage. Check each listing for installation instructions and compatibility; a review is not a security or compatibility guarantee.",
-  },
-  {
-    q: "Will my FiveM resources work?",
-    a: "Not automatically. A FiveM import tool is in testing: it reads server.cfg and flags dependencies and resources to review. Owners will get clear steps for what needs adapting; automatic conversion is not promised.",
-  },
+  { q: "What is SIXM?", a: "SIXM is an independent GTA 6 (GTA VI) multiplayer platform in development for players, server owners and script creators. Free Roam with friends is the first goal, followed by tools for custom communities." },
+  { q: "Can I download or play SIXM now?", a: "Public downloads and public servers are not available yet. The Windows launcher is complete; multiplayer networking is the current focus. You will need your own compatible GTA VI installation. Game files are not included, and final supported versions will be confirmed before release. No release date is promised." },
+  { q: "What does registration give me today?", a: "Create and confirm your SIXM account to use the free script marketplace and be one of the first to get early access when public servers and downloads open. Registration does not unlock immediate gameplay or tester access; private tester access requires admin approval." },
+  { q: "Can I bring my FiveM server to SIXM?", a: "A FiveM import tool is in testing. It reads server.cfg and flags resources and dependencies to review so you can plan adaptations. It does not automatically convert every resource or guarantee compatibility. Keep a backup of your existing setup; detailed steps will follow the public hosting release." },
+  { q: "Can I host a server or share scripts?", a: "Own-server hosting is planned for after public servers and launcher downloads. You can submit free scripts on the website today. Scripts and file releases are reviewed before listing; a review is not a security or compatibility guarantee. Paid scripts are planned for later." },
+  { q: "Is SIXM affiliated with Rockstar Games or FiveM?", a: "No. SIXM is an independent project, not affiliated with, endorsed by or sponsored by Rockstar Games, Take-Two Interactive or FiveM. All trademarks belong to their respective owners." },
 ];
 
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="border-t border-border">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-24 sm:py-32 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
         <div>
           <p className="eyebrow text-primary">FAQ</p>
-          <h2 id="faq-title" className="display mt-4 text-5xl sm:text-6xl lg:text-7xl">
+          <h2 id="faq-title" className="display mt-4 text-5xl sm:text-6xl">
             Questions, answered.
           </h2>
         </div>

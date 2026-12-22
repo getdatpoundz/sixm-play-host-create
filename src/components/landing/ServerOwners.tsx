@@ -1,62 +1,43 @@
-import { ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 
-import { DiscordButton, StatusTag } from "@/components/landing/Buttons";
-import { SectionHeading } from "@/components/landing/SectionHeading";
-
-const items = [
-  {
-    title: "Start with a local test server",
-    text: "First-time hosts will be able to start from scratch, choosing their own scripts, menus and economy. Hosting remains planned.",
-    status: "Planned",
-  },
-  {
-    title: "Check your FiveM setup",
-    text: "The import tool is in testing. It reads server.cfg and flags dependencies and resources to review, rather than promising automatic compatibility.",
-    status: "In Development",
-  },
-  {
-    title: "Open your community to the public",
-    text: "Public servers that players can discover in the server browser.",
-    status: "Planned",
-  },
-] as const;
+const steps = [
+  ["01", "Your existing FiveM setup", "Start with the server configuration you already know."],
+  ["02", "Analyze server.cfg", "The import tool reads your configuration."],
+  ["03", "Review your resources", "Identify dependencies and resources that need attention."],
+  ["04", "Adapt for SIXM", "Plan the changes your server setup needs."],
+];
+const linkClass = "eyebrow inline-flex items-center gap-2 py-3 text-sm transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export function ServerOwners() {
   return (
-    <section
-      id="server-owners"
-      aria-labelledby="server-owners-title"
-      className="border-y border-border bg-surface"
-    >
-      <div className="mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:py-32 lg:grid-cols-2 lg:gap-20">
+    <section id="server-owners" aria-labelledby="server-owners-title" className="border-b border-border">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:py-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-24">
         <div>
-          <SectionHeading
-            eyebrow="For server owners"
-            title="Your community. Your server."
-            id="server-owners-title"
-          >
-            After public servers and launcher downloads open, the next step is giving you the tools
-            to build your own GTA 6 server or bring over a FiveM setup. Choose your scripts, menus and economy.
-          </SectionHeading>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <DiscordButton />
-            <a
-              href="#roadmap"
-              className="eyebrow inline-flex items-center gap-2 px-2 py-4 transition-colors hover:text-primary"
-            >
-              See the roadmap <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+          <p className="eyebrow text-primary">FiveM → SIXM / For server owners</p>
+          <h2 id="server-owners-title" className="display mt-5 max-w-xl text-5xl sm:text-7xl">Your FiveM server.<br /><span className="text-primary">A new chapter.</span></h2>
+          <p className="mt-6 max-w-lg text-lg text-muted-foreground">You've built a community. Don't start the planning from zero. SIXM is developing a clearer path to bring your existing server setup into GTA VI.</p>
+          <p className="mt-5 max-w-lg text-foreground/85">Read your configuration, review your resources and understand what needs adapting — one step at a time.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link to="/server-hosting" className={`${linkClass} border border-foreground/35 px-5`}>Explore server hosting <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
+            <Link to="/docs" hash="fivem-import" className={linkClass}>Read about FiveM import <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
           </div>
+          <p className="mt-7 max-w-lg text-sm text-muted-foreground"><span className="mr-2 inline-block border border-primary/60 px-2 py-1 font-mono text-xs text-primary">In testing</span> Resources may need changes. Automatic conversion and full compatibility are not promised.</p>
         </div>
-        <ul className="reveal self-end border-t border-border">
-          {items.map((item) => (
-            <li key={item.title} className="border-b border-border py-6">
-              <StatusTag status={item.status} />
-              <p className="display mt-4 text-3xl">{item.title}</p>
-              <p className="mt-2 text-muted-foreground">{item.text}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="min-w-0 border-l border-border pl-6 sm:pl-8">
+          <p className="eyebrow mb-6 text-xs text-muted-foreground">The migration path / Not a live import tool</p>
+          <ol>
+            {steps.map(([number, title, text], index) => (
+              <li key={number} className="relative border-t border-border py-5">
+                <div className="grid grid-cols-[2rem_minmax(0,1fr)] gap-4">
+                  <span className="font-mono text-xs text-primary">{number}</span>
+                  <div><h3 className="display text-3xl">{title}</h3><p className="mt-2 text-sm text-muted-foreground">{text}</p></div>
+                </div>
+                {index < steps.length - 1 && <ArrowDown aria-hidden="true" className="mt-5 h-4 w-4 text-primary" />}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

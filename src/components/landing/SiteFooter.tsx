@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { Logo } from "@/components/landing/Logo";
 
 const links = [
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#features", label: "Features" },
-  { href: "#server-owners", label: "Server Owners" },
-  { href: "#roadmap", label: "Roadmap" },
-  { href: "#faq", label: "FAQ" },
+  { hash: "server-owners", label: "FiveM to SIXM" },
+  { hash: "launcher", label: "Launcher" },
+  { hash: "platform", label: "Play / Host / Create" },
+  { hash: "roadmap", label: "Roadmap" },
+  { hash: "faq", label: "FAQ" },
 ];
 
 export function SiteFooter() {
@@ -18,13 +18,14 @@ export function SiteFooter() {
         <div className="grid gap-6">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3">
             {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
+              <Link
+                key={link.hash}
+                to="/"
+                hash={link.hash}
                 className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             <Link to="/marketplace" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
               Script Marketplace

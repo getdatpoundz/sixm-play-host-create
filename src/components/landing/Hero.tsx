@@ -9,18 +9,18 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="px-4 pb-6 pt-20 sm:px-6 sm:pt-24">
       <div className="relative isolate mx-auto max-w-[88rem] overflow-hidden bg-hero">
         <HeroBackdrop />
-        <div className="relative mx-auto flex max-w-7xl flex-col gap-8 px-6 py-12 sm:px-12 sm:py-16 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-20 lg:py-20">
+        <div className="relative mx-auto flex max-w-7xl flex-col gap-8 px-6 py-12 sm:px-12 sm:py-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-20 lg:py-14">
           <div className="max-w-2xl">
             <p className="eyebrow text-primary">SIXM / Built for what comes next</p>
-            <h1 id="hero-title" className="display mt-4 text-5xl sm:text-7xl lg:text-[5.5rem] xl:text-[6.25rem]">
+            <h1 id="hero-title" className="display mt-4 text-5xl sm:text-7xl lg:text-[5rem] xl:text-[5.5rem]">
               The next generation of <span className="text-primary">GTA VI</span> multiplayer.
             </h1>
             <p className="mt-5 max-w-lg text-base text-foreground/80 sm:text-lg">
-              SIXM is an independent GTA 6 multiplayer platform. The launcher is ready while we
-              refine multiplayer networking — public servers and downloads come next.
+              An independent GTA 6 multiplayer platform for players, server owners and creators.
+              Register now while we prepare public multiplayer access.
             </p>
             <p className="mt-6 max-w-lg border-l-2 border-primary pl-4 text-lg font-semibold text-foreground sm:text-xl">
-              Be one of the first to get early access. <span className="text-primary">Register now.</span>
+              Be one of the first to get early access.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <RegistrationButton />
@@ -48,6 +48,11 @@ export function Hero() {
               Tester access
             </Link>
           </div>
+        </div>
+        <div className="relative mx-auto flex max-w-7xl flex-wrap gap-x-8 gap-y-2 border-t border-foreground/15 px-6 py-4 font-mono text-xs text-foreground/75 sm:px-12 lg:px-20">
+          <span className="text-primary">Windows launcher ready</span>
+          <span>Multiplayer in development</span>
+          <span>Public servers coming later</span>
         </div>
       </div>
     </section>

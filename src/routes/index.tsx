@@ -1,14 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AudiencePaths } from "@/components/landing/AudiencePaths";
-import { Contribute } from "@/components/landing/Contribute";
 import { Faq } from "@/components/landing/Faq";
-import { Features } from "@/components/landing/Features";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Hero } from "@/components/landing/Hero";
-import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LauncherShowcase } from "@/components/landing/LauncherShowcase";
-import { Roadmap } from "@/components/landing/Roadmap";
 import { ServerOwners } from "@/components/landing/ServerOwners";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
@@ -61,15 +57,11 @@ function Index() {
       <SiteHeader />
       <main id="top">
         <Hero />
-        <HowItWorks />
-        <AudiencePaths />
-        <LauncherShowcase />
-        <Features />
         <ServerOwners />
-        <Roadmap />
-        <Contribute />
-        <Faq />
+        <LauncherShowcase />
+        <AudiencePaths />
         <FinalCta />
+        <Faq />
       </main>
       <SiteFooter />
     </div>

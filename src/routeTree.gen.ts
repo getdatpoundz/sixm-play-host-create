@@ -22,6 +22,7 @@ import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
 import { Route as MarketplaceDashboardRouteImport } from './routes/marketplace.dashboard'
 import { Route as MarketplacePublishRouteImport } from './routes/marketplace.publish'
 import { Route as MarketplaceReviewRouteImport } from './routes/marketplace.review'
+import { Route as ApiPublicSixmTurnRouteImport } from './routes/api/public/sixm-turn'
 import { Route as MarketplaceEditScriptIdRouteImport } from './routes/marketplace.edit.$scriptId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +90,11 @@ const MarketplaceReviewRoute = MarketplaceReviewRouteImport.update({
   path: '/marketplace/review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSixmTurnRoute = ApiPublicSixmTurnRouteImport.update({
+  id: '/api/public/sixm-turn',
+  path: '/api/public/sixm-turn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketplaceEditScriptIdRoute = MarketplaceEditScriptIdRouteImport.update({
   id: '/marketplace/edit/$scriptId',
   path: '/marketplace/edit/$scriptId',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/marketplace/publish': typeof MarketplacePublishRoute
   '/marketplace/review': typeof MarketplaceReviewRoute
   '/marketplace/': typeof MarketplaceIndexRoute
+  '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
 }
 export interface FileRoutesByTo {
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/marketplace/publish': typeof MarketplacePublishRoute
   '/marketplace/review': typeof MarketplaceReviewRoute
   '/marketplace': typeof MarketplaceIndexRoute
+  '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
 }
 export interface FileRoutesById {
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/marketplace/publish': typeof MarketplacePublishRoute
   '/marketplace/review': typeof MarketplaceReviewRoute
   '/marketplace/': typeof MarketplaceIndexRoute
+  '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
 }
 export interface FileRouteTypes {
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/marketplace/publish'
     | '/marketplace/review'
     | '/marketplace/'
+    | '/api/public/sixm-turn'
     | '/marketplace/edit/$scriptId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/marketplace/publish'
     | '/marketplace/review'
     | '/marketplace'
+    | '/api/public/sixm-turn'
     | '/marketplace/edit/$scriptId'
   id:
     | '__root__'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/marketplace/publish'
     | '/marketplace/review'
     | '/marketplace/'
+    | '/api/public/sixm-turn'
     | '/marketplace/edit/$scriptId'
   fileRoutesById: FileRoutesById
 }
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   MarketplacePublishRoute: typeof MarketplacePublishRoute
   MarketplaceReviewRoute: typeof MarketplaceReviewRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
+  ApiPublicSixmTurnRoute: typeof ApiPublicSixmTurnRoute
   MarketplaceEditScriptIdRoute: typeof MarketplaceEditScriptIdRoute
 }
 
@@ -305,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketplaceReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sixm-turn': {
+      id: '/api/public/sixm-turn'
+      path: '/api/public/sixm-turn'
+      fullPath: '/api/public/sixm-turn'
+      preLoaderRoute: typeof ApiPublicSixmTurnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/marketplace/edit/$scriptId': {
       id: '/marketplace/edit/$scriptId'
       path: '/marketplace/edit/$scriptId'
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketplacePublishRoute: MarketplacePublishRoute,
   MarketplaceReviewRoute: MarketplaceReviewRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
+  ApiPublicSixmTurnRoute: ApiPublicSixmTurnRoute,
   MarketplaceEditScriptIdRoute: MarketplaceEditScriptIdRoute,
 }
 export const routeTree = rootRouteImport

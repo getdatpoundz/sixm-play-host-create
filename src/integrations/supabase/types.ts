@@ -343,6 +343,16 @@ export type Database = {
         Args: { p_action: string; p_code: string; p_payload: string }
         Returns: Json
       }
+      sixm_reconnect: {
+        Args: {
+          p_action: string
+          p_payload: string
+          p_round: number
+          p_session: string
+        }
+        Returns: Json
+      }
+      sixm_turn_gate: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       app_role: "admin"

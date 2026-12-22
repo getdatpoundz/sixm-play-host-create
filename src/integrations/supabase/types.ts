@@ -339,6 +339,10 @@ export type Database = {
         Args: { _script_id: string; _user_id: string; _version: string }
         Returns: undefined
       }
+      sixm_pair: {
+        Args: { p_action: string; p_code: string; p_payload: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin"

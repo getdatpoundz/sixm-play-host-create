@@ -1,8 +1,9 @@
 // Shared admin-panel rules and types. Safe for the browser: no secrets, no database access.
+import type { TesterStatus } from "./tester";
 
 export const ACCOUNT_PAGE_SIZE = 50;
 
-export const ACCOUNT_FILTERS = ["all", "confirmed", "unconfirmed", "suspended", "admins"] as const;
+export const ACCOUNT_FILTERS = ["all", "confirmed", "unconfirmed", "suspended", "admins", "testers", "tester_requests"] as const;
 export type AccountFilter = (typeof ACCOUNT_FILTERS)[number];
 export const FILTER_LABELS: Record<AccountFilter, string> = {
   all: "All",
@@ -10,6 +11,8 @@ export const FILTER_LABELS: Record<AccountFilter, string> = {
   unconfirmed: "Not confirmed",
   suspended: "Suspended",
   admins: "Admins",
+  testers: "Testers",
+  tester_requests: "Tester requests",
 };
 export function isAccountFilter(value: unknown): value is AccountFilter {
   return typeof value === "string" && (ACCOUNT_FILTERS as readonly string[]).includes(value);
@@ -43,11 +46,13 @@ export type AccountRow = {
   suspended: boolean;
   admin: boolean;
   scripts: number;
+  /** Null for every account that never asked for or was given tester access. */
+  tester: TesterStatus | null;
 };
 
 export type AccountList = { items: AccountRow[]; total: number; page: number };
 
-export const ADMIN_ACTIONS = ["suspend", "reactivate", "delete", "grant_admin", "revoke_admin"] as const;
+export const ADMIN_ACTIONS = ["suspend", "reactivate", "delete", "grant_admin", "revoke_admin", "grant_tester", "revoke_tester"] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 export const ACTION_LABELS: Record<AdminAction, string> = {
   suspend: "Suspended",
@@ -55,6 +60,8 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   delete: "Deleted",
   grant_admin: "Gave admin access to",
   revoke_admin: "Removed admin access from",
+  grant_tester: "Gave tester access to",
+  revoke_tester: "Removed tester access from",
 };
 
 export type AdminLogItem = { id: string; adminEmail: string; action: string; targetEmail: string; createdAt: string };
@@ -63,10 +70,11 @@ export type AdminOverview = {
   stats: SignupStats;
   pendingReviews: number;
   openReports: number;
+  testerRequests: number;
   log: AdminLogItem[];
 };
 
-export type ActionTarget = { isSelf: boolean; admin: boolean; confirmed: boolean; scripts: number };
+export type ActionTarget = { isSelf: boolean; admin: boolean; confirmed: boolean; scripts: number; tester?: TesterStatus | null };
 
 /**
  * Why an admin action is refused, or null when it is allowed.
@@ -84,6 +92,12 @@ export function blockedReason(action: AdminAction, target: ActionTarget): string
   }
   if (action === "grant_admin" && !target.confirmed) {
     return "Only accounts with a confirmed email can become admins.";
+  }
+  if (action === "grant_tester" && target.tester === "approved") {
+    return "This account already has tester access.";
+  }
+  if (action === "revoke_tester" && target.tester !== "approved") {
+    return "This account has no tester access to remove.";
   }
   return null;
 }

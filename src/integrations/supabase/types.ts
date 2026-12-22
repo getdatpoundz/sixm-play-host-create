@@ -247,6 +247,37 @@ export type Database = {
           },
         ]
       }
+      tester_access: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          requested_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          requested_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          requested_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -288,10 +319,15 @@ export type Database = {
           last_seen_at: string
           registered_at: string
           script_count: number
+          tester_status: string
           total_count: number
         }[]
       }
       admin_signup_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      can_download_tester_build: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

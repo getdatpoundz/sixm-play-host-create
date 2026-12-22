@@ -16,6 +16,7 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServerHostingRouteImport } from './routes/server-hosting'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TesterRouteImport } from './routes/tester'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
 import { Route as MarketplaceDashboardRouteImport } from './routes/marketplace.dashboard'
@@ -58,6 +59,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TesterRoute = TesterRouteImport.update({
+  id: '/tester',
+  path: '/tester',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
   id: '/marketplace/',
   path: '/marketplace/',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tester': typeof TesterRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tester': typeof TesterRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tester': typeof TesterRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
+    | '/tester'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
+    | '/tester'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
+    | '/tester'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServerHostingRoute: typeof ServerHostingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TesterRoute: typeof TesterRoute
   MarketplaceSlugRoute: typeof MarketplaceSlugRoute
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
   MarketplacePublishRoute: typeof MarketplacePublishRoute
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tester': {
+      id: '/tester'
+      path: '/tester'
+      fullPath: '/tester'
+      preLoaderRoute: typeof TesterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/marketplace/': {
       id: '/marketplace/'
       path: '/marketplace'
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ServerHostingRoute: ServerHostingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TesterRoute: TesterRoute,
   MarketplaceSlugRoute: MarketplaceSlugRoute,
   MarketplaceDashboardRoute: MarketplaceDashboardRoute,
   MarketplacePublishRoute: MarketplacePublishRoute,

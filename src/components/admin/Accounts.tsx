@@ -48,7 +48,9 @@ const chipOn = "border-primary bg-primary text-primary-foreground";
 const chipOff = "border-border text-foreground/75 hover:border-foreground hover:text-foreground";
 const small = "px-3 py-2 text-xs";
 
-const CONFIRM: Record<Exclude<AdminAction, "reactivate">, { title: string; text: string; button: string }> = {
+type Confirmed = Exclude<AdminAction, "reactivate" | "revoke_tester">;
+
+const CONFIRM: Record<Confirmed, { title: string; text: string; button: string }> = {
   suspend: {
     title: "Suspend this account?",
     text: "The person can no longer sign in on the website or in the launcher. A session that is already open can keep working for up to an hour. You can reactivate the account at any time.",
@@ -69,7 +71,17 @@ const CONFIRM: Record<Exclude<AdminAction, "reactivate">, { title: string; text:
     text: "This person loses access to the admin panel and to script review.",
     button: "Remove admin",
   },
+  grant_tester: {
+    title: "Give tester access?",
+    text: "This person can download the private tester build from the tester page. You can remove the access again at any time. No message is sent.",
+    button: "Give tester access",
+  },
 };
+
+/** A waiting request stands out; everyone else gets the quiet button. */
+function primaryButtonFor(row: AccountRow) {
+  return row.tester === "pending" ? primaryButton : outlineButton;
+}
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -130,7 +142,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
     placeholderData: keepPreviousData,
   });
 
-  const [asking, setAsking] = useState<{ row: AccountRow; action: Exclude<AdminAction, "reactivate"> } | null>(null);
+  const [asking, setAsking] = useState<{ row: AccountRow; action: Confirmed } | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
   const change = useMutation({
@@ -157,7 +169,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
 
   const pages = Math.max(1, Math.ceil(data.total / ACCOUNT_PAGE_SIZE));
   const allowed = (row: AccountRow, action: AdminAction) =>
-    blockedReason(action, { isSelf: row.id === user?.id, admin: row.admin, confirmed: row.confirmed, scripts: row.scripts }) === null;
+    blockedReason(action, { isSelf: row.id === user?.id, admin: row.admin, confirmed: row.confirmed, scripts: row.scripts, tester: row.tester }) === null;
 
   return (
     <section aria-labelledby="accounts-heading" className="grid gap-5">
@@ -217,6 +229,11 @@ export function Accounts({ query }: { query: AccountQuery }) {
                   <th scope="row" className="max-w-xs px-4 py-3 font-medium break-all">
                     {row.email}
                     {row.admin ? <span className="eyebrow ml-2 border border-primary px-1.5 py-0.5 text-[0.65rem] text-primary">Admin</span> : null}
+                    {row.tester === "approved" ? (
+                      <span className="eyebrow ml-2 border border-foreground/40 px-1.5 py-0.5 text-[0.65rem] text-foreground">Tester</span>
+                    ) : row.tester === "pending" ? (
+                      <span className="eyebrow ml-2 border border-primary/60 px-1.5 py-0.5 text-[0.65rem] text-primary">Tester request</span>
+                    ) : null}
                     {row.scripts ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.scripts} scripts</span> : null}
                   </th>
                   <td className="px-4 py-3 whitespace-nowrap text-foreground/85">{formatDate(row.registeredAt)}</td>
@@ -235,6 +252,15 @@ export function Accounts({ query }: { query: AccountQuery }) {
                       <span className="text-muted-foreground">This is you</span>
                     ) : (
                       <div className="flex flex-wrap gap-2">
+                        {row.tester === "approved" ? (
+                          <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "revoke_tester" })}>
+                            Revoke tester
+                          </button>
+                        ) : (
+                          <button type="button" className={cn(primaryButtonFor(row), small)} onClick={() => setAsking({ row, action: "grant_tester" })}>
+                            Grant tester
+                          </button>
+                        )}
                         {row.suspended ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "reactivate" })}>
                             Reactivate
@@ -304,7 +330,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
                 <button
                   type="button"
                   disabled={change.isPending}
-                  className={cn(asking.action === "grant_admin" ? primaryButton : dangerButton, small)}
+                  className={cn(asking.action === "grant_admin" || asking.action === "grant_tester" ? primaryButton : dangerButton, small)}
                   onClick={() => change.mutate(asking)}
                 >
                   {CONFIRM[asking.action].button}

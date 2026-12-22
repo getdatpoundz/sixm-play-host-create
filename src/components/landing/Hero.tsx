@@ -41,6 +41,12 @@ export function Hero() {
               <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </Link>
             <ReleaseMeta id="hero-release" className="max-w-sm" />
+            <Link
+              to="/tester"
+              className="eyebrow text-xs text-foreground/70 underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Tester access
+            </Link>
           </div>
         </div>
       </div>

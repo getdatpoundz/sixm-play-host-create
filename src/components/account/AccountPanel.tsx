@@ -68,6 +68,12 @@ export function AccountPanel({ user }: { user: User }) {
       <div className="grid gap-3">
         <DownloadButton className="w-full" describedBy="account-release" />
         <ReleaseMeta id="account-release" />
+        <Link
+          to="/tester"
+          className="eyebrow inline-flex items-center justify-center border border-foreground/40 px-4 py-3 text-sm text-foreground transition-colors hover:border-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Tester access
+        </Link>
       </div>
       {error ? <Notice tone="error">{error}</Notice> : null}
       <button

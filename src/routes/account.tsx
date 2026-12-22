@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Navigate, createFileRoute } from "@tanstack/react-router";
 
 import { AccountPanel } from "@/components/account/AccountPanel";
 import { AccountShell } from "@/components/account/AccountShell";
@@ -12,9 +12,13 @@ const description =
   "Sign in or register a free SIXM account with your email and password. One account for joinsixm.com and the SIXM launcher for GTA 6 (GTA VI) multiplayer.";
 
 export const Route = createFileRoute("/account")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "forgot" } => {
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "forgot"; next?: "tester" } => {
     const mode = search["mode"];
-    return mode === "signup" || mode === "forgot" ? { mode } : {};
+    // "next" only ever names a fixed page of this site, never a free address.
+    return {
+      ...(mode === "signup" || mode === "forgot" ? { mode } : {}),
+      ...(search["next"] === "tester" ? { next: "tester" as const } : {}),
+    };
   },
   staticData: { sitemap: false },
   head: () => pageHead({ title, description, path: "/account" }),
@@ -22,8 +26,10 @@ export const Route = createFileRoute("/account")({
 });
 
 function AccountPage() {
-  const { mode } = Route.useSearch();
+  const { mode, next } = Route.useSearch();
   const { status, user } = useAuth();
+
+  if (user && next === "tester") return <Navigate to="/tester" replace />;
 
   return (
     <AccountShell
@@ -38,7 +44,9 @@ function AccountPage() {
           ? "You are signed in on this device."
           : mode === "signup"
             ? "Register now to be one of the first to get early access when public servers and launcher downloads open."
-            : "Sign in with your email and password, or create an account in a minute."
+            : next === "tester"
+              ? "Sign in or create an account to continue to tester access."
+              : "Sign in with your email and password, or create an account in a minute."
       }
     >
       {status === "loading" ? (
@@ -46,7 +54,7 @@ function AccountPage() {
       ) : user ? (
         <AccountPanel user={user} />
       ) : (
-        <AuthForms mode={mode ?? "signin"} />
+        <AuthForms mode={mode ?? "signin"} next={next} />
       )}
     </AccountShell>
   );

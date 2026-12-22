@@ -21,7 +21,7 @@ export function Overview({ data }: { data: AdminOverview }) {
   const { stats } = data;
   const peak = Math.max(1, ...stats.daily.map((day) => day.count));
   const share = stats.total ? Math.round((stats.confirmed / stats.total) * 100) : 0;
-  const waiting = data.pendingReviews + data.openReports;
+  const waiting = data.pendingReviews + data.openReports + data.testerRequests;
 
   return (
     <div className="grid gap-10">
@@ -37,9 +37,14 @@ export function Overview({ data }: { data: AdminOverview }) {
           <Figure label="Email confirmed" value={stats.confirmed} note={`${share}% of all accounts`} />
           <Figure label="Not confirmed" value={stats.total - stats.confirmed} />
           <Figure label="Suspended" value={stats.suspended} />
-          <Figure label="Waiting for you" value={waiting} note={`${data.pendingReviews} to review · ${data.openReports} reports`} />
+          <Figure label="Waiting for you" value={waiting} note={`${data.pendingReviews} to review · ${data.openReports} reports · ${data.testerRequests} tester requests`} />
         </dl>
-        {waiting ? (
+        {data.testerRequests ? (
+          <Link to="/admin" search={{ filter: "tester_requests" }} className="eyebrow mt-4 mr-6 inline-block text-xs text-primary hover:underline">
+            Show tester requests →
+          </Link>
+        ) : null}
+        {data.pendingReviews + data.openReports ? (
           <Link to="/marketplace/review" className="eyebrow mt-4 inline-block text-xs text-primary hover:underline">
             Open the review queue →
           </Link>
@@ -92,7 +97,7 @@ export function Overview({ data }: { data: AdminOverview }) {
           </ul>
         ) : (
           <p className="mt-4 border border-border bg-surface p-5 text-muted-foreground">
-            Nothing yet. Suspensions, deletions and admin changes are recorded here.
+            Nothing yet. Suspensions, deletions, admin and tester changes are recorded here.
           </p>
         )}
       </section>

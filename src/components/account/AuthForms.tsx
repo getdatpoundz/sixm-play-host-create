@@ -17,7 +17,11 @@ function redirectTo(path: string) {
 const tabClass =
   "eyebrow flex-1 border-b-2 px-2 pb-3 text-center text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
-export function AuthForms({ mode }: { mode: AuthMode }) {
+/** Keeps the page to return to after sign-in while moving between the account forms. */
+type Next = "tester" | undefined;
+const keep = (next: Next) => (next ? { next } : {});
+
+export function AuthForms({ mode, next }: { mode: AuthMode; next?: Next }) {
   const { linkError, clearLinkError } = useAuth();
   const [email, setEmail] = useState("");
 
@@ -27,6 +31,7 @@ export function AuthForms({ mode }: { mode: AuthMode }) {
         <nav aria-label="Account" className="flex gap-2">
           <Link
             to="/account"
+            search={keep(next)}
             aria-current={mode === "signin" ? "page" : undefined}
             className={cn(
               tabClass,
@@ -39,7 +44,7 @@ export function AuthForms({ mode }: { mode: AuthMode }) {
           </Link>
           <Link
             to="/account"
-            search={{ mode: "signup" }}
+            search={{ ...keep(next), mode: "signup" }}
             aria-current={mode === "signup" ? "page" : undefined}
             className={cn(
               tabClass,
@@ -54,19 +59,19 @@ export function AuthForms({ mode }: { mode: AuthMode }) {
       )}
       {linkError ? <Notice tone="error">{linkError}</Notice> : null}
       {mode === "signin" ? (
-        <SignInForm key="signin" email={email} setEmail={setEmail} onSubmit={clearLinkError} />
+        <SignInForm key="signin" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} />
       ) : mode === "signup" ? (
-        <SignUpForm key="signup" email={email} setEmail={setEmail} onSubmit={clearLinkError} />
+        <SignUpForm key="signup" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} />
       ) : (
-        <ForgotForm key="forgot" email={email} setEmail={setEmail} onSubmit={clearLinkError} />
+        <ForgotForm key="forgot" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} />
       )}
     </div>
   );
 }
 
-type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: () => void };
+type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: () => void; next: Next };
 
-function SignInForm({ email, setEmail, onSubmit }: FormProps) {
+function SignInForm({ email, setEmail, onSubmit, next }: FormProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -151,7 +156,7 @@ function SignInForm({ email, setEmail, onSubmit }: FormProps) {
       <SubmitButton busy={busy}>{busy ? "Signing in" : "Sign in"}</SubmitButton>
       <Link
         to="/account"
-        search={{ mode: "forgot" }}
+        search={{ ...keep(next), mode: "forgot" }}
         className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
       >
         Forgot your password?
@@ -160,7 +165,7 @@ function SignInForm({ email, setEmail, onSubmit }: FormProps) {
   );
 }
 
-function SignUpForm({ email, setEmail, onSubmit }: FormProps) {
+function SignUpForm({ email, setEmail, onSubmit, next }: FormProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -204,6 +209,7 @@ function SignUpForm({ email, setEmail, onSubmit }: FormProps) {
         </p>
         <Link
           to="/account"
+          search={keep(next)}
           className="justify-self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground"
         >
           Go to sign in
@@ -233,7 +239,7 @@ function SignUpForm({ email, setEmail, onSubmit }: FormProps) {
   );
 }
 
-function ForgotForm({ email, setEmail, onSubmit }: FormProps) {
+function ForgotForm({ email, setEmail, onSubmit, next }: FormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -279,6 +285,7 @@ function ForgotForm({ email, setEmail, onSubmit }: FormProps) {
       )}
       <Link
         to="/account"
+        search={keep(next)}
         className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
       >
         Back to sign in

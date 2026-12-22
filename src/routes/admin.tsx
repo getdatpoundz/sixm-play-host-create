@@ -6,6 +6,7 @@ import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { Accounts } from "@/components/admin/Accounts";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Overview } from "@/components/admin/Overview";
+import { TesterBuild } from "@/components/admin/TesterBuild";
 import { PageHeading } from "@/components/marketplace/MarketplaceShell";
 import { RequireAccount } from "@/components/marketplace/RequireAccount";
 import { cleanPeriod, isAccountFilter, type AccountFilter } from "@/lib/admin";
@@ -69,6 +70,7 @@ function Panel() {
       <div className="mt-12 grid gap-14">
         <Overview data={data} />
         <Accounts query={{ q: search.q ?? "", filter: search.filter ?? "all", days: search.days ?? 0, page: search.page ?? 1 }} />
+        <TesterBuild />
       </div>
     </>
   );

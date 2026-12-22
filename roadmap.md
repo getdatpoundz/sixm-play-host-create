@@ -16,6 +16,8 @@
 - [x] Creators publish scripts and new versions as ZIP uploads; members download and keep a library
 - [x] Admin review before listing, reports and removal (admin: seyedpour.arya@gmail.com)
 - [x] Admin panel: signup figures, account list with search, filters and CSV export, suspend/reactivate/delete, admin access and an admin log
+- [x] Tester access: /tester page with request, admin grant/revoke in /admin, private sixm-testers storage and admin build upload
+- [ ] Upload SIXM_0.20.5_Windows_x64.zip to the private tester storage — the owner does this himself from /admin
 - [ ] Admin panel: early access list (mark accounts, queue position) — next step
 - [ ] Admin panel: marketplace figures and review tab inside the panel — after early access
 - [ ] Admin panel: visitor figures and signup rate — last step, needs data from the published site

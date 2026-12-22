@@ -45,6 +45,7 @@ describe("signup export", () => {
     suspended: false,
     admin: false,
     scripts: 0,
+    tester: null,
   };
 
   it("writes one line per account under a header", () => {

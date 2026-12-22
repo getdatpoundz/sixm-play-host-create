@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 import { DiscordButton, DownloadButton, RegistrationButton, ReleaseMeta } from "@/components/landing/Buttons";
 
 export function FinalCta() {
@@ -25,6 +27,12 @@ export function FinalCta() {
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <DownloadButton size="sm" tone="inverse" describedBy="final-release" />
             <ReleaseMeta id="final-release" className="text-primary-foreground/70" />
+            <Link
+              to="/tester"
+              className="eyebrow text-xs text-primary-foreground underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-foreground"
+            >
+              Tester access
+            </Link>
           </div>
         </div>
       </div>

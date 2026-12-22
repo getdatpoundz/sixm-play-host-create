@@ -15,6 +15,7 @@ import {
 } from "./admin";
 import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
+import { isTesterStatus } from "./tester";
 
 /** The signed-in admin; `email` is only used for the admin log. */
 export type AdminCaller = Caller & { email: string };
@@ -35,10 +36,11 @@ const statsSchema = z.object({
 
 export async function getOverview(caller: Caller): Promise<AdminOverview | null> {
   if (!(await isAdmin(caller))) return null;
-  const [stats, reviews, reports, log] = await Promise.all([
+  const [stats, reviews, reports, testers, log] = await Promise.all([
     supabaseAdmin.rpc("admin_signup_stats"),
     caller.supabase.from("script_versions").select("id", { count: "exact", head: true }).eq("status", "pending"),
     caller.supabase.from("script_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
+    caller.supabase.from("tester_access").select("user_id", { count: "exact", head: true }).eq("status", "pending"),
     caller.supabase
       .from("admin_actions")
       .select("id, admin_email, action, target_email, created_at")
@@ -54,6 +56,7 @@ export async function getOverview(caller: Caller): Promise<AdminOverview | null>
     stats: parsed.data,
     pendingReviews: reviews.count ?? 0,
     openReports: reports.count ?? 0,
+    testerRequests: testers.count ?? 0,
     log: (log.data ?? []).map((row) => ({
       id: row.id,
       adminEmail: row.admin_email,
@@ -88,6 +91,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number): P
       suspended: row.is_suspended,
       admin: row.is_admin,
       scripts: Number(row.script_count),
+      tester: isTesterStatus(row.tester_status) ? row.tester_status : null,
     })),
   };
 }
@@ -115,19 +119,21 @@ export async function exportAccounts(caller: Caller, input: Filters): Promise<Ac
 
 export async function accountAction(caller: AdminCaller, input: { userId: string; action: AdminAction }): Promise<ActionResult> {
   if (!(await isAdmin(caller))) return fail(NOT_ADMIN);
-  const [user, role, scripts] = await Promise.all([
+  const [user, role, scripts, tester] = await Promise.all([
     supabaseAdmin.auth.admin.getUserById(input.userId),
     supabaseAdmin.from("user_roles").select("id").eq("user_id", input.userId).eq("role", "admin").maybeSingle(),
     supabaseAdmin.from("scripts").select("id", { count: "exact", head: true }).eq("creator_id", input.userId),
+    supabaseAdmin.from("tester_access").select("status").eq("user_id", input.userId).maybeSingle(),
   ]);
   if (user.error || !user.data.user) return fail("That account could not be found.");
-  if (role.error || scripts.error) return fail("Something went wrong. Try again.");
+  if (role.error || scripts.error || tester.error) return fail("Something went wrong. Try again.");
   const target = user.data.user;
   const blocked = blockedReason(input.action, {
     isSelf: target.id === caller.userId,
     admin: Boolean(role.data),
     confirmed: Boolean(target.email_confirmed_at),
     scripts: scripts.count ?? 0,
+    tester: isTesterStatus(tester.data?.status) ? tester.data.status : null,
   });
   if (blocked) return fail(blocked);
 
@@ -142,7 +148,25 @@ export async function accountAction(caller: AdminCaller, input: { userId: string
   } else if (input.action === "revoke_admin") {
     const { error } = await supabaseAdmin.from("user_roles").delete().eq("user_id", target.id).eq("role", "admin");
     if (error) return fail("Admin access could not be removed. Try again.");
+  } else if (input.action === "grant_tester" || input.action === "revoke_tester") {
+    // The grant is stored for the account's user ID; the admin deciding it comes from the verified session.
+    const now = new Date().toISOString();
+    const { error } = await supabaseAdmin.from("tester_access").upsert(
+      {
+        user_id: target.id,
+        status: input.action === "grant_tester" ? "approved" : "revoked",
+        decided_at: now,
+        decided_by: caller.userId,
+        updated_at: now,
+      },
+      { onConflict: "user_id" },
+    );
+    if (error) {
+      console.error("admin tester_access", error.message);
+      return fail("Tester access could not be changed. Try again.");
+    }
   } else {
+    await supabaseAdmin.from("tester_access").delete().eq("user_id", target.id);
     await supabaseAdmin.from("script_downloads").delete().eq("user_id", target.id);
     await supabaseAdmin.from("creators").delete().eq("user_id", target.id);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(target.id);

@@ -29,6 +29,9 @@ export function SiteFooter() {
             <Link to="/marketplace" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
               Script Marketplace
             </Link>
+            <Link to="/tester" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
+              Tester access
+            </Link>
           </nav>
           <p className="max-w-2xl text-sm text-muted-foreground">
             SIXM is an independent project and is not affiliated with, endorsed by or sponsored

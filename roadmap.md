@@ -9,7 +9,7 @@
 - [x] Link every Join Discord button to the Discord invite
 - [x] Rebuild the landing page in English from the brief: navigation, hero, How It Works, What is SIXM, launcher preview, game modes
 - [x] Add Features, Server Owners, Roadmap and FAQ sections (own wording until the rest of the brief arrives)
-- [ ] Swap the drawn launcher previews for real launcher screenshots — waiting for screenshots from the user
+- [x] Swap the drawn launcher previews for the owner's real launcher screenshot
 - [x] Add shared email and password accounts: Sign in / Account in the header, /account, forgot password and /reset-password
 - [x] Script marketplace: browse, search and script pages for approved free scripts
 - [x] Creators publish scripts and new versions as ZIP uploads; members download and keep a library
@@ -32,4 +32,4 @@
 - [x] Add collapsible Documentation navigation and real guides with clear public-release status
 
 - [x] Redesign landing structure: short opening, prominent FiveM migration, compact Play / Host / Create, combined status/community and six-question FAQ
-- [ ] Finish the wide launcher showcase with the real screenshot — waiting for the owner’s upload; keep existing clearly labelled previews until then
+- [x] Launcher showcase uses the real screenshot

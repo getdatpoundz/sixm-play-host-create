@@ -36,6 +36,13 @@
       "when": 1797908963715,
       "tag": "0004_sixm_pair_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797909423329,
+      "tag": "0005_sixm_pair_fix_account_check",
+      "breakpoints": true
     }
   ]
 }

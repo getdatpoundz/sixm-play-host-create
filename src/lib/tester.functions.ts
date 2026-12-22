@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -16,3 +17,16 @@ export const requestTesterAccess = createServerFn({ method: "POST" })
 export const getTesterDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(({ context }) => tester.getDownload(context));
+
+// Shape only; the strict rules, the signature and the stored file are checked in publishRelease.
+const manifestInput = z.strictObject({
+  version: z.string().max(16),
+  bytes: z.number(),
+  sha256: z.string().max(64),
+  signature: z.string().max(512),
+});
+
+export const publishTesterRelease = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => manifestInput.parse(data))
+  .handler(({ data, context }) => tester.publishRelease(context, data));

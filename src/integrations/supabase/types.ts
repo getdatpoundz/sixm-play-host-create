@@ -278,6 +278,37 @@ export type Database = {
         }
         Relationships: []
       }
+      tester_releases: {
+        Row: {
+          active: boolean
+          bytes: number
+          created_at: string
+          published_by: string
+          sha256: string
+          signature: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          bytes: number
+          created_at?: string
+          published_by: string
+          sha256: string
+          signature: string
+          version: string
+        }
+        Update: {
+          active?: boolean
+          bytes?: number
+          created_at?: string
+          published_by?: string
+          sha256?: string
+          signature?: string
+          version?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -353,6 +384,22 @@ export type Database = {
         Returns: Json
       }
       sixm_turn_gate: { Args: Record<PropertyKey, never>; Returns: Json }
+      sixm_windows_update: { Args: Record<PropertyKey, never>; Returns: Json }
+      tester_active_release_path: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      tester_release_activate: {
+        Args: {
+          _admin: string
+          _bytes: number
+          _sha256: string
+          _signature: string
+          _version: string
+        }
+        Returns: string
+      }
+      tester_release_version: { Args: { _name: string }; Returns: string }
     }
     Enums: {
       app_role: "admin"

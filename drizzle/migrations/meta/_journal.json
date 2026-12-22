@@ -50,6 +50,20 @@
       "when": 1797918116458,
       "tag": "0006_sixm_reconnect_mailbox",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797967312018,
+      "tag": "0007_tester_signed_releases",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797967503243,
+      "tag": "0008_tester_releases_signature_check_fix",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 import { useAuth } from "@/components/account/AuthProvider";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
-import { TESTER_BUILD_META, TESTER_BUILD_NAME, canDownloadBuild, type TesterState } from "@/lib/tester";
+import { TESTER_BUILD_META, TESTER_BUILD_NAME, canDownloadBuild, formatMiB, type TesterState } from "@/lib/tester";
 import { getTesterDownload, getTesterState, requestTesterAccess } from "@/lib/tester.functions";
 import { cn } from "@/lib/utils";
 
@@ -129,6 +129,7 @@ function Approved({ state }: { state: TesterState }) {
     onError: () => setError("The download could not be started. Try again."),
   });
   const admin = state.access === "admin";
+  const release = state.release;
 
   return (
     <State
@@ -152,9 +153,27 @@ function Approved({ state }: { state: TesterState }) {
             Download for Windows
           </button>
           <p id="tester-build" className="font-mono text-xs text-muted-foreground">
-            SIXM {TESTER_BUILD_META} · Unsigned alpha
+            {release
+              ? `SIXM Alpha ${release.version} · Windows x64 · ${formatMiB(release.bytes)} · Unsigned alpha`
+              : `SIXM ${TESTER_BUILD_META} · Unsigned alpha`}
           </p>
           {error ? <Notice tone="error">{error}</Notice> : null}
+          {release ? (
+            <>
+              <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+                <dt className="eyebrow text-xs text-muted-foreground">Version</dt>
+                <dd className="font-mono text-xs">{release.version}</dd>
+                <dt className="eyebrow text-xs text-muted-foreground">Size</dt>
+                <dd className="font-mono text-xs">{release.bytes.toLocaleString("en-GB")} bytes</dd>
+                <dt className="eyebrow text-xs text-muted-foreground">SHA-256</dt>
+                <dd className="font-mono text-xs break-all">{release.sha256}</dd>
+              </dl>
+              <p className="text-foreground/85">
+                Extract once to a new folder, launch <span className="font-mono text-sm">SIXM.exe</span> and sign
+                in. Future updates download after sign-in and apply at next launch.
+              </p>
+            </>
+          ) : (
           <ol className="grid list-decimal gap-2 pl-5 text-foreground/85 marker:text-primary">
             <li>Extract all files from the ZIP.</li>
             <li>
@@ -166,6 +185,7 @@ function Approved({ state }: { state: TesterState }) {
               <span className="font-medium text-foreground">Join by code</span>.
             </li>
           </ol>
+          )}
           <p className="text-sm text-muted-foreground">
             This is an unsigned alpha build for testing. The download link is personal and expires after a
             minute; please do not share the file.

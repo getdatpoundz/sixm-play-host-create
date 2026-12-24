@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { DiscordButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
-import { DISCORD_URL } from "@/lib/site";
+import { DISCORD_URL, YOUTUBE_URL } from "@/lib/site";
 
 const item = "block py-1.5 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 const heading = "eyebrow mb-3 text-xs text-foreground";
@@ -38,6 +38,7 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
           <div>
             <h2 className={heading}>Community</h2>
             <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={item}>Discord</a>
+            <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className={item}>YouTube</a>
             <Link to="/account" className={item}>Your account</Link>
             <Link to="/tester" className={item}>Tester access</Link>
           </div>

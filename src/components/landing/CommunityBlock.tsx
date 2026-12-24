@@ -1,5 +1,7 @@
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import { cn } from "@/lib/utils";
+import { ArrowUpRight, Youtube } from "lucide-react";
+import { YOUTUBE_URL } from "@/lib/site";
 import previewIcon from "@/assets/sixm-community-preview.png.asset.json";
 import feedbackIcon from "@/assets/sixm-community-feedback.png.asset.json";
 import devIcon from "@/assets/sixm-community-dev-talk.png.asset.json";
@@ -31,6 +33,11 @@ export function CommunityBlock({ id, className }: { id?: string; className?: str
             <DiscordButton />
             <RegistrationButton />
           </div>
+          <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-3 py-2 text-sm text-foreground/85 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+            <Youtube aria-hidden="true" className="size-5 text-primary" />
+            <span>Follow SIXM on YouTube <span className="text-muted-foreground">· @joinsixm</span></span>
+            <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+          </a>
           <p className="mt-5 max-w-md text-sm text-foreground/70">
             Keep private contact details out of public channels.
           </p>

@@ -7,3 +7,4 @@ export const RELEASE_META = "Alpha 0.15.0 · Windows x64 · 36.4 MB";
 
 // Discord invite used by every "Join Discord" button.
 export const DISCORD_URL = "https://discord.gg/hzUJyAUBfs";
+export const YOUTUBE_URL = "https://www.youtube.com/@joinsixm";

@@ -21,8 +21,8 @@ export function FinalCta() {
       const element = section.current;
       if (!element) return;
       const rect = element.getBoundingClientRect();
-      const distance = Math.max(1, rect.height - window.innerHeight);
-      setProgress(reduced.matches ? 0 : Math.min(1, Math.max(0, (80 - rect.top) / distance)));
+      const distance = Math.max(1, rect.height + window.innerHeight * 0.25);
+      setProgress(reduced.matches ? 0 : Math.min(1, Math.max(0, (window.innerHeight * 0.75 - rect.top) / distance)));
     };
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
     update();
@@ -36,10 +36,10 @@ export function FinalCta() {
       reduced.removeEventListener("change", schedule);
     };
   }, []);
-  const active = Math.min(3, Math.floor(progress * 4));
+  const active = Math.min(stages.length - 1, Math.floor(progress * (stages.length - 1) + 0.0001));
   return (
-    <section ref={section} id="roadmap" aria-labelledby="roadmap-title" className="relative min-h-[220svh] bg-background motion-reduce:min-h-0">
-      <div className="sticky top-20 mx-auto max-w-7xl px-5 py-10 sm:py-16 motion-reduce:static">
+    <section ref={section} id="roadmap" aria-labelledby="roadmap-title" className="relative bg-background">
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:py-16">
         <div className="grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-20">
           <div>
             <p className="eyebrow text-primary">The road ahead</p>
@@ -52,8 +52,13 @@ export function FinalCta() {
         </div>
         <div className="relative mt-6 h-32 overflow-hidden border-b-2 border-primary/40 sm:mt-10 sm:h-48" aria-hidden="true" data-testid="roadmap-road">
           <div className="absolute inset-x-0 bottom-3 border-t border-dashed border-foreground/25" />
-          <div className="absolute bottom-4 w-40 sm:w-72" style={{ left: `${progress * 100}%`, transform: `translateX(-${progress * 100}%)` }} data-testid="roadmap-car">
-            <img src={car.url} alt="" width={1983} height={793} loading="lazy" className="block h-auto w-full" />
+          <div className="absolute inset-x-20 bottom-4 sm:inset-x-36">
+            {stages.map(([label], index) => (
+              <span key={label} data-testid={`roadmap-point-${index}`} className={cn("absolute top-3 size-3 -translate-x-1/2 rounded-full border-2 transition-colors motion-reduce:transition-none", index <= active ? "border-primary bg-primary" : "border-muted-foreground bg-background")} style={{ left: `${index / (stages.length - 1) * 100}%` }} />
+            ))}
+            <div className="absolute bottom-0 w-40 -translate-x-1/2 sm:w-72" style={{ left: `${progress * 100}%` }} data-testid="roadmap-car">
+              <img src={car.url} alt="" width={1983} height={793} loading="lazy" className="block h-auto w-full" />
+            </div>
           </div>
         </div>
         <ol className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6 sm:mt-8 lg:grid-cols-4 lg:gap-8">
@@ -64,8 +69,8 @@ export function FinalCta() {
               className="min-w-0"
             >
               <div className="mb-3 flex items-center gap-3">
-                <span className={cn("flex size-7 shrink-0 items-center justify-center border font-mono text-xs transition-colors motion-reduce:transition-none", index === active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}>0{index + 1}</span>
-                <p className={cn("eyebrow text-xs", state === "done" ? "text-primary" : state === "now" ? "text-signal" : "text-muted-foreground")}>{label}</p>
+                <span className={cn("flex size-7 shrink-0 items-center justify-center border font-mono text-xs transition-colors motion-reduce:transition-none", index <= active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}>0{index + 1}</span>
+                <p className={cn("eyebrow text-xs", state === "done" || state === "now" ? "text-primary" : "text-muted-foreground")}>{label}</p>
               </div>
               <h3 className={cn("display text-xl transition-colors sm:text-2xl", index === active ? "text-primary" : "text-foreground")}>{title}</h3>
               <p className="mt-2 hidden text-sm leading-relaxed text-muted-foreground lg:block motion-reduce:block">{text}</p>

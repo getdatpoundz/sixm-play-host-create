@@ -21,8 +21,9 @@ export function FinalCta() {
       const element = section.current;
       if (!element) return;
       const rect = element.getBoundingClientRect();
-      const distance = Math.max(1, rect.height + window.innerHeight * 0.25);
-      setProgress(reduced.matches ? 0 : Math.min(1, Math.max(0, (window.innerHeight * 0.75 - rect.top) / distance)));
+      // Track the entire passage: entering the viewport through leaving it.
+      const distance = Math.max(1, rect.height + window.innerHeight);
+      setProgress(reduced.matches ? 0 : Math.min(1, Math.max(0, (window.innerHeight - rect.top) / distance)));
     };
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
     update();

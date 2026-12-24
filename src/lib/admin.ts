@@ -11,8 +11,8 @@ export const FILTER_LABELS: Record<AccountFilter, string> = {
   unconfirmed: "Not confirmed",
   suspended: "Suspended",
   admins: "Admins",
-  testers: "Testers",
-  tester_requests: "Tester requests",
+  testers: "Beta testers",
+  tester_requests: "Beta requests",
 };
 export function isAccountFilter(value: unknown): value is AccountFilter {
   return typeof value === "string" && (ACCOUNT_FILTERS as readonly string[]).includes(value);
@@ -46,13 +46,15 @@ export type AccountRow = {
   suspended: boolean;
   admin: boolean;
   scripts: number;
-  /** Null for every account that never asked for or was given tester access. */
+  /** Null for every account that was never queued for or given beta access. */
   tester: TesterStatus | null;
+  /** People who signed up through this account's invite link and confirmed their email. */
+  invites: number;
 };
 
 export type AccountList = { items: AccountRow[]; total: number; page: number };
 
-export const ADMIN_ACTIONS = ["suspend", "reactivate", "delete", "grant_admin", "revoke_admin", "grant_tester", "revoke_tester"] as const;
+export const ADMIN_ACTIONS = ["suspend", "reactivate", "delete", "grant_admin", "revoke_admin", "grant_tester", "revoke_tester", "deny_tester"] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 export const ACTION_LABELS: Record<AdminAction, string> = {
   suspend: "Suspended",
@@ -60,8 +62,9 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   delete: "Deleted",
   grant_admin: "Gave admin access to",
   revoke_admin: "Removed admin access from",
-  grant_tester: "Gave tester access to",
-  revoke_tester: "Removed tester access from",
+  grant_tester: "Approved beta access for",
+  revoke_tester: "Removed beta access from",
+  deny_tester: "Denied beta access for",
 };
 
 export type AdminLogItem = { id: string; adminEmail: string; action: string; targetEmail: string; createdAt: string };
@@ -94,10 +97,13 @@ export function blockedReason(action: AdminAction, target: ActionTarget): string
     return "Only accounts with a confirmed email can become admins.";
   }
   if (action === "grant_tester" && target.tester === "approved") {
-    return "This account already has tester access.";
+    return "This account already has beta access.";
   }
   if (action === "revoke_tester" && target.tester !== "approved") {
-    return "This account has no tester access to remove.";
+    return "This account has no beta access to remove.";
+  }
+  if (action === "deny_tester" && target.tester !== "pending") {
+    return "This account has no beta request waiting.";
   }
   return null;
 }

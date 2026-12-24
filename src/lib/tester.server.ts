@@ -8,12 +8,13 @@ import {
   TESTER_FILE,
   TESTER_FILE_BYTES,
   canDownloadBuild,
-  canRequestAccess,
+  parseInviteProgress,
   parseManifest,
   releaseFileName,
   releasePath,
   testerAccess,
   verifyManifestSignature,
+  type InviteProgress,
   type ReleaseInfo,
   type TesterAccess,
   type TesterState,
@@ -60,29 +61,27 @@ async function activeRelease(caller: Caller): Promise<ReleaseInfo | null> {
   return { version, bytes, sha256 };
 }
 
-export async function getState(caller: Caller): Promise<TesterState> {
-  const access = await accessOf(caller);
-  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null };
-  const release = await activeRelease(caller);
-  // A release is only ever activated after its stored file was verified; 0.20.5 is the fallback.
-  return { access, fileReady: release ? true : await buildReady(caller), release };
+/**
+ * The caller's own invite link and count, answered by the database for the session account only.
+ * The same call queues the account for admin review once the goal is reached; it never approves.
+ */
+async function inviteProgress(caller: Caller): Promise<InviteProgress | null> {
+  const { data, error } = await caller.supabase.rpc("invite_progress");
+  if (error) {
+    console.error("tester inviteProgress", error.message);
+    throw new Error("Could not load invites");
+  }
+  return parseInviteProgress(data);
 }
 
-export async function requestAccess(caller: Caller): Promise<ActionResult> {
+export async function getState(caller: Caller): Promise<TesterState> {
+  // Invites first: reaching the goal may have just queued this account, which accessOf then sees.
+  const invites = await inviteProgress(caller);
   const access = await accessOf(caller);
-  if (!canRequestAccess(access)) {
-    return fail(access === "admin" ? "You already have access as an admin." : "You have already requested tester access.");
-  }
-  // The row is written for the verified caller only, always as a pending request.
-  const { error } = await supabaseAdmin
-    .from("tester_access")
-    .insert({ user_id: caller.userId, status: "pending", requested_at: new Date().toISOString() });
-  if (error) {
-    if (error.code === "23505") return fail("You have already requested tester access.");
-    console.error("tester requestAccess", error.message);
-    return fail("The request could not be sent. Try again.");
-  }
-  return { ok: true };
+  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, invites };
+  const release = await activeRelease(caller);
+  // A release is only ever activated after its stored file was verified; 0.20.5 is the fallback.
+  return { access, fileReady: release ? true : await buildReady(caller), release, invites };
 }
 
 /** A link that works for one minute, issued only after access is checked again for this caller. */

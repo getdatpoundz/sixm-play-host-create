@@ -7,6 +7,7 @@ import { AuthForms } from "@/components/account/AuthForms";
 import { useAuth } from "@/components/account/AuthProvider";
 import { LoadingPanel } from "@/components/account/Fields";
 import { pageHead } from "@/lib/seo";
+import { cleanInviteCode } from "@/lib/tester";
 
 const title = "SIXM Account — Sign In or Register for GTA 6 Multiplayer";
 const description =
@@ -19,12 +20,14 @@ const reasons = [
 ] as const;
 
 export const Route = createFileRoute("/account")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "forgot"; next?: "tester" } => {
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "forgot"; next?: "tester"; invite?: string } => {
     const mode = search["mode"];
+    const invite = cleanInviteCode(search["invite"]);
     // "next" only ever names a fixed page of this site, never a free address.
     return {
       ...(mode === "signup" || mode === "forgot" ? { mode } : {}),
       ...(search["next"] === "tester" ? { next: "tester" as const } : {}),
+      ...(invite ? { invite } : {}),
     };
   },
   staticData: { sitemap: false },
@@ -33,7 +36,9 @@ export const Route = createFileRoute("/account")({
 });
 
 function AccountPage() {
-  const { mode, next } = Route.useSearch();
+  const { mode, next, invite: rawInvite } = Route.useSearch();
+  // Unknown address values can reach the page unchanged, so the code is checked again here.
+  const invite = cleanInviteCode(rawInvite) ?? undefined;
   const { status, user } = useAuth();
 
   if (user && next === "tester") return <Navigate to="/tester" replace />;
@@ -67,7 +72,7 @@ function AccountPage() {
         mode === "signup"
           ? "Register now to be one of the first to get early access when public servers and launcher downloads open."
           : next === "tester"
-            ? "Sign in or create an account to continue to tester access."
+            ? "Sign in or create an account to continue to beta access."
             : "Sign in with your email and password, or create an account in a minute."
       }
       aside={
@@ -83,7 +88,7 @@ function AccountPage() {
         </ul>
       }
     >
-      {status === "loading" ? <LoadingPanel label="Checking your session" /> : <AuthForms mode={mode ?? "signin"} next={next} />}
+      {status === "loading" ? <LoadingPanel label="Checking your session" /> : <AuthForms mode={mode ?? "signin"} next={next} invite={invite} />}
     </AccountShell>
   );
 }

@@ -73,12 +73,12 @@ export function AccountPanel({ user }: { user: User }) {
         <Card
           icon={<FlaskConical className="h-5 w-5" aria-hidden="true" />}
           title="Launcher"
-          text="Public downloads open with the public servers. Private builds are for approved testers."
+          text="Public downloads open with the public servers. Invite five people for a chance at the private beta."
         >
           <DownloadButton size="sm" className="w-full" describedBy="account-release" />
           <ReleaseMeta id="account-release" />
           <Link to="/tester" className={cardLink}>
-            Tester access <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            Beta access <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </Card>
 
@@ -86,7 +86,7 @@ export function AccountPanel({ user }: { user: User }) {
           <Card
             icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
             title="Admin"
-            text="Signups, accounts, tester access and script review."
+            text="Signups, accounts, beta access and script review."
           >
             <Link
               to="/admin"

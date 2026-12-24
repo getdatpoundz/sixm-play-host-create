@@ -4,9 +4,9 @@ import { AccountShell } from "@/components/account/AccountShell";
 import { TesterPanel } from "@/components/tester/TesterPanel";
 import { pageHead } from "@/lib/seo";
 
-const title = "SIXM Tester Access — Private Alpha Builds";
+const title = "SIXM Beta Access — Private Alpha Builds";
 const description =
-  "Tester access for approved SIXM accounts. Sign in to request access or to download the private Windows alpha build.";
+  "Beta access for approved SIXM accounts. Invite five people to SIXM for a chance at access, or download the private Windows alpha build.";
 
 export const Route = createFileRoute("/tester")({
   staticData: { sitemap: false },
@@ -20,13 +20,13 @@ export const Route = createFileRoute("/tester")({
 function TesterPage() {
   return (
     <AccountShell
-      eyebrow="SIXM testers"
+      eyebrow="SIXM beta"
       title={
         <>
-          Tester <span className="text-primary">access</span>.
+          Beta <span className="text-primary">access</span>.
         </>
       }
-      intro="Private alpha builds for accounts approved by the SIXM team. Public launcher downloads are not open yet."
+      intro="Private alpha builds for accounts approved by the SIXM team. Invite five people to SIXM for a chance at access. Public launcher downloads are not open yet."
     >
       <TesterPanel />
     </AccountShell>

@@ -1,14 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Clock, Download, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
+import { Check, Clock, Copy, Download, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
-import { TESTER_BUILD_META, TESTER_BUILD_NAME, canDownloadBuild, formatMiB, type TesterState } from "@/lib/tester";
-import { getTesterDownload, getTesterState, requestTesterAccess } from "@/lib/tester.functions";
+import {
+  TESTER_BUILD_META,
+  TESTER_BUILD_NAME,
+  canDownloadBuild,
+  formatMiB,
+  inviteLink,
+  invitesLeft,
+  type InviteProgress,
+  type TesterState,
+} from "@/lib/tester";
+import { getTesterDownload, getTesterState } from "@/lib/tester.functions";
 import { cn } from "@/lib/utils";
 
 function State({ icon, title, children }: { icon?: ReactNode; title: string; children: ReactNode }) {
@@ -30,8 +39,8 @@ export function TesterPanel() {
     return (
       <State title="Sign in to continue">
         <p className={muted}>
-          Tester builds are limited to SIXM accounts approved by an admin. Sign in or create an account,
-          then request access here.
+          Beta builds are limited to SIXM accounts approved by an admin. Sign in or create an account to
+          get your personal invite link: five confirmed signups through it give you a chance at beta access.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link to="/account" search={{ next: "tester" }} className={primaryButton}>
@@ -48,27 +57,15 @@ export function TesterPanel() {
 }
 
 function SignedIn({ userId, email }: { userId: string; email: string }) {
-  const queryClient = useQueryClient();
   const load = useServerFn(getTesterState);
-  const ask = useServerFn(requestTesterAccess);
   const key = ["tester", "state", userId];
   const { data, isPending, isError, refetch, isFetching } = useQuery({ queryKey: key, queryFn: () => load() });
-  const [error, setError] = useState<string | null>(null);
 
-  const request = useMutation({
-    mutationFn: () => ask(),
-    onSuccess: async (result) => {
-      setError(result.ok ? null : result.error);
-      await queryClient.invalidateQueries({ queryKey: ["tester"] });
-    },
-    onError: () => setError("The request could not be sent. Try again."),
-  });
-
-  if (isPending) return <LoadingPanel label="Checking tester access" />;
+  if (isPending) return <LoadingPanel label="Checking beta access" />;
   if (isError || !data) {
     return (
       <div className="grid gap-4">
-        <Notice tone="error">Tester access could not be checked. Try again.</Notice>
+        <Notice tone="error">Beta access could not be checked. Try again.</Notice>
         <button type="button" disabled={isFetching} onClick={() => void refetch()} className={cn(outlineButton, "justify-self-start")}>
           Try again
         </button>
@@ -85,31 +82,91 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
         {canDownloadBuild(data.access) ? (
           <Approved state={data} />
         ) : data.access === "pending" ? (
-          <State icon={<Clock className="h-8 w-8 text-primary" aria-hidden="true" />} title="Request received">
+          <State icon={<Clock className="h-8 w-8 text-primary" aria-hidden="true" />} title="Waiting for review">
             <p className={muted}>
-              Your request is waiting for an admin to review it. There is nothing else to do: come back to
-              this page to see the result. We do not send a message.
+              Your account is waiting for an admin to approve or deny beta access. There is nothing else to
+              do: come back to this page to see the result. We do not send a message.
             </p>
+            {data.invites ? <InviteCount progress={data.invites} /> : null}
           </State>
         ) : data.access === "revoked" ? (
           <State icon={<ShieldOff className="h-8 w-8 text-muted-foreground" aria-hidden="true" />} title="Not approved">
-            <p className={muted}>Tester access is not active for this account, so the tester build is not available to it.</p>
+            <p className={muted}>Beta access is not active for this account, so the private build is not available to it.</p>
           </State>
+        ) : data.invites ? (
+          <Invite progress={data.invites} />
         ) : (
-          <State title="No tester access yet">
-            <p className={muted}>
-              Registering does not include tester access. You can ask for it once; an admin reviews every
-              request.
-            </p>
-            {error ? <Notice tone="error">{error}</Notice> : null}
-            <button type="button" disabled={request.isPending} onClick={() => request.mutate()} className={cn(primaryButton, "justify-self-start")}>
-              {request.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              Request tester access
-            </button>
-          </State>
+          <Notice tone="error">Your invite link could not be loaded. Reload the page to try again.</Notice>
         )}
       </div>
     </div>
+  );
+}
+
+function InviteCount({ progress }: { progress: InviteProgress }) {
+  const done = Math.min(progress.confirmed, progress.required);
+  return (
+    <div className="grid gap-2">
+      <ol className="flex gap-1.5" aria-hidden="true">
+        {Array.from({ length: progress.required }, (_, index) => (
+          <li key={index} className={cn("h-2 flex-1", index < done ? "bg-primary" : "bg-border")} />
+        ))}
+      </ol>
+      <p className="font-mono text-xs text-muted-foreground" data-testid="invite-count">
+        {progress.confirmed} of {progress.required} confirmed signups
+      </p>
+    </div>
+  );
+}
+
+function Invite({ progress }: { progress: InviteProgress }) {
+  const link = inviteLink(progress.code);
+  const left = invitesLeft(progress);
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <State title={`Invite ${progress.required} people for a chance at beta access`}>
+      <p className={muted}>
+        Share your personal link. When {progress.required} people have created a SIXM account through it and
+        confirmed their email, your account is sent to the SIXM team automatically. It is a chance, not a
+        guarantee: an admin approves or denies every account.
+      </p>
+      <InviteCount progress={progress} />
+      <div className="grid gap-2">
+        <label htmlFor="invite-link" className="eyebrow text-xs text-foreground/80">
+          Your invite link
+        </label>
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <input
+            id="invite-link"
+            readOnly
+            value={link}
+            onFocus={(event) => event.currentTarget.select()}
+            className="h-12 min-w-0 border border-input bg-background px-4 font-mono text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <button type="button" onClick={() => void copy()} className={cn(primaryButton, "shrink-0")}>
+            {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </div>
+        {failed ? <p className="text-sm text-muted-foreground">Copying did not work here. Select the link and copy it yourself.</p> : null}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {left === 1 ? "1 more confirmed signup to go." : `${left} more confirmed signups to go.`} Only new accounts
+        that register through your link count, once their email is confirmed.
+      </p>
+    </State>
   );
 }
 
@@ -134,7 +191,7 @@ function Approved({ state }: { state: TesterState }) {
   return (
     <State
       icon={<ShieldCheck className="h-8 w-8 text-primary" aria-hidden="true" />}
-      title={admin ? "Admin access" : "You are an approved tester"}
+      title={admin ? "Admin access" : "You have beta access"}
     >
       {state.fileReady ? (
         <>
@@ -199,7 +256,7 @@ function Approved({ state }: { state: TesterState }) {
       )}
       {admin ? (
         <Link to="/admin" className="justify-self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground">
-          Manage testers and the build file
+          Manage beta access and the build file
         </Link>
       ) : null}
     </State>

@@ -7,25 +7,25 @@ import {
   TESTER_FILE_SHA256,
   buildFileProblem,
   canDownloadBuild,
-  canRequestAccess,
+  cleanInviteCode,
   hashProblem,
+  inviteLink,
+  invitesLeft,
+  parseInviteProgress,
   testerAccess,
   toHex,
 } from "@/lib/tester";
 
 describe("tester access rules", () => {
-  it("gives a regular signup no tester access, only the option to ask", () => {
+  it("gives a regular signup no beta access", () => {
     const access = testerAccess({ admin: false, status: null });
     expect(access).toBe("none");
     expect(canDownloadBuild(access)).toBe(false);
-    expect(canRequestAccess(access)).toBe(true);
   });
 
-  it("lets an account ask only once and never download while pending or revoked", () => {
+  it("never lets a waiting or denied account download", () => {
     for (const status of ["pending", "revoked"]) {
-      const access = testerAccess({ admin: false, status });
-      expect(canRequestAccess(access)).toBe(false);
-      expect(canDownloadBuild(access)).toBe(false);
+      expect(canDownloadBuild(testerAccess({ admin: false, status }))).toBe(false);
     }
   });
 
@@ -58,6 +58,30 @@ describe("tester build file check", () => {
   });
 });
 
+describe("beta invites", () => {
+  it("needs five confirmed signups before the account goes to an admin", () => {
+    expect(invitesLeft({ confirmed: 0, required: 5 })).toBe(5);
+    expect(invitesLeft({ confirmed: 4, required: 5 })).toBe(1);
+    expect(invitesLeft({ confirmed: 5, required: 5 })).toBe(0);
+    expect(invitesLeft({ confirmed: 9, required: 5 })).toBe(0);
+  });
+
+  it("accepts only real invite codes from a link", () => {
+    expect(cleanInviteCode("abcdefgh")).toBe("ABCDEFGH");
+    expect(cleanInviteCode("ABCDEFG")).toBeNull();
+    expect(cleanInviteCode("ABCDEFGI")).toBeNull();
+    expect(cleanInviteCode("ABCD EFG")).toBeNull();
+    expect(cleanInviteCode(12345678)).toBeNull();
+  });
+
+  it("builds the invite link on the public site and reads the database answer strictly", () => {
+    expect(inviteLink("ABCDEFGH")).toBe("https://joinsixm.com/account?mode=signup&invite=ABCDEFGH");
+    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 2, required: 5 })).toEqual({ code: "ABCDEFGH", confirmed: 2, required: 5 });
+    expect(parseInviteProgress(null)).toBeNull();
+    expect(parseInviteProgress({ code: "nope", confirmed: 2, required: 5 })).toBeNull();
+  });
+});
+
 describe("admin tester actions", () => {
   const member = { isSelf: false, admin: false, confirmed: true, scripts: 0 };
 
@@ -66,6 +90,13 @@ describe("admin tester actions", () => {
     expect(blockedReason("grant_tester", { ...member, confirmed: false, tester: "pending" })).toBeNull();
     expect(blockedReason("grant_tester", { ...member, tester: "revoked" })).toBeNull();
     expect(blockedReason("grant_tester", { ...member, tester: "approved" })).not.toBeNull();
+  });
+
+  it("denies only an account that is waiting for review", () => {
+    expect(blockedReason("deny_tester", { ...member, tester: "pending" })).toBeNull();
+    expect(blockedReason("deny_tester", { ...member, tester: "approved" })).not.toBeNull();
+    expect(blockedReason("deny_tester", { ...member, tester: "revoked" })).not.toBeNull();
+    expect(blockedReason("deny_tester", { ...member, tester: null })).not.toBeNull();
   });
 
   it("revokes only an approved tester", () => {

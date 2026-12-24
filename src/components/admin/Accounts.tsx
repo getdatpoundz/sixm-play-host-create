@@ -48,7 +48,7 @@ const chipOn = "border-primary bg-primary text-primary-foreground";
 const chipOff = "border-border text-foreground/75 hover:border-foreground hover:text-foreground";
 const small = "px-3 py-2 text-xs";
 
-type Confirmed = Exclude<AdminAction, "reactivate" | "revoke_tester">;
+type Confirmed = Exclude<AdminAction, "reactivate" | "revoke_tester" | "deny_tester">;
 
 const CONFIRM: Record<Confirmed, { title: string; text: string; button: string }> = {
   suspend: {
@@ -72,9 +72,9 @@ const CONFIRM: Record<Confirmed, { title: string; text: string; button: string }
     button: "Remove admin",
   },
   grant_tester: {
-    title: "Give tester access?",
-    text: "This person can download the private tester build from the tester page. You can remove the access again at any time. No message is sent.",
-    button: "Give tester access",
+    title: "Approve beta access?",
+    text: "This person can download the private beta build from the beta access page. You can remove the access again at any time. No message is sent.",
+    button: "Approve beta access",
   },
 };
 
@@ -230,10 +230,13 @@ export function Accounts({ query }: { query: AccountQuery }) {
                     {row.email}
                     {row.admin ? <span className="eyebrow ml-2 border border-primary px-1.5 py-0.5 text-[0.65rem] text-primary">Admin</span> : null}
                     {row.tester === "approved" ? (
-                      <span className="eyebrow ml-2 border border-foreground/40 px-1.5 py-0.5 text-[0.65rem] text-foreground">Tester</span>
+                      <span className="eyebrow ml-2 border border-foreground/40 px-1.5 py-0.5 text-[0.65rem] text-foreground">Beta</span>
                     ) : row.tester === "pending" ? (
-                      <span className="eyebrow ml-2 border border-primary/60 px-1.5 py-0.5 text-[0.65rem] text-primary">Tester request</span>
+                      <span className="eyebrow ml-2 border border-primary/60 px-1.5 py-0.5 text-[0.65rem] text-primary">Beta request</span>
+                    ) : row.tester === "revoked" ? (
+                      <span className="eyebrow ml-2 border border-border px-1.5 py-0.5 text-[0.65rem] text-muted-foreground">Beta denied</span>
                     ) : null}
+                    {row.invites ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.invites} invited</span> : null}
                     {row.scripts ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.scripts} scripts</span> : null}
                   </th>
                   <td className="px-4 py-3 whitespace-nowrap text-foreground/85">{formatDate(row.registeredAt)}</td>
@@ -254,13 +257,18 @@ export function Accounts({ query }: { query: AccountQuery }) {
                       <div className="flex flex-wrap gap-2">
                         {row.tester === "approved" ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "revoke_tester" })}>
-                            Revoke tester
+                            Revoke beta
                           </button>
                         ) : (
                           <button type="button" className={cn(primaryButtonFor(row), small)} onClick={() => setAsking({ row, action: "grant_tester" })}>
-                            Grant tester
+                            {row.tester === "pending" ? "Approve" : "Grant beta"}
                           </button>
                         )}
+                        {row.tester === "pending" ? (
+                          <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "deny_tester" })}>
+                            Deny
+                          </button>
+                        ) : null}
                         {row.suspended ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "reactivate" })}>
                             Reactivate

@@ -37,11 +37,11 @@ export function Overview({ data }: { data: AdminOverview }) {
           <Figure label="Email confirmed" value={stats.confirmed} note={`${share}% of all accounts`} />
           <Figure label="Not confirmed" value={stats.total - stats.confirmed} />
           <Figure label="Suspended" value={stats.suspended} />
-          <Figure label="Waiting for you" value={waiting} note={`${data.pendingReviews} to review · ${data.openReports} reports · ${data.testerRequests} tester requests`} />
+          <Figure label="Waiting for you" value={waiting} note={`${data.pendingReviews} to review · ${data.openReports} reports · ${data.testerRequests} beta requests`} />
         </dl>
         {data.testerRequests ? (
           <Link to="/admin" search={{ filter: "tester_requests" }} className="eyebrow mt-4 mr-6 inline-block text-xs text-primary hover:underline">
-            Show tester requests →
+            Show beta requests →
           </Link>
         ) : null}
         {data.pendingReviews + data.openReports ? (
@@ -97,7 +97,7 @@ export function Overview({ data }: { data: AdminOverview }) {
           </ul>
         ) : (
           <p className="mt-4 border border-border bg-surface p-5 text-muted-foreground">
-            Nothing yet. Suspensions, deletions, admin and tester changes are recorded here.
+            Nothing yet. Suspensions, deletions, admin and beta access changes are recorded here.
           </p>
         )}
       </section>

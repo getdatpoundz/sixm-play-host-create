@@ -17,7 +17,40 @@ export function isTesterStatus(value: unknown): value is TesterStatus {
 /** What the signed-in account may do. "none" is every regular signup: no access and no request yet. */
 export type TesterAccess = "none" | TesterStatus | "admin";
 /** release is the active signed release; null means the 0.20.5 fallback applies. */
-export type TesterState = { access: TesterAccess; fileReady: boolean; release: ReleaseInfo | null };
+export type TesterState = { access: TesterAccess; fileReady: boolean; release: ReleaseInfo | null; invites: InviteProgress | null };
+
+// ---- Invites: the way a regular account earns a place in the admin's beta queue -------------------
+// The count and the goal come from the database; reaching the goal only queues the account for review.
+
+export type InviteProgress = { code: string; confirmed: number; required: number };
+
+const INVITE_CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
+/** The invite code from a link, in its stored form, or null when it is not one. */
+export function cleanInviteCode(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const code = value.trim().toUpperCase();
+  return INVITE_CODE.test(code) ? code : null;
+}
+
+export function parseInviteProgress(value: unknown): InviteProgress | null {
+  if (typeof value !== "object" || value === null) return null;
+  const record = value as Record<string, unknown>;
+  const code = cleanInviteCode(record["code"]);
+  const confirmed = record["confirmed"];
+  const required = record["required"];
+  if (!code || typeof confirmed !== "number" || typeof required !== "number" || required < 1) return null;
+  return { code, confirmed: Math.max(0, Math.floor(confirmed)), required: Math.floor(required) };
+}
+
+/** Confirmed signups still missing before the account is sent to an admin. */
+export function invitesLeft(progress: Pick<InviteProgress, "confirmed" | "required">): number {
+  return Math.max(0, progress.required - progress.confirmed);
+}
+
+/** Always the public site address, so a link copied in a preview still works for the invited person. */
+export function inviteLink(code: string): string {
+  return `https://joinsixm.com/account?mode=signup&invite=${code}`;
+}
 
 export function testerAccess(input: { admin: boolean; status: string | null }): TesterAccess {
   if (input.admin) return "admin";
@@ -26,11 +59,6 @@ export function testerAccess(input: { admin: boolean; status: string | null }): 
 
 export function canDownloadBuild(access: TesterAccess): boolean {
   return access === "approved" || access === "admin";
-}
-
-/** One request per account: a pending, approved or revoked account cannot ask again. */
-export function canRequestAccess(access: TesterAccess): boolean {
-  return access === "none";
 }
 
 /** Why a chosen file is not the tester build, checked before any byte is uploaded. */

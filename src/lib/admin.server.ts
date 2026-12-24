@@ -68,7 +68,7 @@ export async function getOverview(caller: Caller): Promise<AdminOverview | null>
   };
 }
 
-async function fetchAccounts(filters: Filters, limit: number, offset: number): Promise<{ items: AccountRow[]; total: number }> {
+async function fetchAccounts(filters: Filters, limit: number, offset: number, withInvites = false): Promise<{ items: AccountRow[]; total: number }> {
   const { data, error } = await supabaseAdmin.rpc("admin_list_accounts", {
     _search: filters.q.trim().slice(0, 200),
     _filter: isAccountFilter(filters.filter) ? filters.filter : "all",
@@ -81,6 +81,16 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number): P
     throw new Error("Could not load accounts");
   }
   const rows = data ?? [];
+  // Invite figures for the accounts on this page only; the export does not carry them.
+  const counts = new Map<string, number>();
+  if (withInvites && rows.length) {
+    const invites = await supabaseAdmin.rpc("admin_invite_counts", { _ids: rows.map((row) => row.account_id) });
+    if (invites.error) {
+      console.error("admin_invite_counts", invites.error.message);
+      throw new Error("Could not load accounts");
+    }
+    for (const row of invites.data ?? []) counts.set(row.account_id, Number(row.confirmed));
+  }
   return {
     total: Number(rows[0]?.total_count ?? 0),
     items: rows.map((row) => ({
@@ -93,6 +103,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number): P
       admin: row.is_admin,
       scripts: Number(row.script_count),
       tester: isTesterStatus(row.tester_status) ? row.tester_status : null,
+      invites: counts.get(row.account_id) ?? 0,
     })),
   };
 }
@@ -100,7 +111,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number): P
 export async function listAccounts(caller: Caller, input: Filters & { page: number }): Promise<AccountList | null> {
   if (!(await isAdmin(caller))) return null;
   const page = Math.max(1, Math.min(10000, Math.floor(input.page) || 1));
-  const result = await fetchAccounts(input, ACCOUNT_PAGE_SIZE, (page - 1) * ACCOUNT_PAGE_SIZE);
+  const result = await fetchAccounts(input, ACCOUNT_PAGE_SIZE, (page - 1) * ACCOUNT_PAGE_SIZE, true);
   return { ...result, page };
 }
 
@@ -149,7 +160,7 @@ export async function accountAction(caller: AdminCaller, input: { userId: string
   } else if (input.action === "revoke_admin") {
     const { error } = await supabaseAdmin.from("user_roles").delete().eq("user_id", target.id).eq("role", "admin");
     if (error) return fail("Admin access could not be removed. Try again.");
-  } else if (input.action === "grant_tester" || input.action === "revoke_tester") {
+  } else if (input.action === "grant_tester" || input.action === "revoke_tester" || input.action === "deny_tester") {
     // The grant is stored for the account's user ID; the admin deciding it comes from the verified session.
     const now = new Date().toISOString();
     const { error } = await supabaseAdmin.from("tester_access").upsert(
@@ -164,10 +175,12 @@ export async function accountAction(caller: AdminCaller, input: { userId: string
     );
     if (error) {
       console.error("admin tester_access", error.message);
-      return fail("Tester access could not be changed. Try again.");
+      return fail("Beta access could not be changed. Try again.");
     }
   } else {
     await supabaseAdmin.from("tester_access").delete().eq("user_id", target.id);
+    await supabaseAdmin.from("invites").delete().or(`invited_id.eq.${target.id},inviter_id.eq.${target.id}`);
+    await supabaseAdmin.from("invite_codes").delete().eq("user_id", target.id);
     await supabaseAdmin.from("script_downloads").delete().eq("user_id", target.id);
     await supabaseAdmin.from("creators").delete().eq("user_id", target.id);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(target.id);

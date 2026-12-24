@@ -19,9 +19,11 @@ const tabClass =
 
 /** Keeps the page to return to after sign-in while moving between the account forms. */
 type Next = "tester" | undefined;
-const keep = (next: Next) => (next ? { next } : {});
+/** The invite code from an invite link; it travels with the forms and is sent once, at registration. */
+type Invite = string | undefined;
+const keep = (next: Next, invite: Invite) => ({ ...(next ? { next } : {}), ...(invite ? { invite } : {}) });
 
-export function AuthForms({ mode, next }: { mode: AuthMode; next?: Next }) {
+export function AuthForms({ mode, next, invite }: { mode: AuthMode; next?: Next; invite?: Invite }) {
   const { linkError, clearLinkError } = useAuth();
   const [email, setEmail] = useState("");
 
@@ -31,7 +33,7 @@ export function AuthForms({ mode, next }: { mode: AuthMode; next?: Next }) {
         <nav aria-label="Account" className="flex gap-2">
           <Link
             to="/account"
-            search={keep(next)}
+            search={keep(next, invite)}
             aria-current={mode === "signin" ? "page" : undefined}
             className={cn(
               tabClass,
@@ -44,7 +46,7 @@ export function AuthForms({ mode, next }: { mode: AuthMode; next?: Next }) {
           </Link>
           <Link
             to="/account"
-            search={{ ...keep(next), mode: "signup" }}
+            search={{ ...keep(next, invite), mode: "signup" }}
             aria-current={mode === "signup" ? "page" : undefined}
             className={cn(
               tabClass,
@@ -59,19 +61,19 @@ export function AuthForms({ mode, next }: { mode: AuthMode; next?: Next }) {
       )}
       {linkError ? <Notice tone="error">{linkError}</Notice> : null}
       {mode === "signin" ? (
-        <SignInForm key="signin" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} />
+        <SignInForm key="signin" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} invite={invite} />
       ) : mode === "signup" ? (
-        <SignUpForm key="signup" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} />
+        <SignUpForm key="signup" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} invite={invite} />
       ) : (
-        <ForgotForm key="forgot" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} />
+        <ForgotForm key="forgot" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} invite={invite} />
       )}
     </div>
   );
 }
 
-type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: () => void; next: Next };
+type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: () => void; next: Next; invite: Invite };
 
-function SignInForm({ email, setEmail, onSubmit, next }: FormProps) {
+function SignInForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -156,7 +158,7 @@ function SignInForm({ email, setEmail, onSubmit, next }: FormProps) {
       <SubmitButton busy={busy}>{busy ? "Signing in" : "Sign in"}</SubmitButton>
       <Link
         to="/account"
-        search={{ ...keep(next), mode: "forgot" }}
+        search={{ ...keep(next, invite), mode: "forgot" }}
         className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
       >
         Forgot your password?
@@ -165,7 +167,7 @@ function SignInForm({ email, setEmail, onSubmit, next }: FormProps) {
   );
 }
 
-function SignUpForm({ email, setEmail, onSubmit, next }: FormProps) {
+function SignUpForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -185,7 +187,7 @@ function SignUpForm({ email, setEmail, onSubmit, next }: FormProps) {
       const { data, error: failure } = await supabase.auth.signUp({
         email: address,
         password,
-        options: { emailRedirectTo: redirectTo("/account") },
+        options: { emailRedirectTo: redirectTo("/account"), ...(invite ? { data: { invite } } : {}) },
       });
       if (failure) setError(authErrorMessage(failure));
       // With email confirmation on there is no session yet: the visitor is not signed in.
@@ -209,7 +211,7 @@ function SignUpForm({ email, setEmail, onSubmit, next }: FormProps) {
         </p>
         <Link
           to="/account"
-          search={keep(next)}
+          search={keep(next, invite)}
           className="justify-self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground"
         >
           Go to sign in
@@ -230,6 +232,7 @@ function SignUpForm({ email, setEmail, onSubmit, next }: FormProps) {
         minLength={MIN_PASSWORD_LENGTH}
         hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
       />
+      {invite ? <Notice tone="success">You were invited by a SIXM member. Create your account and confirm your email to count as their invite.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
       <SubmitButton busy={busy}>{busy ? "Creating account" : "Create account"}</SubmitButton>
       <p className="text-sm text-muted-foreground">
@@ -239,7 +242,7 @@ function SignUpForm({ email, setEmail, onSubmit, next }: FormProps) {
   );
 }
 
-function ForgotForm({ email, setEmail, onSubmit, next }: FormProps) {
+function ForgotForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -285,7 +288,7 @@ function ForgotForm({ email, setEmail, onSubmit, next }: FormProps) {
       )}
       <Link
         to="/account"
-        search={keep(next)}
+        search={keep(next, invite)}
         className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
       >
         Back to sign in

@@ -64,6 +64,44 @@ export type Database = {
         }
         Relationships: []
       }
+      invite_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      invites: {
+        Row: {
+          created_at: string
+          invited_id: string
+          inviter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invited_id: string
+          inviter_id: string
+        }
+        Update: {
+          created_at?: string
+          invited_id?: string
+          inviter_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -358,6 +396,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_invite_counts: {
+        Args: { _ids: string[] }
+        Returns: {
+          account_id: string
+          confirmed: number
+          total: number
+        }[]
+      }
       admin_list_accounts: {
         Args: {
           _days: number
@@ -391,6 +437,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      invite_progress: { Args: Record<PropertyKey, never>; Returns: Json }
       record_script_download: {
         Args: { _script_id: string; _user_id: string; _version: string }
         Returns: undefined

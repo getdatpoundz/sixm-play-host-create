@@ -35,6 +35,7 @@
 - [x] Launcher showcase uses the real screenshot
 - [x] Signed automatic updates for the private tester build (admin publish, launcher update check, tester page) — first real release is published by the owner in /admin
 - [x] Account profiles: unique display name and profile picture on /account, readable by signed-in accounts for the launcher
+- [x] Beta access by invites: personal invite link, 5 confirmed signups queue the account, admin approves or denies in /admin
 - [ ] Improve the account page beyond the profile — next, as the owner asked
 
 ## Site redesign (approved plan 2026-12-24)

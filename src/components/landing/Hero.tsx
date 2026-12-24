@@ -39,7 +39,7 @@ export function Hero() {
             to="/tester"
             className="eyebrow mt-4 text-xs text-foreground/70 underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Tester access
+            Beta access
           </Link>
         </div>
       </div>

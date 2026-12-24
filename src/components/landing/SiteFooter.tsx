@@ -40,7 +40,7 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
             <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={item}>Discord</a>
             <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className={item}>YouTube</a>
             <Link to="/account" className={item}>Your account</Link>
-            <Link to="/tester" className={item}>Tester access</Link>
+            <Link to="/tester" className={item}>Beta access</Link>
           </div>
         </nav>
       </div>

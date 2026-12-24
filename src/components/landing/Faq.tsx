@@ -59,7 +59,7 @@ export function Faq() {
           </div>
           <div className="flex flex-col items-start gap-4">
             <RegistrationButton tone="inverse" />
-            <Link to="/tester" className="eyebrow text-xs underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-foreground">Tester access</Link>
+            <Link to="/tester" className="eyebrow text-xs underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-foreground">Beta access</Link>
           </div>
         </div>
       </div>

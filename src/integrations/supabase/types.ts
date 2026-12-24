@@ -395,6 +395,11 @@ export type Database = {
         Args: { _script_id: string; _user_id: string; _version: string }
         Returns: undefined
       }
+      sixm_admin_issue: { Args: { p_binding: string }; Returns: string }
+      sixm_admin_redeem: {
+        Args: { p_binding: string; p_ticket: string }
+        Returns: boolean
+      }
       sixm_friend_avatar: { Args: { p_name: string }; Returns: boolean }
       sixm_friends: {
         Args: { p_action: string; p_peer?: string; p_username?: string }

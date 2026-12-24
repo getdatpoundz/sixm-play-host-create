@@ -85,6 +85,13 @@
       "when": 1798084985628,
       "tag": "0011_sixm_friends",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798142129908,
+      "tag": "0012_sixm_admin_tickets",
+      "breakpoints": true
     }
   ]
 }

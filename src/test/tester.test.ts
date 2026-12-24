@@ -59,11 +59,14 @@ describe("tester build file check", () => {
 });
 
 describe("beta invites", () => {
-  it("needs five confirmed signups before the account goes to an admin", () => {
-    expect(invitesLeft({ confirmed: 0, required: 5 })).toBe(5);
-    expect(invitesLeft({ confirmed: 4, required: 5 })).toBe(1);
-    expect(invitesLeft({ confirmed: 5, required: 5 })).toBe(0);
-    expect(invitesLeft({ confirmed: 9, required: 5 })).toBe(0);
+  it("needs five invites with both email and Discord verified", () => {
+    expect(invitesLeft({ qualified: 0, required: 5 })).toBe(5);
+    expect(invitesLeft({ qualified: 4, required: 5 })).toBe(1);
+    expect(invitesLeft({ qualified: 5, required: 5 })).toBe(0);
+    expect(invitesLeft({ qualified: 9, required: 5 })).toBe(0);
+    const emailOnly = parseInviteProgress({ code: "ABCDEFGH", confirmed: 5, required: 5 });
+    expect(emailOnly).not.toBeNull();
+    expect(invitesLeft(emailOnly!)).toBe(5);
   });
 
   it("accepts only real invite codes from a link", () => {
@@ -76,7 +79,7 @@ describe("beta invites", () => {
 
   it("builds the invite link on the public site and reads the database answer strictly", () => {
     expect(inviteLink("ABCDEFGH")).toBe("https://joinsixm.com/account?mode=signup&invite=ABCDEFGH");
-    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 2, required: 5 })).toEqual({ code: "ABCDEFGH", confirmed: 2, required: 5 });
+    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 2, qualified: 1, required: 5 })).toEqual({ code: "ABCDEFGH", confirmed: 2, qualified: 1, required: 5 });
     expect(parseInviteProgress(null)).toBeNull();
     expect(parseInviteProgress({ code: "nope", confirmed: 2, required: 5 })).toBeNull();
   });
@@ -85,11 +88,13 @@ describe("beta invites", () => {
 describe("admin tester actions", () => {
   const member = { isSelf: false, admin: false, confirmed: true, scripts: 0 };
 
-  it("grants to any registered account that is not already a tester", () => {
-    expect(blockedReason("grant_tester", { ...member, tester: null })).toBeNull();
-    expect(blockedReason("grant_tester", { ...member, confirmed: false, tester: "pending" })).toBeNull();
-    expect(blockedReason("grant_tester", { ...member, tester: "revoked" })).toBeNull();
+  it("allows confirmed pending accounts to start a fresh approval check regardless of cached counts", () => {
+    expect(blockedReason("grant_tester", { ...member, tester: null })).not.toBeNull();
+    expect(blockedReason("grant_tester", { ...member, confirmed: false, tester: "pending" })).not.toBeNull();
+    expect(blockedReason("grant_tester", { ...member, tester: "revoked" })).not.toBeNull();
     expect(blockedReason("grant_tester", { ...member, tester: "approved" })).not.toBeNull();
+    expect(blockedReason("grant_tester", { ...member, tester: "pending", qualifiedInvites: 0 })).toBeNull();
+    expect(blockedReason("grant_tester", { ...member, tester: "pending", qualifiedInvites: 5 })).toBeNull();
   });
 
   it("denies only an account that is waiting for review", () => {

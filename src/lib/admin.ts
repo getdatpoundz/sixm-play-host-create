@@ -104,9 +104,7 @@ export function blockedReason(action: AdminAction, target: ActionTarget): string
   if (action === "grant_tester" && (target.tester !== "pending" || !target.confirmed)) {
     return "A confirmed account with a pending beta request is required.";
   }
-  if (action === "grant_tester" && target.qualifiedInvites !== undefined && target.qualifiedInvites < 5) {
-    return "Five invited accounts must verify email and Discord membership first.";
-  }
+  // Cached counts are informative only; approval performs a fresh server-side check.
   if (action === "revoke_tester" && target.tester !== "approved") {
     return "This account has no beta access to remove.";
   }

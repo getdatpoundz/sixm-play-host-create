@@ -7,7 +7,7 @@ do $t$
 declare
   a uuid := gen_random_uuid(); z uuid := gen_random_uuid(); ids uuid[] := '{}'; g uuid;
   sfx text := substr(md5(random()::text || clock_timestamp()::text), 1, 10);
-  r jsonb; code text; res text; v_ok boolean; i int;
+  r jsonb; code text; res text; v_ok boolean; i int; guild text;
 begin
   create temp table t (id serial, name text, ok boolean, got text) on commit drop;
 
@@ -58,6 +58,14 @@ begin
   update auth.users set email_confirmed_at = now() where id = any(ids[1:4]);
   insert into t(name, ok, got) values ('4 confirmed: not queued', sixm_private.invite_confirmed(a) = 4 and not exists (select 1 from public.tester_access where user_id = a), sixm_private.invite_confirmed(a)::text);
   update auth.users set email_confirmed_at = now() where id = ids[5];
+  insert into t(name, ok, got) values ('5 email-only invites: not queued', not exists(select 1 from public.tester_access where user_id=a), '');
+  insert into public.discord_config(singleton,guild_id) values(true,'999999999999999999') on conflict do nothing;
+  select guild_id into guild from public.discord_config where singleton;
+  for i in 1..5 loop
+    insert into public.discord_links(user_id,discord_id,guild_id,tokens_cipher,member,checked_at)
+    values(ids[i], '999999' || lpad(i::text,12,'0'), guild, repeat('fixture',5), true, clock_timestamp());
+  end loop;
+  perform sixm_private.invite_enqueue(a);
   insert into t(name, ok, got) values ('5 confirmed: queued as pending, not approved',
     (select status = 'pending' and requested_at is not null and decided_at is null from public.tester_access where user_id = a), (select status from public.tester_access where user_id = a));
   insert into t(name, ok, got) values ('queued account still cannot download',

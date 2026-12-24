@@ -47,7 +47,7 @@ export async function startDiscord(caller: Caller, returnPath: DiscordReturn) {
   const origin = discordOrigin(getRequest().url);
   if (!origin) return fail("Open joinsixm.com in its own browser tab to connect Discord after publishing.");
   const user = await supabaseAdmin.auth.admin.getUserById(caller.userId);
-  if (!user.data.user?.email_confirmed_at) return fail("Confirm your SIXM email before connecting Discord.");
+  if (user.error || !user.data.user) return fail("Your SIXM account could not be verified. Sign in again.");
   const state = randomOpaque();
   const browser = randomOpaque();
   const verifier = randomOpaque();
@@ -166,18 +166,24 @@ export async function approveQualifiedBeta(userId: string, adminId: string) {
     const since = new Date().toISOString();
     let after: string | null = null;
     let qualified = 0;
+    let failedCheck = false;
     for (let batch = 0; batch < 10 && qualified < 5; batch += 1) {
       const rows: { data: { user_id: string; guild_id: string; tokens_cipher: string }[] | null; error: unknown } =
-        await supabaseAdmin.rpc("discord_beta_candidates", { _user: userId, _after: after });
+        await supabaseAdmin.rpc("discord_beta_candidates", { _user: userId, ...(after ? { _after: after } : {}) });
       if (rows.error) return fail(unavailable);
       if (!rows.data?.length) break;
       for (const row of rows.data) {
         after = row.user_id;
-        if (await checkLink(row.user_id, row, c)) qualified += 1;
+        try {
+          if (await checkLink(row.user_id, row, c)) qualified += 1;
+        } catch {
+          // A failed/revoked connection never counts, but must not block other valid invitees.
+          failedCheck = true;
+        }
         if (qualified >= 5) break;
       }
     }
-    if (qualified < 5) return fail("Five invited accounts must have confirmed email and current Discord membership before approval.");
+    if (qualified < 5) return fail(failedCheck ? unavailable : "Five invited accounts must have confirmed email and current Discord membership before approval.");
     const result = await supabaseAdmin.rpc("discord_beta_approve", { _user: userId, _admin: adminId, _since: since });
     return !result.error && result.data ? { ok: true as const } : fail("Eligibility changed or there is no pending request. Check the account and try again.");
   } catch { return fail(unavailable); }

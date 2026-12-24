@@ -47,6 +47,7 @@ describe("signup export", () => {
     scripts: 0,
     tester: null,
     invites: 0,
+    qualifiedInvites: 0,
   };
 
   it("writes one line per account under a header", () => {

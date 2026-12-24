@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Notice } from "@/components/account/Fields";
@@ -10,6 +11,7 @@ import { checkDiscord, disconnectDiscord, getDiscordState, startDiscord } from "
 
 export function DiscordConnection({ userId, returnPath }: { userId: string; returnPath: DiscordReturn }) {
   const client = useQueryClient();
+  const outcome = new URLSearchParams(useLocation().searchStr).get("discord");
   const load = useServerFn(getDiscordState);
   const connect = useServerFn(startDiscord);
   const check = useServerFn(checkDiscord);
@@ -22,7 +24,7 @@ export function DiscordConnection({ userId, returnPath }: { userId: string; retu
       if (action === "connect" && window.self !== window.top) { setOwnTab(true); return; }
       const result = action === "connect" ? await connect({ data: returnPath }) : action === "check" ? await check() : await disconnect();
       if (!result.ok) throw new Error(result.error);
-      if ("url" in result) { window.location.assign(result.url); return; }
+      if ("url" in result && typeof result.url === "string") { window.location.assign(result.url); return; }
       await Promise.all([client.invalidateQueries({ queryKey: ["discord", userId] }), client.invalidateQueries({ queryKey: ["tester"] })]);
     },
     onMutate: () => setMessage(null),
@@ -50,6 +52,7 @@ export function DiscordConnection({ userId, returnPath }: { userId: string; retu
         </>
       )}
       <DiscordButton size="sm" />
+      {outcome === "already-linked" ? <Notice tone="error">That Discord account is already connected to another SIXM account.</Notice> : outcome === "failed" || outcome === "cancelled" ? <Notice tone="error">Discord linking did not finish. You can try connecting again.</Notice> : null}
       {ownTab ? <p className="text-sm text-muted-foreground">Open this page in its own browser tab to connect Discord. <a className="text-primary underline underline-offset-4" href={returnPath} target="_blank" rel="noreferrer">Open page in a new tab</a></p> : null}
       {message ? <Notice tone="error">{message}</Notice> : null}
       <p className="text-xs text-muted-foreground">Only five different invited accounts with confirmed email and verified Discord membership qualify for review. An admin still decides beta access.</p>

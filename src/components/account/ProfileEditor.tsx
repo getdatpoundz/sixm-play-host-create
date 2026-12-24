@@ -222,7 +222,7 @@ export function ProfileEditor({ user }: { user: User }) {
           ) : null}
         </div>
         <p className="text-sm text-muted-foreground">
-          PNG, JPG or WebP. It is cropped to a square and visible to signed-in SIXM accounts.
+          PNG, JPG or WebP. It is cropped to a square.
         </p>
       </div>
 

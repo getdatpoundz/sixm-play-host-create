@@ -71,6 +71,13 @@
       "when": 1798084037947,
       "tag": "0009_account_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798084346106,
+      "tag": "0010_profiles_owner_only_reads",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { useAuth } from "@/components/account/AuthProvider";
 import { Notice } from "@/components/account/Fields";
 import { ProfileEditor } from "@/components/account/ProfileEditor";
+import { DiscordConnection } from "@/components/account/DiscordConnection";
 import { DiscordButton, DownloadButton, ReleaseMeta } from "@/components/landing/Buttons";
 import { useIsAdmin } from "@/components/marketplace/MarketplaceShell";
 import { authErrorMessage } from "@/lib/account";
@@ -54,6 +55,7 @@ export function AccountPanel({ user }: { user: User }) {
         <p className="mt-2 text-sm text-muted-foreground">
           One SIXM account for joinsixm.com and the SIXM launcher, with the same email and password.
         </p>
+        <div className="mt-6"><DiscordConnection userId={user.id} returnPath="/account" /></div>
       </section>
 
       <div className="grid gap-4">
@@ -73,7 +75,7 @@ export function AccountPanel({ user }: { user: User }) {
         <Card
           icon={<FlaskConical className="h-5 w-5" aria-hidden="true" />}
           title="Launcher"
-          text="Public downloads open with the public servers. Invite five people for a chance at the private beta."
+          text="Public downloads open with the public servers. Five invited accounts with confirmed email and verified Discord membership give you a chance at the private beta."
         >
           <DownloadButton size="sm" className="w-full" describedBy="account-release" />
           <ReleaseMeta id="account-release" />

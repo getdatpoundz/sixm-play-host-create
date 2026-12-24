@@ -50,6 +50,8 @@ export type AccountRow = {
   tester: TesterStatus | null;
   /** People who signed up through this account's invite link and confirmed their email. */
   invites: number;
+  /** Invites with both confirmed email and recently verified Discord membership. */
+  qualifiedInvites: number;
 };
 
 export type AccountList = { items: AccountRow[]; total: number; page: number };
@@ -77,7 +79,7 @@ export type AdminOverview = {
   log: AdminLogItem[];
 };
 
-export type ActionTarget = { isSelf: boolean; admin: boolean; confirmed: boolean; scripts: number; tester?: TesterStatus | null };
+export type ActionTarget = { isSelf: boolean; admin: boolean; confirmed: boolean; scripts: number; tester?: TesterStatus | null; qualifiedInvites?: number };
 
 /**
  * Why an admin action is refused, or null when it is allowed.
@@ -98,6 +100,12 @@ export function blockedReason(action: AdminAction, target: ActionTarget): string
   }
   if (action === "grant_tester" && target.tester === "approved") {
     return "This account already has beta access.";
+  }
+  if (action === "grant_tester" && (target.tester !== "pending" || !target.confirmed)) {
+    return "A confirmed account with a pending beta request is required.";
+  }
+  if (action === "grant_tester" && target.qualifiedInvites !== undefined && target.qualifiedInvites < 5) {
+    return "Five invited accounts must verify email and Discord membership first.";
   }
   if (action === "revoke_tester" && target.tester !== "approved") {
     return "This account has no beta access to remove.";

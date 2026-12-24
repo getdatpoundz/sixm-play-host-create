@@ -5,6 +5,7 @@ import { Check, Clock, Copy, Download, Loader2, ShieldCheck, ShieldOff } from "l
 import { useState, type ReactNode } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
+import { DiscordConnection } from "@/components/account/DiscordConnection";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import {
@@ -40,7 +41,7 @@ export function TesterPanel() {
       <State title="Sign in to continue">
         <p className={muted}>
           Beta builds are limited to SIXM accounts approved by an admin. Sign in or create an account to
-          get your personal invite link: five confirmed signups through it give you a chance at beta access.
+          get your personal invite link: five signups with confirmed email and verified SIXM Discord membership give you a chance at beta access.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link to="/account" search={{ next: "tester" }} className={primaryButton}>
@@ -78,14 +79,14 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
       <p className="text-sm text-muted-foreground">
         Signed in as <span className="break-all font-medium text-foreground">{email}</span>
       </p>
+      <DiscordConnection userId={userId} returnPath="/tester" />
       <div className="border-t border-border pt-6">
         {canDownloadBuild(data.access) ? (
           <Approved state={data} />
         ) : data.access === "pending" ? (
           <State icon={<Clock className="h-8 w-8 text-primary" aria-hidden="true" />} title="Waiting for review">
             <p className={muted}>
-              Your account is waiting for an admin to approve or deny beta access. There is nothing else to
-              do: come back to this page to see the result. We do not send a message.
+              Your account is waiting for an admin to approve or deny beta access. Five invited accounts must still have confirmed email and verified Discord membership when approval is checked. We do not send a message.
             </p>
             {data.invites ? <InviteCount progress={data.invites} /> : null}
           </State>
@@ -104,7 +105,7 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
 }
 
 function InviteCount({ progress }: { progress: InviteProgress }) {
-  const done = Math.min(progress.confirmed, progress.required);
+  const done = Math.min(progress.qualified, progress.required);
   return (
     <div className="grid gap-2">
       <ol className="flex gap-1.5" aria-hidden="true">
@@ -113,7 +114,7 @@ function InviteCount({ progress }: { progress: InviteProgress }) {
         ))}
       </ol>
       <p className="font-mono text-xs text-muted-foreground" data-testid="invite-count">
-        {progress.confirmed} of {progress.required} confirmed signups
+        {progress.qualified} of {progress.required} qualified invites · {progress.confirmed} email-confirmed signups
       </p>
     </div>
   );
@@ -139,7 +140,7 @@ function Invite({ progress }: { progress: InviteProgress }) {
     <State title={`Invite ${progress.required} people for a chance at beta access`}>
       <p className={muted}>
         Share your personal link. When {progress.required} people have created a SIXM account through it and
-        confirmed their email, your account is sent to the SIXM team automatically. It is a chance, not a
+        confirmed their email and connected their Discord account to verify SIXM server membership, your account is sent to the SIXM team automatically. It is a chance, not a
         guarantee: an admin approves or denies every account.
       </p>
       <InviteCount progress={progress} />
@@ -163,8 +164,8 @@ function Invite({ progress }: { progress: InviteProgress }) {
         {failed ? <p className="text-sm text-muted-foreground">Copying did not work here. Select the link and copy it yourself.</p> : null}
       </div>
       <p className="text-sm text-muted-foreground">
-        {left === 1 ? "1 more confirmed signup to go." : `${left} more confirmed signups to go.`} Only new accounts
-        that register through your link count, once their email is confirmed.
+        {left === 1 ? "1 more qualified invite to go." : `${left} more qualified invites to go.`} Only new accounts
+        that register through your link count, once both email and Discord membership are verified.
       </p>
     </State>
   );

@@ -64,6 +64,84 @@ export type Database = {
         }
         Relationships: []
       }
+      discord_config: {
+        Row: {
+          guild_id: string
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          guild_id: string
+          singleton?: boolean
+        }
+        Update: {
+          guild_id?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
+      discord_links: {
+        Row: {
+          checked_at: string | null
+          discord_id: string
+          guild_id: string
+          member: boolean
+          tokens_cipher: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string | null
+          discord_id: string
+          guild_id: string
+          member?: boolean
+          tokens_cipher: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          checked_at?: string | null
+          discord_id?: string
+          guild_id?: string
+          member?: boolean
+          tokens_cipher?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      discord_oauth_states: {
+        Row: {
+          browser_hash: string
+          expires_at: string
+          redirect_uri: string
+          return_path: string
+          state_hash: string
+          user_id: string
+          verifier_cipher: string
+        }
+        ComputedFields: never
+        Insert: {
+          browser_hash: string
+          expires_at?: string
+          redirect_uri: string
+          return_path: string
+          state_hash: string
+          user_id: string
+          verifier_cipher: string
+        }
+        Update: {
+          browser_hash?: string
+          expires_at?: string
+          redirect_uri?: string
+          return_path?: string
+          state_hash?: string
+          user_id?: string
+          verifier_cipher?: string
+        }
+        Relationships: []
+      }
       invite_codes: {
         Row: {
           code: string
@@ -425,10 +503,61 @@ export type Database = {
           total_count: number
         }[]
       }
+      admin_qualified_invites: {
+        Args: { _ids: string[] }
+        Returns: {
+          account_id: string
+          qualified: number
+        }[]
+      }
       admin_signup_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       can_download_tester_build: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      discord_beta_approve: {
+        Args: { _admin: string; _since: string; _user: string }
+        Returns: boolean
+      }
+      discord_beta_candidates: {
+        Args: { _after?: string; _user: string }
+        Returns: {
+          guild_id: string
+          tokens_cipher: string
+          user_id: string
+        }[]
+      }
+      discord_configure: { Args: { _guild: string }; Returns: boolean }
+      discord_invite_progress: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      discord_link_check: {
+        Args: {
+          _cipher: string
+          _member: boolean
+          _previous: string
+          _user: string
+        }
+        Returns: boolean
+      }
+      discord_link_save: {
+        Args: {
+          _cipher: string
+          _discord: string
+          _guild: string
+          _member: boolean
+          _user: string
+        }
+        Returns: string
+      }
+      discord_oauth_cleanup: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      discord_oauth_take: {
+        Args: { _browser: string; _state: string }
+        Returns: Json
       }
       has_role: {
         Args: {

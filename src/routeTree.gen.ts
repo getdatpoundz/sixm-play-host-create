@@ -24,6 +24,7 @@ import { Route as MarketplacePublishRouteImport } from './routes/marketplace.pub
 import { Route as MarketplaceReviewRouteImport } from './routes/marketplace.review'
 import { Route as ApiPublicSixmTurnRouteImport } from './routes/api/public/sixm-turn'
 import { Route as MarketplaceEditScriptIdRouteImport } from './routes/marketplace.edit.$scriptId'
+import { Route as ApiPublicDiscordCallbackRouteImport } from './routes/api/public/discord/callback'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
@@ -102,6 +103,12 @@ const MarketplaceEditScriptIdRoute = MarketplaceEditScriptIdRouteImport.update({
   path: '/marketplace/edit/$scriptId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDiscordCallbackRoute =
+  ApiPublicDiscordCallbackRouteImport.update({
+    id: '/api/public/discord/callback',
+    path: '/api/public/discord/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -129,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/marketplace/': typeof MarketplaceIndexRoute
   '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
+  '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -148,6 +156,7 @@ export interface FileRoutesByTo {
   '/marketplace': typeof MarketplaceIndexRoute
   '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
+  '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -168,6 +177,7 @@ export interface FileRoutesById {
   '/marketplace/': typeof MarketplaceIndexRoute
   '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
+  '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/marketplace/'
     | '/api/public/sixm-turn'
     | '/marketplace/edit/$scriptId'
+    | '/api/public/discord/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/api/public/sixm-turn'
     | '/marketplace/edit/$scriptId'
+    | '/api/public/discord/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   id:
@@ -227,6 +239,7 @@ export interface FileRouteTypes {
     | '/marketplace/'
     | '/api/public/sixm-turn'
     | '/marketplace/edit/$scriptId'
+    | '/api/public/discord/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
@@ -247,6 +260,7 @@ export interface RootRouteChildren {
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   ApiPublicSixmTurnRoute: typeof ApiPublicSixmTurnRoute
   MarketplaceEditScriptIdRoute: typeof MarketplaceEditScriptIdRoute
+  ApiPublicDiscordCallbackRoute: typeof ApiPublicDiscordCallbackRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
@@ -358,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketplaceEditScriptIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/discord/callback': {
+      id: '/api/public/discord/callback'
+      path: '/api/public/discord/callback'
+      fullPath: '/api/public/discord/callback'
+      preLoaderRoute: typeof ApiPublicDiscordCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -391,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   ApiPublicSixmTurnRoute: ApiPublicSixmTurnRoute,
   MarketplaceEditScriptIdRoute: MarketplaceEditScriptIdRoute,
+  ApiPublicDiscordCallbackRoute: ApiPublicDiscordCallbackRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }

@@ -66,7 +66,7 @@ async function activeRelease(caller: Caller): Promise<ReleaseInfo | null> {
  * The same call queues the account for admin review once the goal is reached; it never approves.
  */
 async function inviteProgress(caller: Caller): Promise<InviteProgress | null> {
-  const { data, error } = await caller.supabase.rpc("invite_progress");
+  const { data, error } = await caller.supabase.rpc("discord_invite_progress");
   if (error) {
     console.error("tester inviteProgress", error.message);
     throw new Error("Could not load invites");

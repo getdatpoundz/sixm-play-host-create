@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 
 const title = "SIXM Beta Access — Private Alpha Builds";
 const description =
-  "Beta access for approved SIXM accounts. Invite five people to SIXM for a chance at access, or download the private Windows alpha build.";
+  "Beta access for approved SIXM accounts. Five email-confirmed invites with verified Discord membership earn a chance at access, not automatic approval.";
 
 export const Route = createFileRoute("/tester")({
   staticData: { sitemap: false },
@@ -26,7 +26,7 @@ function TesterPage() {
           Beta <span className="text-primary">access</span>.
         </>
       }
-      intro="Private alpha builds for accounts approved by the SIXM team. Invite five people to SIXM for a chance at access. Public launcher downloads are not open yet."
+      intro="Private alpha builds approved by the SIXM team. Five invited accounts must confirm their email and verify SIXM Discord membership for a chance at access. Public launcher downloads are not open yet."
     >
       <TesterPanel />
     </AccountShell>

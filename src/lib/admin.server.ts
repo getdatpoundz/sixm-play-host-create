@@ -17,6 +17,7 @@ import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
 import { removeAvatarFiles } from "./profile.server";
 import { isTesterStatus } from "./tester";
+import { approveQualifiedBeta } from "./discord.server";
 
 /** The signed-in admin; `email` is only used for the admin log. */
 export type AdminCaller = Caller & { email: string };
@@ -83,6 +84,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
   const rows = data ?? [];
   // Invite figures for the accounts on this page only; the export does not carry them.
   const counts = new Map<string, number>();
+  const qualifiedCounts = new Map<string, number>();
   if (withInvites && rows.length) {
     const invites = await supabaseAdmin.rpc("admin_invite_counts", { _ids: rows.map((row) => row.account_id) });
     if (invites.error) {
@@ -90,6 +92,9 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
       throw new Error("Could not load accounts");
     }
     for (const row of invites.data ?? []) counts.set(row.account_id, Number(row.confirmed));
+    const qualified = await supabaseAdmin.rpc("admin_qualified_invites", { _ids: rows.map((row) => row.account_id) });
+    if (qualified.error) throw new Error("Could not load qualified invites");
+    for (const row of qualified.data ?? []) qualifiedCounts.set(row.account_id, row.qualified);
   }
   return {
     total: Number(rows[0]?.total_count ?? 0),
@@ -104,6 +109,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
       scripts: Number(row.script_count),
       tester: isTesterStatus(row.tester_status) ? row.tester_status : null,
       invites: counts.get(row.account_id) ?? 0,
+      qualifiedInvites: qualifiedCounts.get(row.account_id) ?? 0,
     })),
   };
 }
@@ -160,13 +166,16 @@ export async function accountAction(caller: AdminCaller, input: { userId: string
   } else if (input.action === "revoke_admin") {
     const { error } = await supabaseAdmin.from("user_roles").delete().eq("user_id", target.id).eq("role", "admin");
     if (error) return fail("Admin access could not be removed. Try again.");
-  } else if (input.action === "grant_tester" || input.action === "revoke_tester" || input.action === "deny_tester") {
+  } else if (input.action === "grant_tester") {
+    const approved = await approveQualifiedBeta(target.id, caller.userId);
+    if (!approved.ok) return approved;
+  } else if (input.action === "revoke_tester" || input.action === "deny_tester") {
     // The grant is stored for the account's user ID; the admin deciding it comes from the verified session.
     const now = new Date().toISOString();
     const { error } = await supabaseAdmin.from("tester_access").upsert(
       {
         user_id: target.id,
-        status: input.action === "grant_tester" ? "approved" : "revoked",
+        status: "revoked",
         decided_at: now,
         decided_by: caller.userId,
         updated_at: now,

@@ -73,7 +73,7 @@ const CONFIRM: Record<Confirmed, { title: string; text: string; button: string }
   },
   grant_tester: {
     title: "Approve beta access?",
-    text: "This person can download the private beta build from the beta access page. You can remove the access again at any time. No message is sent.",
+    text: "We will recheck five invited accounts for confirmed email and current SIXM Discord membership before approval. If they qualify, this person can download the private beta build. No message is sent.",
     button: "Approve beta access",
   },
 };
@@ -169,7 +169,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
 
   const pages = Math.max(1, Math.ceil(data.total / ACCOUNT_PAGE_SIZE));
   const allowed = (row: AccountRow, action: AdminAction) =>
-    blockedReason(action, { isSelf: row.id === user?.id, admin: row.admin, confirmed: row.confirmed, scripts: row.scripts, tester: row.tester }) === null;
+    blockedReason(action, { isSelf: row.id === user?.id, admin: row.admin, confirmed: row.confirmed, scripts: row.scripts, tester: row.tester, qualifiedInvites: row.qualifiedInvites }) === null;
 
   return (
     <section aria-labelledby="accounts-heading" className="grid gap-5">
@@ -236,7 +236,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
                     ) : row.tester === "revoked" ? (
                       <span className="eyebrow ml-2 border border-border px-1.5 py-0.5 text-[0.65rem] text-muted-foreground">Beta denied</span>
                     ) : null}
-                    {row.invites ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.invites} invited</span> : null}
+                    {row.invites || row.tester === "pending" ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.invites} email confirmed · {row.qualifiedInvites} qualified / 5</span> : null}
                     {row.scripts ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.scripts} scripts</span> : null}
                   </th>
                   <td className="px-4 py-3 whitespace-nowrap text-foreground/85">{formatDate(row.registeredAt)}</td>
@@ -259,11 +259,11 @@ export function Accounts({ query }: { query: AccountQuery }) {
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "revoke_tester" })}>
                             Revoke beta
                           </button>
-                        ) : (
-                          <button type="button" className={cn(primaryButtonFor(row), small)} onClick={() => setAsking({ row, action: "grant_tester" })}>
-                            {row.tester === "pending" ? "Approve" : "Grant beta"}
+                        ) : row.tester === "pending" ? (
+                          <button type="button" disabled={change.isPending || !allowed(row, "grant_tester")} className={cn(primaryButtonFor(row), small)} onClick={() => setAsking({ row, action: "grant_tester" })}>
+                            Approve
                           </button>
-                        )}
+                        ) : null}
                         {row.tester === "pending" ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "deny_tester" })}>
                             Deny

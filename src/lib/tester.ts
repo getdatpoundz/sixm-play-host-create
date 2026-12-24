@@ -22,7 +22,7 @@ export type TesterState = { access: TesterAccess; fileReady: boolean; release: R
 // ---- Invites: the way a regular account earns a place in the admin's beta queue -------------------
 // The count and the goal come from the database; reaching the goal only queues the account for review.
 
-export type InviteProgress = { code: string; confirmed: number; required: number };
+export type InviteProgress = { code: string; confirmed: number; qualified: number; required: number };
 
 const INVITE_CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
 /** The invite code from a link, in its stored form, or null when it is not one. */
@@ -37,14 +37,15 @@ export function parseInviteProgress(value: unknown): InviteProgress | null {
   const record = value as Record<string, unknown>;
   const code = cleanInviteCode(record["code"]);
   const confirmed = record["confirmed"];
+  const qualified = record["qualified"];
   const required = record["required"];
   if (!code || typeof confirmed !== "number" || typeof required !== "number" || required < 1) return null;
-  return { code, confirmed: Math.max(0, Math.floor(confirmed)), required: Math.floor(required) };
+  return { code, confirmed: Math.max(0, Math.floor(confirmed)), qualified: typeof qualified === "number" && Number.isFinite(qualified) ? Math.max(0, Math.floor(qualified)) : 0, required: Math.floor(required) };
 }
 
-/** Confirmed signups still missing before the account is sent to an admin. */
-export function invitesLeft(progress: Pick<InviteProgress, "confirmed" | "required">): number {
-  return Math.max(0, progress.required - progress.confirmed);
+/** Both email and Discord must be verified before an invite qualifies. */
+export function invitesLeft(progress: Pick<InviteProgress, "qualified" | "required">): number {
+  return Math.max(0, progress.required - progress.qualified);
 }
 
 /** Always the public site address, so a link copied in a preview still works for the invited person. */

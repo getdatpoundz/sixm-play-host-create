@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
-import car from "@/assets/sixm-roadmap-car.png.asset.json";
+import car from "@/assets/sixm-roadmap-branded-car.png.asset.json";
 
 const stages = [
   ["Open today", "Accounts & free scripts", "Register, set up your profile, browse approved releases and submit your own scripts.", "done"],
@@ -53,7 +53,7 @@ export function FinalCta() {
           <div className="absolute inset-x-0 bottom-3 border-t border-dashed border-foreground/25" />
           <div className="absolute inset-x-20 bottom-4 sm:inset-x-36">
             <div className="absolute bottom-0 w-40 -translate-x-1/2 sm:w-72" style={{ left: `${progress * 100}%` }} data-testid="roadmap-car">
-              <img src={car.url} alt="" width={1983} height={793} loading="lazy" className="block h-auto w-full" />
+              <img src={car.url} alt="" width={1920} height={647} loading="lazy" className="block h-auto w-full" />
             </div>
           </div>
         </div>

@@ -48,7 +48,7 @@ export function ServerOwners() {
           </figure>
         </div>
 
-        <div className="reveal mt-12 border-y border-border bg-secondary/30 px-5 py-5 sm:mt-16 sm:px-7">
+        <div className="reveal mt-12 border-y border-border bg-secondary px-5 py-5 sm:mt-16 sm:px-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
             <span className="eyebrow shrink-0 self-start border border-primary/50 px-3 py-2 text-xs text-primary">In testing</span>
             <div>

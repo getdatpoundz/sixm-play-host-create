@@ -44,7 +44,7 @@ export function CommunityBlock({ id, className }: { id?: string; className?: str
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {channels.map(([name, text, icon]) => (
-            <li key={name} className="reveal lift relative flex min-h-56 flex-col justify-end border border-foreground/25 bg-background/20 p-5 xl:min-h-60 xl:p-6">
+            <li key={name} className="reveal lift relative flex min-h-56 flex-col justify-end border border-foreground/25 bg-background p-5 xl:min-h-60 xl:p-6">
               <img src={icon.url} alt="" width={512} height={512} loading="lazy" className="absolute right-3 top-2 size-28 object-contain xl:size-32" />
               <p className="relative mt-20 break-words font-mono text-lg font-semibold tracking-tight text-primary xl:text-xl">{name}</p>
               <p className="relative mt-5 text-sm leading-relaxed text-foreground/85">{text}</p>

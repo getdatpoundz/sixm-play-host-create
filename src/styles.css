@@ -89,8 +89,8 @@
 :root {
   color-scheme: dark;
   --radius: 0.125rem;
-  --hero: oklch(0.25 0 0);
-  --hero-symbol: oklch(0.30 0 0);
+  --hero: var(--card);
+  --hero-symbol: var(--background);
   --download-outline: oklch(0.89902241 0.20994505 122.06721793);
   --background: oklch(0.22 0 0);
   --foreground: oklch(0.96 0 0);
@@ -100,20 +100,20 @@
   --popover-foreground: var(--card-foreground);
   --primary: var(--download-outline);
   --primary-foreground: var(--surface);
-  --secondary: oklch(0.32 0 0);
+  --secondary: var(--card);
   --secondary-foreground: oklch(0.96 0 0);
-  --muted: oklch(0.30 0 0);
+  --muted: var(--card);
   --muted-foreground: oklch(0.78 0 0);
-  --accent: oklch(0.36 0 0);
+  --accent: var(--background);
   --accent-foreground: oklch(0.96 0 0);
   --destructive: oklch(0.68 0.2 25);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(1 0 0 / 14%);
   --input: oklch(1 0 0 / 22%);
   --ring: var(--primary);
-  --surface: oklch(0.18 0 0);
+  --surface: var(--background);
   --signal: var(--primary);
-  --paper: oklch(0.32 0 0);
+  --paper: var(--card);
   --paper-foreground: oklch(0.96 0 0);
   --paper-muted: oklch(0.78 0 0);
   --chart-1: var(--primary);

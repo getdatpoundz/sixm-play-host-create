@@ -26,7 +26,7 @@ export function Hero() {
 
         </div>
         <div className="mx-auto flex w-full max-w-xl flex-col items-center lg:px-6">
-          <DownloadButton size="xl" describedBy="hero-release" className="w-full border-2 border-download-outline bg-surface/70 text-foreground" />
+          <DownloadButton size="xl" describedBy="hero-release" className="w-full border-2 border-download-outline bg-surface text-foreground" />
           <Link
             to="/server-hosting"
             className="eyebrow mt-5 inline-flex items-center justify-center gap-2 border border-foreground/30 px-6 py-4 text-base text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"

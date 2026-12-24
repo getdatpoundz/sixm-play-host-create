@@ -99,7 +99,7 @@ export function DiscordButton({
     base,
     sizes[size],
     tone === "outline"
-      ? "border border-foreground/40 bg-background/40 text-foreground backdrop-blur-sm hover:border-foreground"
+      ? "border border-foreground/40 bg-background text-foreground hover:border-foreground"
       : "border border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground hover:text-primary",
     className,
   );
@@ -125,8 +125,8 @@ export function StatusTag({ status }: { status: "Alpha" | "In Development" | "Pl
       className={cn(
         "eyebrow inline-flex items-center gap-2 border px-2.5 py-1 text-xs",
         status === "Alpha" && "border-primary bg-primary text-primary-foreground",
-        status === "In Development" && "border-primary/60 bg-background/70 text-primary",
-        status === "Planned" && "border-foreground/30 bg-background/70 text-foreground/80",
+        status === "In Development" && "border-primary/60 bg-background text-primary",
+        status === "Planned" && "border-foreground/30 bg-background text-foreground/80",
       )}
     >
       {status === "Alpha" ? "Alpha feature" : status}

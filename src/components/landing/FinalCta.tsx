@@ -52,7 +52,7 @@ export function FinalCta() {
         <div className="relative mt-6 h-32 overflow-hidden border-b-2 border-primary/40 sm:mt-10 sm:h-48" aria-hidden="true" data-testid="roadmap-road">
           <div className="absolute inset-x-0 bottom-3 border-t border-dashed border-foreground/25" />
           <div className="absolute inset-x-20 bottom-4 sm:inset-x-36">
-            <div className="absolute bottom-0 w-40 -translate-x-1/2 sm:w-72" style={{ left: `${progress * 100}%` }} data-testid="roadmap-car">
+            <div className="absolute bottom-0 w-40 -translate-x-1/2 transition-[left] duration-150 ease-out sm:w-72 motion-reduce:transition-none" style={{ left: `${progress * 100}%` }} data-testid="roadmap-car">
               <img src={car.url} alt="" width={1920} height={647} loading="lazy" className="block h-auto w-full" />
             </div>
           </div>

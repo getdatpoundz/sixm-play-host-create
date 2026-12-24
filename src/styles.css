@@ -11,6 +11,41 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Match the brand fonts while their web files load. In particular, a generic
+ * sans-serif is much wider than Big Shoulders and adds lines to the hero. */
+@font-face {
+  font-family: "SIXM Display Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-style: normal;
+  font-weight: 700 900;
+  size-adjust: 70.34%;
+  ascent-override: 139.89%;
+  descent-override: 30.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "SIXM Body Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-style: normal;
+  font-weight: 400 600;
+  size-adjust: 96.41%;
+  ascent-override: 103.72%;
+  descent-override: 20.74%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "SIXM Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono");
+  font-style: normal;
+  font-weight: 400 500;
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /*
  * Design system definition.
  *
@@ -32,9 +67,9 @@
  */
 
 @theme inline {
-  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Big Shoulders Display", "SIXM Display Fallback", "Arial Narrow", sans-serif;
+  --font-sans: "Barlow", "SIXM Body Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SIXM Mono Fallback", ui-monospace, monospace;
   --color-hero: var(--hero);
   --color-hero-symbol: var(--hero-symbol);
   --color-download-outline: var(--download-outline);

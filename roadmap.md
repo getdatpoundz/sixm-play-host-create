@@ -46,3 +46,6 @@
 - [x] 5. Server hosting and Documentation
 - [ ] 6. Tester and Admin — new colours and shared header are done; status cards on /tester and denser admin tables remain
 - [x] Launcher friends backend: requests by name, accept/decline/cancel/remove, presence and friend-only pictures (launcher only, no website UI)
+
+- [x] Brand the account verification email for SIXM with managed sending
+- [ ] Activate branded verification emails — awaits sender-domain verification and the owner publishing the site

@@ -188,3 +188,20 @@ export async function approveQualifiedBeta(userId: string, adminId: string) {
     return !result.error && result.data ? { ok: true as const } : fail("Eligibility changed or there is no pending request. Check the account and try again.");
   } catch { return fail(unavailable); }
 }
+
+/**
+ * Lets five invites collected over several days count: re-checks a small claimed batch of the
+ * inviter's previously verified invitees whose last check is too old. The database decides whether
+ * a batch is due (enough candidates, cooldowns, least recently tried first). A failed check writes
+ * nothing, so it gives no credit and never blocks the others. Returns nothing about the invitees.
+ */
+export async function recheckInvitedMembers(inviterId: string): Promise<void> {
+  try {
+    const c = config();
+    if (!c) return;
+    const rows: { data: { user_id: string; guild_id: string; tokens_cipher: string }[] | null; error: unknown } =
+      await supabaseAdmin.rpc("discord_invite_recheck_claim", { _user: inviterId });
+    if (rows.error || !rows.data?.length) return;
+    await Promise.allSettled(rows.data.slice(0, 6).map((row) => checkLink(row.user_id, row, c)));
+  } catch { /* Never log provider bodies, identities or tokens; progress simply stays as it was. */ }
+}

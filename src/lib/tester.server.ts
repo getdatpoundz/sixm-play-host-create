@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+import { recheckInvitedMembers } from "./discord.server";
 import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
 import { storedFileProblem } from "./tester-release.server";
@@ -75,7 +76,9 @@ async function inviteProgress(caller: Caller): Promise<InviteProgress | null> {
 }
 
 export async function getState(caller: Caller): Promise<TesterState> {
-  // Invites first: reaching the goal may have just queued this account, which accessOf then sees.
+  // Older verified invitees are re-checked first (bounded, with cooldowns), so the count below is current.
+  await recheckInvitedMembers(caller.userId);
+  // Invites next: reaching the goal may have just queued this account, which accessOf then sees.
   const invites = await inviteProgress(caller);
   const access = await accessOf(caller);
   if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, invites };

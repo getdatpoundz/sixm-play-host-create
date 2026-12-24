@@ -86,6 +86,7 @@ export type Database = {
           discord_id: string
           guild_id: string
           member: boolean
+          recheck_attempt_at: string | null
           tokens_cipher: string
           updated_at: string
           user_id: string
@@ -96,6 +97,7 @@ export type Database = {
           discord_id: string
           guild_id: string
           member?: boolean
+          recheck_attempt_at?: string | null
           tokens_cipher: string
           updated_at?: string
           user_id: string
@@ -105,6 +107,7 @@ export type Database = {
           discord_id?: string
           guild_id?: string
           member?: boolean
+          recheck_attempt_at?: string | null
           tokens_cipher?: string
           updated_at?: string
           user_id?: string
@@ -531,6 +534,14 @@ export type Database = {
       discord_invite_progress: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      discord_invite_recheck_claim: {
+        Args: { _user: string }
+        Returns: {
+          guild_id: string
+          tokens_cipher: string
+          user_id: string
+        }[]
       }
       discord_link_check: {
         Args: {

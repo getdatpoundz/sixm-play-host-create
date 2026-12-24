@@ -7,7 +7,7 @@ import { decrypt, digest, encrypt, pkceChallenge } from "@/lib/discord-crypto.se
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), cookie: vi.fn(), setCookie: vi.fn() }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc } }));
 vi.mock("@tanstack/react-start/server", () => ({ getCookie: mocks.cookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequest: vi.fn() }));
-import { approveQualifiedBeta, discordCallback, verifyDiscordMember } from "@/lib/discord.server";
+import { approveQualifiedBeta, discordCallback, recheckInvitedMembers, verifyDiscordMember } from "@/lib/discord.server";
 
 beforeEach(() => {
   vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); mocks.rpc.mockReset(); mocks.cookie.mockReset();
@@ -125,5 +125,69 @@ describe("Fresh admin eligibility checks", () => {
     const result = await approveQualifiedBeta("00000000-0000-4000-8000-000000000010", "00000000-0000-4000-8000-000000000011");
     expect(result.ok).toBe(false);
     expect(mocks.rpc.mock.calls.some(([name]) => name === "discord_beta_approve")).toBe(false);
+  });
+});
+
+describe("Automatic re-check of invites collected over several days", () => {
+  const inviter = "00000000-0000-4000-8000-000000000020";
+  const guild = "999999999999999999";
+  async function setup(count: number) {
+    const encryption = "fixture-only".repeat(6);
+    vi.stubEnv("DISCORD_CLIENT_ID", guild);
+    vi.stubEnv("DISCORD_CLIENT_SECRET", "fixture-only-client-secret");
+    vi.stubEnv("DISCORD_GUILD_ID", guild);
+    vi.stubEnv("DISCORD_TOKEN_ENCRYPTION_KEY", encryption);
+    const rows: { user_id: string; guild_id: string; tokens_cipher: string }[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const user_id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
+      rows.push({ user_id, guild_id: guild, tokens_cipher: await encrypt(JSON.stringify({
+        access: `fixture-only-access-${i}`, refresh: "fixture-only-refresh", expires: Date.now() + 3600000,
+      }), `tokens:${user_id}`, encryption) });
+    }
+    mocks.rpc.mockImplementation(async (name: string) => (name === "discord_invite_recheck_claim" ? { data: rows, error: null } : { data: true, error: null }));
+    return rows;
+  }
+  const saved = () => mocks.rpc.mock.calls.filter(([name]) => name === "discord_link_check").map(([, args]) => args as { _user: string; _member: boolean });
+
+  it("does nothing without Discord configuration", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    await recheckInvitedMembers(inviter);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("makes no Discord request when the database claims nothing (fewer than five possible or cooldown)", async () => {
+    await setup(0);
+    vi.stubGlobal("fetch", vi.fn());
+    await recheckInvitedMembers(inviter);
+    expect(mocks.rpc).toHaveBeenCalledWith("discord_invite_recheck_claim", { _user: inviter });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("records each claimed invitee that is still a member", async () => {
+    const rows = await setup(4);
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => Response.json({ roles: [], pending: false })));
+    await recheckInvitedMembers(inviter);
+    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(saved().map((call) => call._user).sort()).toEqual(rows.map((row) => row.user_id));
+    expect(saved().every((call) => call._member)).toBe(true);
+  });
+  it("writes nothing for a temporary Discord failure, records a departure as not a member, and still checks the rest", async () => {
+    await setup(5);
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async (_url: string, init: { headers: { Authorization: string } }) => {
+      if (init.headers.Authorization.endsWith("-0")) return new Response(null, { status: 503 });
+      if (init.headers.Authorization.endsWith("-1")) return new Response(null, { status: 404 });
+      return Response.json({ roles: [], pending: false });
+    }));
+    await expect(recheckInvitedMembers(inviter)).resolves.toBeUndefined();
+    const calls = saved();
+    expect(calls).toHaveLength(4);
+    expect(calls.some((call) => call._user.endsWith("000000000001"))).toBe(false);
+    expect(calls.find((call) => call._user.endsWith("000000000002"))?._member).toBe(false);
+    expect(calls.filter((call) => call._member)).toHaveLength(3);
+  });
+  it("never checks more than six invitees in one batch", async () => {
+    await setup(9);
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => Response.json({ roles: [], pending: false })));
+    await recheckInvitedMembers(inviter);
+    expect(fetch).toHaveBeenCalledTimes(6);
   });
 });

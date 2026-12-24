@@ -116,6 +116,12 @@ function InviteCount({ progress }: { progress: InviteProgress }) {
       <p className="font-mono text-xs text-muted-foreground" data-testid="invite-count">
         {progress.qualified} of {progress.required} qualified invites · {progress.confirmed} email-confirmed signups
       </p>
+      {progress.recheck > 0 && progress.qualified < progress.required ? (
+        <p className="text-xs text-muted-foreground" data-testid="invite-recheck">
+          {progress.recheck === 1 ? "1 invited account is" : `${progress.recheck} invited accounts are`} waiting for a new Discord membership check. Checks run
+          automatically when you open this page once five invites are possible; if Discord is slow, reload in a few minutes. An invite counts again as soon as its check succeeds.
+        </p>
+      ) : null}
     </div>
   );
 }

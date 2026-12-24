@@ -22,7 +22,7 @@ export type TesterState = { access: TesterAccess; fileReady: boolean; release: R
 // ---- Invites: the way a regular account earns a place in the admin's beta queue -------------------
 // The count and the goal come from the database; reaching the goal only queues the account for review.
 
-export type InviteProgress = { code: string; confirmed: number; qualified: number; required: number };
+export type InviteProgress = { code: string; confirmed: number; qualified: number; recheck: number; required: number };
 
 const INVITE_CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
 /** The invite code from a link, in its stored form, or null when it is not one. */
@@ -40,7 +40,8 @@ export function parseInviteProgress(value: unknown): InviteProgress | null {
   const qualified = record["qualified"];
   const required = record["required"];
   if (!code || typeof confirmed !== "number" || typeof required !== "number" || required < 1) return null;
-  return { code, confirmed: Math.max(0, Math.floor(confirmed)), qualified: typeof qualified === "number" && Number.isFinite(qualified) ? Math.max(0, Math.floor(qualified)) : 0, required: Math.floor(required) };
+  return { code, confirmed: Math.max(0, Math.floor(confirmed)), qualified: typeof qualified === "number" && Number.isFinite(qualified) ? Math.max(0, Math.floor(qualified)) : 0,
+    recheck: typeof record["recheck"] === "number" && Number.isFinite(record["recheck"]) ? Math.max(0, Math.floor(record["recheck"])) : 0, required: Math.floor(required) };
 }
 
 /** Both email and Discord must be verified before an invite qualifies. */

@@ -79,7 +79,8 @@ describe("beta invites", () => {
 
   it("builds the invite link on the public site and reads the database answer strictly", () => {
     expect(inviteLink("ABCDEFGH")).toBe("https://joinsixm.com/account?mode=signup&invite=ABCDEFGH");
-    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 2, qualified: 1, required: 5 })).toEqual({ code: "ABCDEFGH", confirmed: 2, qualified: 1, required: 5 });
+    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 2, qualified: 1, required: 5 })).toEqual({ code: "ABCDEFGH", confirmed: 2, qualified: 1, recheck: 0, required: 5 });
+    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 5, qualified: 1, recheck: 4, required: 5 })?.recheck).toBe(4);
     expect(parseInviteProgress(null)).toBeNull();
     expect(parseInviteProgress({ code: "nope", confirmed: 2, required: 5 })).toBeNull();
   });

@@ -120,6 +120,13 @@
       "when": 1798145682361,
       "tag": "0016_discord_link_before_email",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798146495641,
+      "tag": "0017_discord_invite_recheck",
+      "breakpoints": true
     }
   ]
 }

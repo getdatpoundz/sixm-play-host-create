@@ -64,6 +64,13 @@
       "when": 1797967503243,
       "tag": "0008_tester_releases_signature_check_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798084037947,
+      "tag": "0009_account_profiles",
+      "breakpoints": true
     }
   ]
 }

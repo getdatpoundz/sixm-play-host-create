@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
 import { Notice } from "@/components/account/Fields";
+import { ProfileEditor } from "@/components/account/ProfileEditor";
 import { useIsAdmin } from "@/components/marketplace/MarketplaceShell";
 import { DownloadButton, ReleaseMeta } from "@/components/landing/Buttons";
 import { authErrorMessage } from "@/lib/account";
@@ -28,17 +29,13 @@ export function AccountPanel({ user }: { user: User }) {
 
   return (
     <div className="grid gap-6">
-      <div>
-        <p className="eyebrow text-xs text-muted-foreground">Signed in as</p>
-        <p className="mt-2 break-all text-xl font-medium">{user.email}</p>
-        <p className="mt-3 inline-flex items-center gap-2 text-sm text-primary">
-          <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-          Email confirmed
-        </p>
-      </div>
-      <p className="border-t border-border pt-6 text-sm text-muted-foreground">
-        This is your SIXM account. Sign-in from the SIXM launcher is planned for an upcoming
-        release and will use the same email and password.
+      <ProfileEditor user={user} />
+      <p className="inline-flex items-center gap-2 border-t border-border pt-6 text-sm text-primary">
+        <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+        Email confirmed
+      </p>
+      <p className="text-sm text-muted-foreground">
+        One SIXM account for joinsixm.com and the SIXM launcher, with the same email and password.
       </p>
       <div className="grid gap-3 border-t border-border pt-6">
         <p className="eyebrow text-xs text-muted-foreground">Script Marketplace</p>

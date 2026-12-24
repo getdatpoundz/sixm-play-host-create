@@ -15,6 +15,7 @@ import {
 } from "./admin";
 import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
+import { removeAvatarFiles } from "./profile.server";
 import { isTesterStatus } from "./tester";
 
 /** The signed-in admin; `email` is only used for the admin log. */
@@ -174,6 +175,8 @@ export async function accountAction(caller: AdminCaller, input: { userId: string
       console.error("admin deleteUser", error.message);
       return fail("The account could not be deleted. Try again.");
     }
+    // The profile row goes with the account; its stored pictures are removed here.
+    await removeAvatarFiles(target.id);
   }
 
   const logged = await supabaseAdmin.from("admin_actions").insert({

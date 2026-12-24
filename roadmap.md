@@ -34,3 +34,5 @@
 - [x] Redesign landing structure: short opening, prominent FiveM migration, compact Play / Host / Create, combined status/community and six-question FAQ
 - [x] Launcher showcase uses the real screenshot
 - [x] Signed automatic updates for the private tester build (admin publish, launcher update check, tester page) — first real release is published by the owner in /admin
+- [x] Account profiles: unique display name and profile picture on /account, readable by signed-in accounts for the launcher
+- [ ] Improve the account page beyond the profile — next, as the owner asked

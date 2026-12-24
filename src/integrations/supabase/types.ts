@@ -395,6 +395,11 @@ export type Database = {
         Args: { _script_id: string; _user_id: string; _version: string }
         Returns: undefined
       }
+      sixm_friend_avatar: { Args: { p_name: string }; Returns: boolean }
+      sixm_friends: {
+        Args: { p_action: string; p_peer?: string; p_username?: string }
+        Returns: Json
+      }
       sixm_pair: {
         Args: { p_action: string; p_code: string; p_payload: string }
         Returns: Json

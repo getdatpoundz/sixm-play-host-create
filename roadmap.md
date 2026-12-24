@@ -45,3 +45,4 @@
 - [ ] 4b. Script page layout (download box right, version history) and creator pictures on cards — pictures need the owner's go-ahead for a narrow read path
 - [x] 5. Server hosting and Documentation
 - [ ] 6. Tester and Admin — new colours and shared header are done; status cards on /tester and denser admin tables remain
+- [x] Launcher friends backend: requests by name, accept/decline/cancel/remove, presence and friend-only pictures (launcher only, no website UI)

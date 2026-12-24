@@ -78,6 +78,13 @@
       "when": 1798084346106,
       "tag": "0010_profiles_owner_only_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798084985628,
+      "tag": "0011_sixm_friends",
+      "breakpoints": true
     }
   ]
 }

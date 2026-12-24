@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
-import launcherScreenshot from "@/assets/sixm-launcher-screenshot.png.asset.json";
 import { DiscordButton, DownloadButton, RegistrationButton, ReleaseMeta } from "@/components/landing/Buttons";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 
@@ -24,44 +23,25 @@ export function Hero() {
             <DiscordButton />
           </div>
           <p className="mt-4 text-sm font-semibold text-foreground">Be one of the first to get early access.</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-foreground/15 pt-6">
-            <DownloadButton size="sm" describedBy="hero-release" className="border-download-outline/70 text-foreground/75" />
-            <Link
-              to="/server-hosting"
-              className="eyebrow inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Create your own server
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/tester"
-              className="eyebrow text-xs text-foreground/70 underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Tester access
-            </Link>
-          </div>
-          <ReleaseMeta id="hero-release" className="mt-3 text-foreground/65" />
+
         </div>
-        <a
-          href="#launcher"
-          aria-label="See the SIXM launcher"
-          className="group relative block min-w-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:-mr-24 xl:-mr-32"
-        >
-          <div className="border border-foreground/20 bg-surface shadow-[var(--shadow-glow)] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
-            <div className="flex items-center gap-2 border-b border-foreground/15 px-4 py-2.5">
-              <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
-              <p className="eyebrow text-xs text-foreground/80">SIXM Launcher</p>
-            </div>
-            <img
-              src={launcherScreenshot.url}
-              alt="The SIXM launcher's Play screen with the official Free Roam server and a Join button."
-              width={1026}
-              height={622}
-              fetchPriority="high"
-              className="block h-auto w-full"
-            />
-          </div>
-        </a>
+        <div className="mx-auto flex w-full max-w-xl flex-col items-center lg:px-6">
+          <DownloadButton size="xl" describedBy="hero-release" className="w-full border-2 border-download-outline bg-surface/70 text-foreground" />
+          <Link
+            to="/server-hosting"
+            className="eyebrow mt-5 inline-flex items-center justify-center gap-2 border border-foreground/30 px-6 py-4 text-base text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Create your own server
+            <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
+          </Link>
+          <ReleaseMeta id="hero-release" className="mt-5 text-center text-foreground/65" />
+          <Link
+            to="/tester"
+            className="eyebrow mt-4 text-xs text-foreground/70 underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Tester access
+          </Link>
+        </div>
       </div>
       <div className="bg-surface">
         <ul className="mx-auto grid max-w-[88rem] gap-x-8 gap-y-3 px-5 py-5 sm:grid-cols-3">

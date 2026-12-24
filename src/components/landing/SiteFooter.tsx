@@ -26,7 +26,7 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
             <Link to="/" hash="server-owners" className={item}>FiveM to SIXM</Link>
             <Link to="/" hash="launcher" className={item}>Launcher</Link>
             <Link to="/server-hosting" className={item}>Server hosting</Link>
-            <Link to="/" hash="roadmap" className={item}>Where we stand</Link>
+            <Link to="/" hash="roadmap" className={item}>Roadmap</Link>
             <Link to="/" hash="faq" className={item}>FAQ</Link>
           </div>
           <div>

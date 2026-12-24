@@ -36,7 +36,6 @@ export function FinalCta() {
       reduced.removeEventListener("change", schedule);
     };
   }, []);
-  const active = Math.min(stages.length - 1, Math.floor(progress * (stages.length - 1) + 0.0001));
   return (
     <section ref={section} id="roadmap" aria-labelledby="roadmap-title" className="relative bg-background">
       <div className="mx-auto max-w-7xl px-5 py-10 sm:py-16">
@@ -53,9 +52,6 @@ export function FinalCta() {
         <div className="relative mt-6 h-32 overflow-hidden border-b-2 border-primary/40 sm:mt-10 sm:h-48" aria-hidden="true" data-testid="roadmap-road">
           <div className="absolute inset-x-0 bottom-3 border-t border-dashed border-foreground/25" />
           <div className="absolute inset-x-20 bottom-4 sm:inset-x-36">
-            {stages.map(([label], index) => (
-              <span key={label} data-testid={`roadmap-point-${index}`} className={cn("absolute top-3 size-3 -translate-x-1/2 rounded-full border-2 transition-colors motion-reduce:transition-none", index <= active ? "border-primary bg-primary" : "border-muted-foreground bg-background")} style={{ left: `${index / (stages.length - 1) * 100}%` }} />
-            ))}
             <div className="absolute bottom-0 w-40 -translate-x-1/2 sm:w-72" style={{ left: `${progress * 100}%` }} data-testid="roadmap-car">
               <img src={car.url} alt="" width={1983} height={793} loading="lazy" className="block h-auto w-full" />
             </div>
@@ -65,25 +61,17 @@ export function FinalCta() {
           {stages.map(([label, title, text, state], index) => (
             <li
               key={label}
-              aria-current={index === active ? "step" : undefined}
               className="min-w-0"
             >
               <div className="mb-3 flex items-center gap-3">
-                <span className={cn("flex size-7 shrink-0 items-center justify-center border font-mono text-xs transition-colors motion-reduce:transition-none", index <= active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}>0{index + 1}</span>
+                <span className="flex size-7 shrink-0 items-center justify-center border border-border font-mono text-xs text-muted-foreground">0{index + 1}</span>
                 <p className={cn("eyebrow text-xs", state === "done" || state === "now" ? "text-primary" : "text-muted-foreground")}>{label}</p>
               </div>
-              <h3 className={cn("display text-xl transition-colors sm:text-2xl", index === active ? "text-primary" : "text-foreground")}>{title}</h3>
-              <p className="mt-2 hidden text-sm leading-relaxed text-muted-foreground lg:block motion-reduce:block">{text}</p>
+              <h3 className="display text-xl text-foreground sm:text-2xl">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-6 border-t border-border pt-4 lg:hidden motion-reduce:hidden">
-          {stages.map(([label, , text], index) => (
-            <p key={label} hidden={index !== active} className="min-h-16 text-sm leading-relaxed text-muted-foreground">
-              {text}
-              </p>
-          ))}
-        </div>
       </div>
     </section>
   );

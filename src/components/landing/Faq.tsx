@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import symbol from "@/assets/sixm-symbol.png.asset.json";
 
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import {
@@ -28,6 +29,12 @@ export function Faq() {
           </h2>
           <p className="mt-5 max-w-sm text-muted-foreground">Something else on your mind? Ask in Discord.</p>
           <DiscordButton size="sm" className="mt-5" />
+          <div
+            aria-hidden="true"
+            data-testid="faq-symbol"
+            className="pointer-events-none mt-10 h-48 w-full max-w-sm bg-primary sm:h-64 lg:mt-12 lg:h-80"
+            style={{ maskImage: `url(${symbol.url})`, maskSize: "contain", maskRepeat: "no-repeat", maskPosition: "left center" }}
+          />
         </div>
         <Accordion type="single" collapsible className="grid gap-2">
           {faq.map((item) => (
@@ -46,7 +53,8 @@ export function Faq() {
         <div className="mx-auto grid max-w-7xl gap-7 px-5 py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div>
             <p className="eyebrow text-xs">Early access</p>
-            <h2 className="display mt-3 text-4xl sm:text-6xl">Be one of the first in.</h2>
+            <h2 className="display mt-3 text-8xl leading-none sm:text-[10rem] lg:text-[12rem]">SIXM</h2>
+            <p className="display mt-3 text-2xl sm:text-3xl">Be one of the first in.</p>
             <p className="mt-3 max-w-xl text-primary-foreground/85">Register now to be one of the first to get early access when public servers and downloads open. Registration does not unlock immediate gameplay or tester access.</p>
           </div>
           <div className="flex flex-col items-start gap-4">

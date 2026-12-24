@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Network, Server, Workflow } from "lucide-react";
 
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
+import { CommunityBlock } from "@/components/landing/CommunityBlock";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
@@ -31,17 +32,17 @@ function ServerHostingPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="pt-20 sm:pt-24">
-        <section aria-labelledby="hosting-title" className="mx-auto max-w-[88rem] px-4 sm:px-6">
+      <main className="pt-16">
+        <section aria-labelledby="hosting-title">
           <div className="relative isolate overflow-hidden bg-hero">
             <HeroBackdrop />
-            <div className="relative grid gap-12 px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:px-20">
+            <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
               <div>
                 <p className="eyebrow text-primary">SIXM / Server hosting</p>
-                <h1 id="hosting-title" className="display mt-5 text-6xl sm:text-8xl">Your world.<br />Your rules.<br /><span className="text-primary">Your server.</span></h1>
-                <p className="mt-6 max-w-xl text-lg text-foreground/80">Build a community, shape your gameplay and make GTA VI multiplayer your own. SIXM is developing the tools to start fresh or adapt your FiveM server.</p>
+                <h1 id="hosting-title" className="display mt-4 text-5xl sm:text-7xl">Your world.<br />Your rules.<br /><span className="text-primary">Your server.</span></h1>
+                <p className="mt-6 max-w-xl text-lg text-foreground/85">Build a community, shape your gameplay and make GTA VI multiplayer your own. SIXM is developing the tools to start fresh or adapt your FiveM server.</p>
               </div>
-              <div className="border-l-2 border-primary pl-6 sm:pl-8">
+              <div className="border border-foreground/15 bg-background p-6 shadow-[var(--shadow-glow)] sm:p-8">
                 <p className="eyebrow text-primary">Own-server hosting · Planned</p>
                 <h2 className="display mt-5 text-3xl sm:text-4xl">Get ready to create.</h2>
                 <p className="mt-4 max-w-sm text-foreground/75">Register now to be one of the first to get early access. Server creation will follow public servers and launcher downloads.</p>
@@ -57,15 +58,15 @@ function ServerHostingPage() {
             <div><p className="eyebrow text-primary">Choose your starting point</p><h2 id="hosting-paths" className="display mt-3 text-4xl sm:text-5xl">Two ways to build your world.</h2></div>
             <span className="font-mono text-xs text-muted-foreground">Hosting tools are coming later</span>
           </div>
-          <div className="grid md:grid-cols-2">
-            <article className="py-10 md:pr-12">
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <article className="lift border border-border bg-card p-7 sm:p-9">
               <Server aria-hidden="true" className="h-9 w-9 text-primary" />
               <p className="eyebrow mt-6 text-xs text-muted-foreground">01 / Start from scratch · Planned</p>
               <h3 className="display mt-3 text-4xl">Create something yours.</h3>
               <p className="mt-4 max-w-lg text-lg text-muted-foreground">Choose your scripts, menus and economy. The goal is to give first-time hosts a clear path from a new server to their own community.</p>
               <Link to="/docs" hash="create-server" className={`${guideLink} mt-7`}>Explore hosting plans <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
             </article>
-            <article className="border-t border-border py-10 md:border-l md:border-t-0 md:pl-12">
+            <article className="lift border border-border bg-card p-7 sm:p-9">
               <Workflow aria-hidden="true" className="h-9 w-9 text-primary" />
               <p className="eyebrow mt-6 text-xs text-muted-foreground">02 / Bring your FiveM setup · In testing</p>
               <h3 className="display mt-3 text-4xl">A new chapter for your server.</h3>
@@ -75,15 +76,15 @@ function ServerHostingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="hosting-progress" className="border-y border-border bg-surface">
+        <section aria-labelledby="hosting-progress" className="bg-surface">
           <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
             <div><Network aria-hidden="true" className="h-8 w-8 text-primary" /><p className="eyebrow mt-5 text-primary">What comes first</p><h2 id="hosting-progress" className="display mt-4 text-4xl sm:text-5xl">Built on synchronized multiplayer.</h2><p className="mt-5 text-muted-foreground">Our current focus is keeping player movement and shared gameplay consistent across clients and hosted servers, before opening public access.</p></div>
-            <ol className="divide-y divide-border border-y border-border">
+            <ol className="grid gap-3">
               {[
                 ["01", "Multiplayer networking", "In development", "Refine synchronization, responsiveness and shared gameplay state."],
                 ["02", "Public servers & launcher downloads", "Next", "Open public multiplayer alongside the downloadable launcher."],
                 ["03", "Your own server", "Planned", "Build from scratch or adapt an existing FiveM setup."],
-              ].map(([number, title, status, text]) => <li key={number} className="grid grid-cols-[auto_minmax(0,1fr)] gap-5 py-6"><span className="font-mono text-sm text-primary">{number}</span><div><p className="eyebrow text-xs text-primary">{status}</p><h3 className="display mt-2 text-2xl">{title}</h3><p className="mt-2 text-muted-foreground">{text}</p></div></li>)}
+              ].map(([number, title, status, text]) => <li key={number} className="grid grid-cols-[auto_minmax(0,1fr)] gap-5 border border-border bg-card p-6"><span className="font-mono text-sm text-primary">{number}</span><div><p className="eyebrow text-xs text-primary">{status}</p><h3 className="display mt-2 text-2xl">{title}</h3><p className="mt-2 text-muted-foreground">{text}</p></div></li>)}
             </ol>
           </div>
         </section>
@@ -93,10 +94,12 @@ function ServerHostingPage() {
           <Link to="/marketplace" className={`${guideLink} shrink-0 self-start md:self-center`}>Explore free scripts <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
         </section>
 
-        <section aria-labelledby="hosting-faq" className="border-t border-border">
+        <CommunityBlock />
+
+        <section aria-labelledby="hosting-faq">
           <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
             <div><p className="eyebrow text-primary">Before you begin</p><h2 id="hosting-faq" className="display mt-3 text-4xl sm:text-5xl">Hosting, explained.</h2><p className="mt-5 text-muted-foreground">SIXM is independent and is not affiliated with FiveM or Rockstar Games.</p></div>
-            <Accordion type="single" collapsible>{questions.map(({question, answer}) => <AccordionItem key={question} value={question}><AccordionTrigger className="py-5 text-left text-lg">{question}</AccordionTrigger><AccordionContent className="text-base leading-relaxed text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion>
+            <Accordion type="single" collapsible className="grid gap-2">{questions.map(({question, answer}) => <AccordionItem key={question} value={question} className="border border-border bg-card px-5"><AccordionTrigger className="py-5 text-left text-lg hover:text-primary hover:no-underline">{question}</AccordionTrigger><AccordionContent className="text-base leading-relaxed text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion>
           </div>
         </section>
       </main>

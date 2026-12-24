@@ -9,7 +9,7 @@ export function ScriptCard({ script }: { script: ScriptCardData }) {
     <Link
       to="/marketplace/$slug"
       params={{ slug: script.slug }}
-      className="group flex h-full flex-col border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      className="lift group flex h-full flex-col border border-border bg-card p-5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="eyebrow text-xs text-primary">{script.category}</span>

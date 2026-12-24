@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AudiencePaths } from "@/components/landing/AudiencePaths";
+import { CommunityBlock } from "@/components/landing/CommunityBlock";
 import { Faq } from "@/components/landing/Faq";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Hero } from "@/components/landing/Hero";
@@ -60,6 +61,7 @@ function Index() {
         <ServerOwners />
         <LauncherShowcase />
         <AudiencePaths />
+        <CommunityBlock id="community" />
         <FinalCta />
         <Faq />
       </main>

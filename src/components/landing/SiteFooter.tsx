@@ -1,40 +1,52 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
+import { DiscordButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
+import { DISCORD_URL } from "@/lib/site";
 
-const links = [
-  { hash: "server-owners", label: "FiveM to SIXM" },
-  { hash: "launcher", label: "Launcher" },
-  { hash: "platform", label: "Play / Host / Create" },
-  { hash: "roadmap", label: "Roadmap" },
-  { hash: "faq", label: "FAQ" },
-];
+const item = "block py-1.5 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+const heading = "eyebrow mb-3 text-xs text-foreground";
 
-export function SiteFooter() {
+/** The same footer on every page. `note` adds a page-specific line above the legal text. */
+export function SiteFooter({ note }: { note?: ReactNode }) {
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-16">
-        <Logo />
-        <div className="grid gap-6">
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3">
-            {links.map((link) => (
-              <Link
-                key={link.hash}
-                to="/"
-                hash={link.hash}
-                className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary"
-              >
-                {link.label}
-              </Link>
-            ))}
-            <Link to="/marketplace" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
-              Script Marketplace
-            </Link>
-            <Link to="/tester" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
-              Tester access
-            </Link>
-          </nav>
-          <p className="max-w-2xl text-sm text-muted-foreground">
+    <footer className="border-t border-border bg-surface">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)] lg:gap-16">
+        <div>
+          <Logo />
+          <p className="mt-5 max-w-sm text-sm text-muted-foreground">
+            An independent GTA VI multiplayer platform in development, built with its community.
+          </p>
+          <DiscordButton size="sm" className="mt-6" />
+        </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <div>
+            <h2 className={heading}>Platform</h2>
+            <Link to="/" hash="server-owners" className={item}>FiveM to SIXM</Link>
+            <Link to="/" hash="launcher" className={item}>Launcher</Link>
+            <Link to="/server-hosting" className={item}>Server hosting</Link>
+            <Link to="/" hash="roadmap" className={item}>Where we stand</Link>
+            <Link to="/" hash="faq" className={item}>FAQ</Link>
+          </div>
+          <div>
+            <h2 className={heading}>Create</h2>
+            <Link to="/marketplace" className={item}>Script Marketplace</Link>
+            <Link to="/marketplace/publish" className={item}>Publish a script</Link>
+            <Link to="/docs" className={item}>Documentation</Link>
+          </div>
+          <div>
+            <h2 className={heading}>Community</h2>
+            <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={item}>Discord</a>
+            <Link to="/account" className={item}>Your account</Link>
+            <Link to="/tester" className={item}>Tester access</Link>
+          </div>
+        </nav>
+      </div>
+      <div className="border-t border-border">
+        <div className="mx-auto grid max-w-7xl gap-2 px-5 py-6 text-xs text-muted-foreground">
+          {note ? <p className="max-w-3xl">{note}</p> : null}
+          <p className="max-w-3xl">
             SIXM is an independent project and is not affiliated with, endorsed by or sponsored
             by Rockstar Games or Take-Two Interactive. All trademarks belong to their respective
             owners. GTA VI game files are not included.

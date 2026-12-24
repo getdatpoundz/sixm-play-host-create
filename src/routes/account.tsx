@@ -1,4 +1,5 @@
 import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 
 import { AccountPanel } from "@/components/account/AccountPanel";
 import { AccountShell } from "@/components/account/AccountShell";
@@ -10,6 +11,12 @@ import { pageHead } from "@/lib/seo";
 const title = "SIXM Account — Sign In or Register for GTA 6 Multiplayer";
 const description =
   "Sign in or register a free SIXM account with your email and password. One account for joinsixm.com and the SIXM launcher for GTA 6 (GTA VI) multiplayer.";
+
+const reasons = [
+  ["First in line.", "Registered accounts get early access first when public servers and downloads open."],
+  ["Your own profile.", "Pick the name and picture that will represent you in the SIXM launcher."],
+  ["Free scripts.", "Download approved community scripts and publish your own."],
+] as const;
 
 export const Route = createFileRoute("/account")({
   validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "forgot"; next?: "tester" } => {
@@ -31,6 +38,23 @@ function AccountPage() {
 
   if (user && next === "tester") return <Navigate to="/tester" replace />;
 
+  if (user) {
+    return (
+      <AccountShell
+        wide
+        eyebrow="SIXM account"
+        title={
+          <>
+            Your <span className="text-primary">profile</span>.
+          </>
+        }
+        intro="Your name and picture for SIXM, plus everything tied to your account."
+      >
+        <AccountPanel user={user} />
+      </AccountShell>
+    );
+  }
+
   return (
     <AccountShell
       eyebrow="SIXM account"
@@ -40,22 +64,26 @@ function AccountPage() {
         </>
       }
       intro={
-        user
-          ? "You are signed in on this device."
-          : mode === "signup"
-            ? "Register now to be one of the first to get early access when public servers and launcher downloads open."
-            : next === "tester"
-              ? "Sign in or create an account to continue to tester access."
-              : "Sign in with your email and password, or create an account in a minute."
+        mode === "signup"
+          ? "Register now to be one of the first to get early access when public servers and launcher downloads open."
+          : next === "tester"
+            ? "Sign in or create an account to continue to tester access."
+            : "Sign in with your email and password, or create an account in a minute."
+      }
+      aside={
+        <ul className="mt-8 grid max-w-md gap-4">
+          {reasons.map(([title, text]) => (
+            <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+              <Check className="mt-1 h-4 w-4 text-primary" aria-hidden="true" />
+              <p className="text-foreground/85">
+                <span className="font-semibold text-foreground">{title}</span> {text}
+              </p>
+            </li>
+          ))}
+        </ul>
       }
     >
-      {status === "loading" ? (
-        <LoadingPanel label="Checking your session" />
-      ) : user ? (
-        <AccountPanel user={user} />
-      ) : (
-        <AuthForms mode={mode ?? "signin"} next={next} />
-      )}
+      {status === "loading" ? <LoadingPanel label="Checking your session" /> : <AuthForms mode={mode ?? "signin"} next={next} />}
     </AccountShell>
   );
 }

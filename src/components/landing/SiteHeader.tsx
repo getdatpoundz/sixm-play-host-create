@@ -76,7 +76,7 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header data-scrolled={scrolled} className="fixed inset-x-0 top-0 z-40 border-b border-border bg-surface">
+    <header data-scrolled={scrolled} className="fixed inset-x-0 top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-md transition-shadow data-[scrolled=true]:shadow-[var(--shadow-glow)]">
       <Popover open={expanded} onOpenChange={setExpanded}>
         <PopoverAnchor asChild>
           <div className="mx-auto grid h-16 max-w-[88rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 sm:flex sm:gap-4 xl:gap-8">

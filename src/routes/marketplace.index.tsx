@@ -148,7 +148,7 @@ function MarketplacePage() {
         </ul>
       ) : (
         <section className="mt-10 border border-border bg-surface p-8 sm:p-12">
-          <h2 className="display text-4xl">{filtered ? "No scripts match." : "No scripts yet."}</h2>
+          <h2 className="display text-4xl">{filtered ? "No scripts match." : "Be the first to publish."}</h2>
           <p className="mt-3 max-w-lg text-muted-foreground">
             {filtered
               ? "Try another search or category."
@@ -158,7 +158,11 @@ function MarketplacePage() {
             <Link to="/marketplace" className={cn(outlineButton, "mt-6")}>
               Show all scripts
             </Link>
-          ) : null}
+          ) : (
+            <Link to="/marketplace/publish" className={cn(primaryButton, "mt-6")}>
+              Publish a script
+            </Link>
+          )}
         </section>
       )}
 

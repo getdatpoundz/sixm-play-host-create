@@ -36,3 +36,12 @@
 - [x] Signed automatic updates for the private tester build (admin publish, launcher update check, tester page) — first real release is published by the owner in /admin
 - [x] Account profiles: unique display name and profile picture on /account, readable by signed-in accounts for the launcher
 - [ ] Improve the account page beyond the profile — next, as the owner asked
+
+## Site redesign (approved plan 2026-12-24)
+- [x] 1. Blue/slate tokens, shared building blocks, same header and footer on every page, profile picture and name in the header
+- [x] 2. Landing page
+- [x] 3. Account and profile pages
+- [x] 4. Marketplace pages: shared header, new colours, lifting cards and inviting empty state
+- [ ] 4b. Script page layout (download box right, version history) and creator pictures on cards — pictures need the owner's go-ahead for a narrow read path
+- [x] 5. Server hosting and Documentation
+- [ ] 6. Tester and Admin — new colours and shared header are done; status cards on /tester and denser admin tables remain

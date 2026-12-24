@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { AccountLink } from "@/components/account/AccountLink";
 import { useAuth } from "@/components/account/AuthProvider";
-import { Logo } from "@/components/landing/Logo";
+import { SiteFooter } from "@/components/landing/SiteFooter";
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Shows the Review tab only. Every admin action is checked again on the server. */
@@ -29,19 +29,10 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
   const admin = useIsAdmin();
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <Link to="/" aria-label="SIXM home" className="shrink-0">
-              <Logo className="h-6 sm:h-7" />
-            </Link>
-            <span className="eyebrow hidden truncate border-l border-border pl-4 text-xs text-muted-foreground sm:inline">
-              Script Marketplace
-            </span>
-          </div>
-          <AccountLink compact />
-        </div>
-        <nav aria-label="Marketplace" className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-5">
+      <SiteHeader />
+      <div className="border-b border-border bg-surface pt-16">
+        <nav aria-label="Marketplace" className="mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-5">
+          <span className="eyebrow hidden shrink-0 border-r border-border py-3 pr-6 text-xs text-muted-foreground sm:inline">Script Marketplace</span>
           <Link to="/marketplace" activeOptions={{ exact: true, includeSearch: false }} className={tab}>
             Browse
           </Link>
@@ -64,19 +55,9 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
             </Link>
           ) : null}
         </nav>
-      </header>
+      </div>
       <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:py-14">{children}</main>
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8">
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Scripts are made by independent creators and reviewed by SIXM before they are listed. SIXM is
-            not affiliated with Rockstar Games or Take-Two Interactive.
-          </p>
-          <Link to="/" className="eyebrow text-xs text-muted-foreground transition-colors hover:text-primary">
-            Back to joinsixm.com
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter note="Scripts are made by independent creators and reviewed by SIXM before they are listed. A review is not a security or compatibility guarantee." />
     </div>
   );
 }

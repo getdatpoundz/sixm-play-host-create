@@ -1,3 +1,6 @@
+import { Link } from "@tanstack/react-router";
+
+import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import {
   Accordion,
   AccordionContent,
@@ -16,18 +19,20 @@ const faq = [
 
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="border-t border-border">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
-        <div>
+    <section id="faq" aria-labelledby="faq-title" className="bg-surface">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
+        <div className="reveal">
           <p className="eyebrow text-primary">FAQ</p>
-          <h2 id="faq-title" className="display mt-4 text-5xl sm:text-6xl">
+          <h2 id="faq-title" className="display mt-4 text-4xl sm:text-6xl">
             Questions, answered.
           </h2>
+          <p className="mt-5 max-w-sm text-muted-foreground">Something else on your mind? Ask in Discord.</p>
+          <DiscordButton size="sm" className="mt-5" />
         </div>
-        <Accordion type="single" collapsible className="border-t border-border">
+        <Accordion type="single" collapsible className="grid gap-2">
           {faq.map((item) => (
-            <AccordionItem key={item.q} value={item.q}>
-              <AccordionTrigger className="py-5 text-left text-lg font-semibold">
+            <AccordionItem key={item.q} value={item.q} className="border border-border bg-card px-5">
+              <AccordionTrigger className="py-5 text-left text-lg font-semibold hover:text-primary hover:no-underline">
                 {item.q}
               </AccordionTrigger>
               <AccordionContent className="text-base text-muted-foreground">
@@ -36,6 +41,19 @@ export function Faq() {
             </AccordionItem>
           ))}
         </Accordion>
+      </div>
+      <div id="contribute" className="bg-primary text-primary-foreground">
+        <div className="mx-auto grid max-w-7xl gap-7 px-5 py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+          <div>
+            <p className="eyebrow text-xs">Early access</p>
+            <h2 className="display mt-3 text-4xl sm:text-6xl">Be one of the first in.</h2>
+            <p className="mt-3 max-w-xl text-primary-foreground/85">Register now to be one of the first to get early access when public servers and downloads open. Registration does not unlock immediate gameplay or tester access.</p>
+          </div>
+          <div className="flex flex-col items-start gap-4">
+            <RegistrationButton tone="inverse" />
+            <Link to="/tester" className="eyebrow text-xs underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-foreground">Tester access</Link>
+          </div>
+        </div>
       </div>
     </section>
   );

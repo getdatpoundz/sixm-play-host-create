@@ -58,9 +58,9 @@ function Index() {
       <SiteHeader />
       <main id="top">
         <Hero />
+        <ServerOwners />
         <LauncherShowcase />
         <AudiencePaths />
-        <ServerOwners />
         <CommunityBlock id="community" />
         <FinalCta />
         <Faq />

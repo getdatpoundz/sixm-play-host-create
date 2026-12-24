@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ArrowRight, FileCog, FolderInput, PackageSearch, Wrench } from "lucide-react";
-import migrationArtwork from "@/assets/sixm-fivem-migration.png.asset.json";
+import migrationArtwork from "@/assets/sixm-fivem-folders.png.asset.json";
 
 const steps = [
   { number: "01", icon: FolderInput, title: "Your FiveM setup", text: "Start with the server configuration you already know." },

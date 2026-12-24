@@ -1,54 +1,61 @@
-import launcherScreenshot from "@/assets/sixm-launcher-screenshot.png.asset.json";
+import { Gamepad2, Users, Blocks } from "lucide-react";
+import launcherMockup from "@/assets/sixm-launcher-monitor.png.asset.json";
 
-// Only what is visible in the screenshot itself.
+// Describe the preview, not the availability of public multiplayer.
 const highlights = [
-  ["Play", "The official SIXM Free Roam server sits front and centre, one Join button away."],
-  ["Servers", "Browse servers and keep favorites, recently played and your own servers within reach."],
-  ["Host", "Host a server and open the creator tools from the same window."],
-  ["F5", "Press F5 in game to open the menu on supported servers."],
+  { icon: Gamepad2, label: "Your next session", text: "A dedicated Play screen, server shortcuts and connection details in one place." },
+  { icon: Users, label: "Your people", text: "A friends panel beside your game, with private-session and invite controls shown in the preview." },
+  { icon: Blocks, label: "Your own world", text: "Play, Servers, Creator and Network — different sides of SIXM, brought together in one interface." },
 ] as const;
 
 export function LauncherShowcase() {
   return (
-    <section id="launcher" aria-labelledby="launcher-title" className="bg-surface">
+    <section id="launcher" aria-labelledby="launcher-title" className="overflow-hidden border-y border-border bg-surface">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
-        <div className="reveal mx-auto max-w-3xl text-center">
-          <p className="eyebrow text-primary">Meet the SIXM Launcher</p>
-          <h2 id="launcher-title" className="display mt-4 text-4xl sm:text-6xl">Everything starts here.</h2>
-          <p className="mt-5 text-lg text-muted-foreground">
-            The launcher is complete. Public downloads will open with the public servers after
-            multiplayer networking is ready.
-          </p>
+        <div className="reveal grid items-end gap-7 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+          <div>
+            <p className="eyebrow text-primary">Meet the SIXM Launcher</p>
+            <h2 id="launcher-title" className="display mt-4 text-5xl sm:text-7xl">Everything<br />starts here.</h2>
+          </div>
+          <div className="max-w-lg lg:pb-2">
+            <p className="text-lg text-foreground/85 sm:text-xl">
+              Your game. Your people. Your next world. One SIXM interface to bring it all together.
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              Explore the launcher below. Public downloads and public servers are not open yet;
+              multiplayer networking is still in development.
+            </p>
+          </div>
         </div>
 
-        <figure className="reveal mx-auto mt-12 max-w-5xl">
-          <div className="border border-primary/50 bg-background shadow-[var(--shadow-glow)]">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-4 py-3">
-              <p className="eyebrow truncate text-xs text-muted-foreground">
-                SIXM Launcher · <span className="text-foreground">Play</span>
-              </p>
-              <span className="eyebrow border border-primary/60 px-2 py-1 text-xs text-primary">Screenshot</span>
-            </div>
-            <img
-              src={launcherScreenshot.url}
-              alt="The SIXM launcher's Play screen: the official SIXM Free Roam server with a Join button, an in-game menu panel, quick access to favorites, recently played and your servers, and shortcuts to browse servers, host a server and open creator tools."
-              width={1026}
-              height={622}
-              loading="lazy"
-              className="block h-auto w-full"
-            />
+        <figure className="reveal mt-10 sm:mt-14">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="eyebrow text-xs text-muted-foreground">SIXM / Desktop experience</p>
+            <span className="eyebrow border border-primary/40 bg-primary/5 px-3 py-2 text-xs text-primary">Interface Preview</span>
           </div>
-          <figcaption className="mt-4 text-center text-sm text-muted-foreground">
-            A real screenshot of the SIXM launcher. Public servers are not open yet, and the
-            launcher cannot be downloaded from this website today.
+          <img
+            src={launcherMockup.url}
+            alt="SIXM launcher displayed on a curved desktop monitor, showing the Play screen, a local server, private-session controls and a friends panel."
+            width={1774}
+            height={887}
+            loading="lazy"
+            className="block h-auto w-full"
+          />
+          <figcaption className="mx-auto mt-4 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            Launcher interface preview. The local server shown is not a live public server.
+            Features and availability may change during development.
           </figcaption>
         </figure>
 
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {highlights.map(([label, text]) => (
-            <li key={label} className="reveal border-t-2 border-primary bg-card p-5">
-              <p className="display text-2xl text-primary">{label}</p>
-              <p className="mt-2 text-sm text-foreground/85">{text}</p>
+        <ul className="mt-10 grid border-t border-border sm:mt-14 md:grid-cols-3">
+          {highlights.map(({ icon: Icon, label, text }, index) => (
+            <li key={label} className="reveal border-b border-border py-7 md:border-b-0 md:px-6 md:first:pl-0 md:last:pr-0">
+              <div className="flex items-center justify-between gap-4">
+                <Icon className="size-5 text-primary" aria-hidden="true" />
+                <span className="eyebrow text-xs text-muted-foreground">0{index + 1}</span>
+              </div>
+              <h3 className="display mt-4 text-3xl">{label}</h3>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">{text}</p>
             </li>
           ))}
         </ul>

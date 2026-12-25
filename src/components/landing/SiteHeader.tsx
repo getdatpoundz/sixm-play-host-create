@@ -94,6 +94,7 @@ export function SiteHeader() {
                   <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && panel === name && "rotate-180")} aria-hidden="true" />
                 </button>
               ))}
+              <Link to="/servers" activeOptions={{ exact: true }} className={cn(topLink, "px-3 data-[status=active]:text-foreground xl:px-4")}>Servers</Link>
               <Link to="/server-hosting" className={cn(topLink, "hidden whitespace-nowrap px-3 data-[status=active]:text-foreground xl:inline-flex")}>Host a Server</Link>
               <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={cn(topLink, "xl:hidden 2xl:inline-flex")}>Community</a>
             </nav>
@@ -120,6 +121,7 @@ export function SiteHeader() {
                         <AccordionContent className="-mx-6"><DocumentationColumns onNavigate={() => setOpen(false)} /></AccordionContent>
                       </AccordionItem>
                     </Accordion>
+                    <Link to="/servers" onClick={() => setOpen(false)} className="display block border-b border-border px-6 py-5 text-3xl hover:text-primary">Servers</Link>
                     <Link to="/server-hosting" onClick={() => setOpen(false)} className="display block border-b border-border px-6 py-5 text-3xl hover:text-primary">Host a Server</Link>
                     <MenuColumns onNavigate={() => setOpen(false)} />
                   </div>

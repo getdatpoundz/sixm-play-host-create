@@ -81,7 +81,7 @@ function DashboardHome() {
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {([
             ["Live server status and players", "Unavailable", "Needs server agent support in SIXM."],
-            ["Server staff and permissions", "Planned", "Arrives with server management."],
+            ["Console, files and resources", "Unavailable", "Needs server agent support in SIXM."],
             ["Purchases and billing", "Planned", "Billing is not open."],
             ["Creator earnings", "Planned", "The marketplace is free for now."],
           ] as const).map(([label, status, reason]) => (

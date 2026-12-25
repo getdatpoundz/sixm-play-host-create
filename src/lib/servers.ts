@@ -128,6 +128,8 @@ export type ServerSummary = {
   capacity: number;
   planName: string;
   createdAt: string;
+  /** True while the server's agent has a live session and reported within the last 90 seconds. */
+  online: boolean;
 };
 
 export type ServerDetail = ServerSummary & {
@@ -146,7 +148,93 @@ export type DashboardData = {
   publishedScripts: number;
   libraryScripts: number;
   isAdmin: boolean;
+  /** Servers of other owners where this account is accepted staff. */
+  staffServers: ServerSummary[];
+  invitations: { serverId: string; serverName: string; permissions: string[] }[];
 };
+
+export type ServerStatus = {
+  heartbeatAt: string;
+  name: string;
+  address: string | null;
+  players: number;
+  reserved: number;
+  capacity: number;
+  tickRate: number | null;
+  rooms: { id: string; name: string; players: number; capacity: number }[];
+  version: string;
+};
+
+export type ManageData = {
+  server: ServerDetail;
+  role: "owner" | "staff";
+  permissions: string[];
+  visibility: "private" | "public";
+  /** Whether the server's plan includes a public listing. */
+  canList: boolean;
+  capabilities: string[];
+  /** Last report from the server, kept after it disconnects; null when it has never connected. */
+  status: ServerStatus | null;
+  /** null: the caller may not see this part. */
+  players: { accountId: string; name: string | null; rosterId: number | null; ping: number | null }[] | null;
+  staff: { accountId: string; name: string | null; permissions: string[]; status: "invited" | "active" }[] | null;
+  activity: { id: number; kind: string; detail: string; actor: string | null; at: string }[] | null;
+  commands: { id: string; kind: string; state: "Waiting" | "Sent" | "Confirmed" | "Failed" | "Not supported" | "Expired"; at: string }[];
+};
+
+/** A server as the public list shows it: approved fields only. */
+export type PublicServer = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  mode: ServerMode;
+  region: string;
+  language: string;
+  discordUrl: string | null;
+  address: string | null;
+  players: number;
+  reserved: number;
+  capacity: number;
+  rooms: { id: string; name: string; players: number; capacity: number }[];
+};
+
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0);
+
+export function parseDirectory(value: unknown, parseRooms: (rooms: unknown) => PublicServer["rooms"]): PublicServer[] {
+  if (!Array.isArray(value)) return [];
+  const servers: PublicServer[] = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item === null) continue;
+    const row = item as Record<string, unknown>;
+    const mode = row["mode"];
+    if (typeof row["id"] !== "string" || typeof row["slug"] !== "string" || !isMode(mode)) continue;
+    const capacity = Math.min(count(row["capacity"]), MODES[mode].max);
+    const players = Math.min(count(row["players"]), capacity);
+    servers.push({
+      id: row["id"],
+      slug: row["slug"],
+      name: text(row["name"]),
+      description: text(row["description"]),
+      mode,
+      region: text(row["region"]),
+      language: text(row["language"]),
+      discordUrl: typeof row["discord_url"] === "string" ? row["discord_url"] : null,
+      address: typeof row["address"] === "string" ? row["address"] : null,
+      players,
+      reserved: Math.min(count(row["reserved"]), capacity - players),
+      capacity,
+      rooms: parseRooms(row["rooms"]),
+    });
+  }
+  return servers;
+}
+
+/** Seats shown to players: active plus reserved against what the server can really offer. */
+export function seatLine(server: Pick<PublicServer, "players" | "reserved" | "capacity">): string {
+  return `${server.players}${server.reserved ? ` + ${server.reserved} reserved` : ""} / ${server.capacity}`;
+}
 
 export function maskedLicense(hint: string | null): string {
   return hint ? `${LICENSE_PREFIX}${"•".repeat(12)}${hint}` : "No license issued";

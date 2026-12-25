@@ -431,6 +431,171 @@ export type Database = {
           },
         ]
       }
+      server_activity: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          detail: string
+          id: number
+          kind: string
+          server_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: string
+          id?: never
+          kind: string
+          server_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: string
+          id?: never
+          kind?: string
+          server_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_activity_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_agent_sessions: {
+        Row: {
+          agent_version: string
+          capabilities: string[]
+          created_at: string
+          expires_at: string
+          protocol: number
+          revoked_at: string | null
+          server_id: string
+          token_digest: string
+          window_count: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          agent_version: string
+          capabilities?: string[]
+          created_at?: string
+          expires_at: string
+          protocol: number
+          revoked_at?: string | null
+          server_id: string
+          token_digest: string
+          window_count?: number
+          window_start?: string
+        }
+        Update: {
+          agent_version?: string
+          capabilities?: string[]
+          created_at?: string
+          expires_at?: string
+          protocol?: number
+          revoked_at?: string | null
+          server_id?: string
+          token_digest?: string
+          window_count?: number
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_agent_sessions_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: true
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_commands: {
+        Row: {
+          acked_at: string | null
+          created_at: string
+          delivered_at: string | null
+          deliveries: number
+          detail: string
+          expires_at: string
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          requested_by: string
+          result: string | null
+          server_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acked_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          deliveries?: number
+          detail?: string
+          expires_at: string
+          id?: string
+          kind: string
+          payload?: NonNullable<Json>
+          requested_by: string
+          result?: string | null
+          server_id: string
+        }
+        Update: {
+          acked_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          deliveries?: number
+          detail?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          requested_by?: string
+          result?: string | null
+          server_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_commands_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_favourites: {
+        Row: {
+          account_id: string
+          created_at: string
+          server_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          created_at?: string
+          server_id: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          server_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_favourites_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       server_licenses: {
         Row: {
           issued_at: string
@@ -451,6 +616,188 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "server_licenses_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: true
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_player_tickets: {
+        Row: {
+          account_id: string
+          created_at: string
+          expires_at: string
+          server_id: string
+          ticket_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          created_at?: string
+          expires_at: string
+          server_id: string
+          ticket_hash: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          expires_at?: string
+          server_id?: string
+          ticket_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_player_tickets_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_players: {
+        Row: {
+          account_id: string
+          online: boolean
+          ping: number | null
+          roster_id: number | null
+          seen_at: string | null
+          server_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          online?: boolean
+          ping?: number | null
+          roster_id?: number | null
+          seen_at?: string | null
+          server_id: string
+          verified_at?: string
+        }
+        Update: {
+          account_id?: string
+          online?: boolean
+          ping?: number | null
+          roster_id?: number | null
+          seen_at?: string | null
+          server_id?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_players_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_staff: {
+        Row: {
+          accepted_at: string | null
+          account_id: string
+          created_at: string
+          invited_by: string
+          permissions: string[]
+          server_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          account_id: string
+          created_at?: string
+          invited_by: string
+          permissions: string[]
+          server_id: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          account_id?: string
+          created_at?: string
+          invited_by?: string
+          permissions?: string[]
+          server_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_staff_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "server_staff_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_staff_attempts: {
+        Row: {
+          account_id: string
+          hits: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          hits?: number
+          window_start: string
+        }
+        Update: {
+          account_id?: string
+          hits?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
+      server_status: {
+        Row: {
+          active_players: number
+          address: string | null
+          capacity: number
+          heartbeat_at: string
+          name: string
+          reserved_seats: number
+          rooms: NonNullable<Json>
+          server_id: string
+          tick_rate: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          active_players?: number
+          address?: string | null
+          capacity?: number
+          heartbeat_at: string
+          name?: string
+          reserved_seats?: number
+          rooms?: NonNullable<Json>
+          server_id: string
+          tick_rate?: number | null
+        }
+        Update: {
+          active_players?: number
+          address?: string | null
+          capacity?: number
+          heartbeat_at?: string
+          name?: string
+          reserved_seats?: number
+          rooms?: NonNullable<Json>
+          server_id?: string
+          tick_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_status_server_id_fkey"
             columns: ["server_id"]
             isOneToOne: true
             referencedRelation: "servers"
@@ -715,6 +1062,52 @@ export type Database = {
         Args: { _script_id: string; _user_id: string; _version: string }
         Returns: undefined
       }
+      server_access: {
+        Args: { _account: string; _server: string }
+        Returns: string[]
+      }
+      server_agent_ack: {
+        Args: {
+          _command: string
+          _detail: string
+          _result: string
+          _token_digest: string
+        }
+        Returns: Json
+      }
+      server_agent_heartbeat: {
+        Args: {
+          _active: number
+          _address: string
+          _capacity: number
+          _name: string
+          _players: Json
+          _reserved: number
+          _rooms: Json
+          _tick: number
+          _token_digest: string
+        }
+        Returns: Json
+      }
+      server_agent_register: {
+        Args: {
+          _capabilities: string[]
+          _protocol: number
+          _token_digest: string
+          _verifier: string
+          _version: string
+        }
+        Returns: Json
+      }
+      server_agent_session: { Args: { _token_digest: string }; Returns: string }
+      server_agent_verify_player: {
+        Args: { _ticket_digest: string; _token_digest: string }
+        Returns: Json
+      }
+      server_command_queue: {
+        Args: { _actor: string; _kind: string; _payload: Json; _server: string }
+        Returns: Json
+      }
       server_create: {
         Args: {
           _description: string
@@ -731,6 +1124,7 @@ export type Database = {
         }
         Returns: Json
       }
+      server_directory: { Args: { p_slug?: string }; Returns: Json }
       server_license_rotate: {
         Args: {
           _hint: string
@@ -739,6 +1133,28 @@ export type Database = {
           _verifier: string
         }
         Returns: boolean
+      }
+      server_log: {
+        Args: {
+          _actor: string
+          _detail: string
+          _kind: string
+          _server: string
+        }
+        Returns: undefined
+      }
+      server_mode_max: { Args: { _mode: string }; Returns: number }
+      server_online: { Args: { _server: string }; Returns: boolean }
+      server_staff_action: {
+        Args: {
+          _action: string
+          _actor: string
+          _permissions: string[]
+          _server: string
+          _target: string
+          _username: string
+        }
+        Returns: Json
       }
       sixm_admin_issue: { Args: { p_binding: string }; Returns: string }
       sixm_admin_redeem: {
@@ -763,6 +1179,7 @@ export type Database = {
         }
         Returns: Json
       }
+      sixm_server_ticket: { Args: { p_server: string }; Returns: string }
       sixm_turn_gate: { Args: Record<PropertyKey, never>; Returns: Json }
       sixm_windows_update: { Args: Record<PropertyKey, never>; Returns: Json }
       tester_active_release_path: {

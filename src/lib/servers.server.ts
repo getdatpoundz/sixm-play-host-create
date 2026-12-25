@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+import { isFresh, isPermission, parseRooms, type CommandKind } from "./agent";
 import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
 import {
@@ -10,6 +11,7 @@ import {
   planEditSchema,
   serverDetailsSchema,
   type DashboardData,
+  type ManageData,
   type Plan,
   type ServerDetail,
   type ServerSummary,
@@ -18,7 +20,7 @@ import {
 const fail = (error: string) => ({ ok: false as const, error });
 const FAILED = "Something went wrong. Please try again.";
 const SERVER_COLUMNS =
-  "id, slug, name, description, mode, region, language, seats, discord_url, plan_id, license_hint, license_issued_at, created_at";
+  "id, owner_id, visibility, slug, name, description, mode, region, language, seats, discord_url, plan_id, license_hint, license_issued_at, created_at";
 
 type PlanRow = {
   id: string;
@@ -62,6 +64,8 @@ async function newLicense(): Promise<{ license: string; verifier: string; hint: 
 
 type ServerRow = {
   id: string;
+  owner_id: string;
+  visibility: string;
   slug: string;
   name: string;
   description: string;
@@ -88,6 +92,7 @@ function toDetail(row: ServerRow, all: Plan[]): ServerDetail {
     capacity: effectiveCapacity(plan?.slotLimit ?? 0, mode, row.seats),
     planName: plan?.name ?? "Starter",
     createdAt: row.created_at,
+    online: false,
     description: row.description,
     region: row.region,
     language: row.language,
@@ -107,7 +112,7 @@ async function ownServers(caller: Caller): Promise<ServerDetail[]> {
   return (rows.data ?? []).map((row) => toDetail(row, all));
 }
 
-const summary = ({ id, slug, name, mode, seats, capacity, planName, createdAt }: ServerDetail): ServerSummary => ({
+const summary = ({ id, slug, name, mode, seats, capacity, planName, createdAt, online }: ServerDetail): ServerSummary => ({
   id,
   slug,
   name,
@@ -116,7 +121,34 @@ const summary = ({ id, slug, name, mode, seats, capacity, planName, createdAt }:
   capacity,
   planName,
   createdAt,
+  online,
 });
+
+/** Which of these servers have a live agent session and a recent report. */
+async function onlineIds(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const now = Date.now();
+  const [sessions, status] = await Promise.all([
+    supabaseAdmin.from("server_agent_sessions").select("server_id, expires_at, revoked_at").in("server_id", ids),
+    supabaseAdmin.from("server_status").select("server_id, heartbeat_at").in("server_id", ids),
+  ]);
+  const live = new Set((sessions.data ?? []).filter((row) => !row.revoked_at && Date.parse(row.expires_at) > now).map((row) => row.server_id));
+  return new Set((status.data ?? []).filter((row) => live.has(row.server_id) && isFresh(row.heartbeat_at, now)).map((row) => row.server_id));
+}
+
+/** The caller's permissions on a server: the owner holds all of them plus "owner"; null means no access. */
+async function access(caller: Caller, serverId: string): Promise<string[] | null> {
+  const { data, error } = await supabaseAdmin.rpc("server_access", { _account: caller.userId, _server: serverId });
+  if (error) throw new Error("access unavailable");
+  return Array.isArray(data) ? data : null;
+}
+
+async function names(ids: (string | null)[]): Promise<Map<string, string | null>> {
+  const unique = [...new Set(ids.filter((id): id is string => typeof id === "string"))];
+  if (!unique.length) return new Map();
+  const { data } = await supabaseAdmin.from("profiles").select("user_id, display_name").in("user_id", unique);
+  return new Map((data ?? []).map((row) => [row.user_id, row.display_name]));
+}
 
 export async function getDashboard(caller: Caller): Promise<DashboardData> {
   const [servers, all, scripts, library, admin] = await Promise.all([
@@ -127,7 +159,18 @@ export async function getDashboard(caller: Caller): Promise<DashboardData> {
     isAdmin(caller),
   ]);
   const starter = all.find((plan) => plan.id === "starter");
+  const staffRows = await supabaseAdmin.from("server_staff").select("server_id, permissions, status").eq("account_id", caller.userId);
+  const staffIds = (staffRows.data ?? []).map((row) => row.server_id);
+  const others = staffIds.length ? await supabaseAdmin.from("servers").select(SERVER_COLUMNS).in("id", staffIds) : { data: [] };
+  const otherDetails = (others.data ?? []).map((row) => toDetail(row, all));
+  const online = await onlineIds([...servers, ...otherDetails].map((server) => server.id));
+  for (const server of [...servers, ...otherDetails]) server.online = online.has(server.id);
+  const statusOf = (id: string) => (staffRows.data ?? []).find((row) => row.server_id === id);
   return {
+    staffServers: otherDetails.filter((server) => statusOf(server.id)?.status === "active").map(summary),
+    invitations: otherDetails
+      .filter((server) => statusOf(server.id)?.status === "invited")
+      .map((server) => ({ serverId: server.id, serverName: server.name, permissions: statusOf(server.id)?.permissions ?? [] })),
     servers: servers.map(summary),
     serverLimit: starter?.licenseLimit ?? 1,
     planName: starter?.name ?? "Starter",
@@ -137,8 +180,101 @@ export async function getDashboard(caller: Caller): Promise<DashboardData> {
   };
 }
 
-export async function getServer(caller: Caller, id: string): Promise<ServerDetail | null> {
-  return (await ownServers(caller)).find((server) => server.id === id) ?? null;
+/** Everything the management pages show, limited to what the caller's role allows. */
+export async function getManage(caller: Caller, id: string): Promise<ManageData | null> {
+  const permissions = await access(caller, id);
+  if (!permissions) return null;
+  const isOwner = permissions.includes("owner");
+  const can = (permission: string) => permissions.includes(permission);
+  const [all, row, session, status] = await Promise.all([
+    plans(caller),
+    supabaseAdmin.from("servers").select(SERVER_COLUMNS).eq("id", id).maybeSingle(),
+    supabaseAdmin.from("server_agent_sessions").select("agent_version, capabilities, expires_at, revoked_at").eq("server_id", id).maybeSingle(),
+    supabaseAdmin.from("server_status").select("*").eq("server_id", id).maybeSingle(),
+  ]);
+  if (!row.data) return null;
+  const now = Date.now();
+  const live = Boolean(session.data && !session.data.revoked_at && Date.parse(session.data.expires_at) > now);
+  const online = live && isFresh(status.data?.heartbeat_at ?? null, now);
+  const [players, staff, activity, commands] = await Promise.all([
+    can("players") && online
+      ? supabaseAdmin.from("server_players").select("account_id, roster_id, ping").eq("server_id", id).eq("online", true).order("roster_id").limit(32)
+      : null,
+    can("staff") ? supabaseAdmin.from("server_staff").select("account_id, permissions, status").eq("server_id", id).order("created_at") : null,
+    can("activity")
+      ? supabaseAdmin.from("server_activity").select("id, kind, detail, actor_id, created_at").eq("server_id", id).order("created_at", { ascending: false }).limit(50)
+      : null,
+    can("announce") || can("kick")
+      ? supabaseAdmin
+          .from("server_commands")
+          .select("id, kind, created_at, expires_at, delivered_at, acked_at, result")
+          .eq("server_id", id)
+          .order("created_at", { ascending: false })
+          .limit(10)
+      : null,
+  ]);
+  const who = await names([
+    ...(players?.data ?? []).map((item) => item.account_id),
+    ...(staff?.data ?? []).map((item) => item.account_id),
+    ...(activity?.data ?? []).map((item) => item.actor_id),
+  ]);
+  const detail = toDetail(row.data, all);
+  detail.online = online;
+  if (!isOwner) {
+    detail.licenseHint = null;
+    detail.licenseIssuedAt = null;
+  }
+  const planId = row.data.plan_id;
+  const plan = all.find((item) => item.id === planId);
+  return {
+    server: detail,
+    role: isOwner ? "owner" : "staff",
+    permissions: permissions.filter(isPermission),
+    visibility: row.data.visibility === "public" ? "public" : "private",
+    canList: plan?.publicListing ?? false,
+    capabilities: online ? (session.data?.capabilities ?? []) : [],
+    status: status.data
+      ? {
+          heartbeatAt: status.data.heartbeat_at,
+          name: status.data.name,
+          address: status.data.address,
+          players: Math.min(status.data.active_players, detail.capacity),
+          reserved: status.data.reserved_seats,
+          capacity: Math.min(status.data.capacity, detail.capacity),
+          tickRate: status.data.tick_rate,
+          rooms: parseRooms(status.data.rooms),
+          version: session.data?.agent_version ?? "",
+        }
+      : null,
+    players: players ? (players.data ?? []).map((item) => ({ accountId: item.account_id, name: who.get(item.account_id) ?? null, rosterId: item.roster_id, ping: item.ping })) : can("players") ? [] : null,
+    staff: staff
+      ? (staff.data ?? []).map((item) => ({
+          accountId: item.account_id,
+          name: who.get(item.account_id) ?? null,
+          permissions: item.permissions.filter(isPermission),
+          status: item.status === "active" ? ("active" as const) : ("invited" as const),
+        }))
+      : null,
+    activity: activity
+      ? (activity.data ?? []).map((item) => ({ id: item.id, kind: item.kind, detail: item.detail, actor: item.actor_id ? (who.get(item.actor_id) ?? null) : null, at: item.created_at }))
+      : null,
+    commands: (commands?.data ?? []).map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      at: item.created_at,
+      state: item.acked_at
+        ? item.result === "ok"
+          ? "Confirmed"
+          : item.result === "unsupported"
+            ? "Not supported"
+            : "Failed"
+        : Date.parse(item.expires_at) <= now
+          ? "Expired"
+          : item.delivered_at
+            ? "Sent"
+            : "Waiting",
+    })),
+  };
 }
 
 /** Creates the server and its license in one step; the full license is returned this once and never stored. */
@@ -173,6 +309,7 @@ export async function createServer(caller: Caller, input: unknown): Promise<Acti
 }
 
 export async function updateServer(caller: Caller, input: { id: string; details: unknown }): Promise<ActionResult> {
+  if (!(await access(caller, input.id))?.includes("settings")) return fail("You do not have permission to change these settings.");
   const parsed = serverDetailsSchema.safeParse(input.details);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check the server details.");
   const value = parsed.data;
@@ -189,13 +326,14 @@ export async function updateServer(caller: Caller, input: { id: string; details:
       updated_at: new Date().toISOString(),
     })
     .eq("id", input.id)
-    .eq("owner_id", caller.userId)
     .select("id");
   if (error) {
     console.error("servers updateServer", error.message);
     return fail(FAILED);
   }
-  return data?.length ? { ok: true } : fail("That server was not found.");
+  if (!data?.length) return fail("That server was not found.");
+  await supabaseAdmin.rpc("server_log", { _server: input.id, _actor: caller.userId, _kind: "settings_saved", _detail: "" });
+  return { ok: true };
 }
 
 /** Replaces the license; the old one stops matching immediately. */
@@ -234,4 +372,95 @@ export async function savePlan(caller: Caller, input: unknown): Promise<ActionRe
     return fail(FAILED);
   }
   return data?.length ? { ok: true } : fail("That plan was not found.");
+}
+
+/** Only the owner chooses who can find the server, and only a plan with public listing can be public. */
+export async function setVisibility(caller: Caller, input: { id: string; visibility: "private" | "public" }): Promise<ActionResult> {
+  if (!(await access(caller, input.id))?.includes("owner")) return fail("Only the owner can change who sees this server.");
+  if (input.visibility === "public") {
+    const [all, row] = await Promise.all([plans(caller), supabaseAdmin.from("servers").select("plan_id").eq("id", input.id).maybeSingle()]);
+    if (!all.find((plan) => plan.id === row.data?.plan_id)?.publicListing) return fail("Your plan does not include a public listing.");
+  }
+  const { error } = await supabaseAdmin.from("servers").update({ visibility: input.visibility, updated_at: new Date().toISOString() }).eq("id", input.id);
+  if (error) {
+    console.error("servers setVisibility", error.message);
+    return fail(FAILED);
+  }
+  await supabaseAdmin.rpc("server_log", { _server: input.id, _actor: caller.userId, _kind: "visibility_changed", _detail: input.visibility });
+  return { ok: true };
+}
+
+const COMMAND_ERRORS: Record<string, string> = {
+  forbidden: "You do not have permission for this.",
+  offline: "The server is not connected.",
+  unsupported: "The connected server does not support this yet.",
+  limit: "Too many actions are waiting for the server. Try again shortly.",
+  invalid: "Check what you entered. A player must be connected to be removed.",
+};
+
+/** Queues an action for the server. It is done only when the server confirms it. */
+export async function queueCommand(caller: Caller, input: { id: string; kind: CommandKind; payload: Record<string, string> }): Promise<ActionResult> {
+  const { data, error } = await supabaseAdmin.rpc("server_command_queue", { _actor: caller.userId, _server: input.id, _kind: input.kind, _payload: input.payload });
+  if (error) {
+    console.error("servers queueCommand", error.message);
+    return fail(FAILED);
+  }
+  const result = data as { ok?: boolean; error?: string } | null;
+  return result?.ok ? { ok: true } : fail(COMMAND_ERRORS[result?.error ?? ""] ?? FAILED);
+}
+
+const STAFF_ERRORS: Record<string, string> = {
+  forbidden: "You do not have permission for this.",
+  not_found: "No SIXM member has that name.",
+  self: "The owner and you already have access.",
+  exists: "That member is already invited or on the staff.",
+  limit: "A server can have up to 20 staff members.",
+  rate_limit: "Too many invitations. Try again in a few minutes.",
+  invalid: "Choose at least one permission.",
+};
+
+export type StaffInput = {
+  id: string;
+  action: "invite" | "set" | "remove" | "accept";
+  target?: string | undefined;
+  username?: string | undefined;
+  permissions?: string[] | undefined;
+};
+
+export async function staffAction(caller: Caller, input: StaffInput): Promise<ActionResult> {
+  const { data, error } = await supabaseAdmin.rpc("server_staff_action", {
+    _actor: caller.userId,
+    _server: input.id,
+    _action: input.action,
+    // The generated types have no nullable arguments; the database accepts absent values.
+    _target: (input.target ?? null) as string,
+    _username: (input.username ?? null) as string,
+    _permissions: (input.permissions ?? null) as string[],
+  });
+  if (error) {
+    console.error("servers staffAction", error.message);
+    return fail(FAILED);
+  }
+  const result = data as { ok?: boolean; error?: string } | null;
+  if (result?.ok) return { ok: true };
+  if (result?.error === "not_found" && input.action !== "invite") return fail("That invitation or staff member no longer exists.");
+  return fail(STAFF_ERRORS[result?.error ?? ""] ?? FAILED);
+}
+
+const MAX_FAVOURITES = 100;
+
+export async function getFavourites(caller: Caller): Promise<string[]> {
+  const { data } = await supabaseAdmin.from("server_favourites").select("server_id").eq("account_id", caller.userId).limit(MAX_FAVOURITES);
+  return (data ?? []).map((row) => row.server_id);
+}
+
+export async function setFavourite(caller: Caller, input: { serverId: string; on: boolean }): Promise<ActionResult> {
+  if (!input.on) {
+    await supabaseAdmin.from("server_favourites").delete().eq("account_id", caller.userId).eq("server_id", input.serverId);
+    return { ok: true };
+  }
+  const existing = await supabaseAdmin.from("server_favourites").select("server_id", { count: "exact", head: true }).eq("account_id", caller.userId);
+  if ((existing.count ?? 0) >= MAX_FAVOURITES) return fail("You can save up to 100 servers.");
+  const { error } = await supabaseAdmin.from("server_favourites").upsert({ account_id: caller.userId, server_id: input.serverId });
+  return error ? fail("That server could not be saved.") : { ok: true };
 }

@@ -10,10 +10,46 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(({ context }) => servers.getDashboard(context));
 
-export const getServer = createServerFn({ method: "GET" })
+export const getManage = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.strictObject({ id: z.string().uuid() }).parse(data))
-  .handler(({ data, context }) => servers.getServer(context, data.id));
+  .handler(({ data, context }) => servers.getManage(context, data.id));
+
+export const setVisibility = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.strictObject({ id: z.string().uuid(), visibility: z.enum(["private", "public"]) }).parse(data))
+  .handler(({ data, context }) => servers.setVisibility(context, data));
+
+export const queueCommand = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.strictObject({ id: z.string().uuid(), kind: z.enum(["announce", "kick"]), payload: z.record(z.string(), z.string().max(200)) }).parse(data),
+  )
+  .handler(({ data, context }) => servers.queueCommand(context, data));
+
+export const staffAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z
+      .strictObject({
+        id: z.string().uuid(),
+        action: z.enum(["invite", "set", "remove", "accept"]),
+        target: z.string().uuid().optional(),
+        username: z.string().trim().max(20).optional(),
+        permissions: z.array(z.string().max(20)).max(6).optional(),
+      })
+      .parse(data),
+  )
+  .handler(({ data, context }) => servers.staffAction(context, data));
+
+export const getFavourites = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => servers.getFavourites(context));
+
+export const setFavourite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.strictObject({ serverId: z.string().uuid(), on: z.boolean() }).parse(data))
+  .handler(({ data, context }) => servers.setFavourite(context, data));
 
 export const createServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

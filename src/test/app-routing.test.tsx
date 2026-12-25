@@ -15,7 +15,15 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
-  it.each(["/account", "/reset-password", "/marketplace/publish", "/marketplace/dashboard", "/marketplace/review", "/admin", "/tester"])("matches a page for %s", (path) => {
+  it("matches the dashboard pages", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/dashboard").at(-1)?.routeId).toBe("/dashboard/");
+    expect(router.matchRoutes("/dashboard/servers").at(-1)?.routeId).toBe("/dashboard/servers/");
+    expect(router.matchRoutes("/dashboard/servers/abc").at(-1)?.routeId).toBe("/dashboard/servers/$serverId");
+  });
+
+  it.each(["/account", "/reset-password", "/marketplace/publish", "/marketplace/dashboard", "/marketplace/review", "/admin", "/tester", "/servers/create"])("matches a page for %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);

@@ -31,6 +31,7 @@ function MenuColumns({ onNavigate }: { onNavigate: () => void }) {
       </div>
       <div className="border-b border-border p-6 md:border-b-0 md:border-r md:p-8">
         <h2 className="display mb-5 text-2xl">Your SIXM</h2>
+        <Link to="/dashboard" className={menuLink} onClick={onNavigate}>Your dashboard</Link>
         <Link to="/account" className={menuLink} onClick={onNavigate}>Your account</Link>
         <Link to="/marketplace/dashboard" className={menuLink} onClick={onNavigate}>Your script library</Link>
         <p className="mt-5 text-sm leading-relaxed text-muted-foreground">One account for your SIXM experience.</p>
@@ -93,7 +94,8 @@ export function SiteHeader() {
                   <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && panel === name && "rotate-180")} aria-hidden="true" />
                 </button>
               ))}
-              <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={topLink}>Community</a>
+              <Link to="/server-hosting" className={cn(topLink, "hidden whitespace-nowrap px-3 data-[status=active]:text-foreground xl:inline-flex")}>Host a Server</Link>
+              <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={cn(topLink, "xl:hidden 2xl:inline-flex")}>Community</a>
             </nav>
             <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
               <DiscordButton size="sm" className="hidden xl:inline-flex" />
@@ -118,6 +120,7 @@ export function SiteHeader() {
                         <AccordionContent className="-mx-6"><DocumentationColumns onNavigate={() => setOpen(false)} /></AccordionContent>
                       </AccordionItem>
                     </Accordion>
+                    <Link to="/server-hosting" onClick={() => setOpen(false)} className="display block border-b border-border px-6 py-5 text-3xl hover:text-primary">Host a Server</Link>
                     <MenuColumns onNavigate={() => setOpen(false)} />
                   </div>
                   <div className="grid gap-2 border-t border-border p-5">

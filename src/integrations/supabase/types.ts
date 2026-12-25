@@ -183,6 +183,46 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_plans: {
+        Row: {
+          id: string
+          license_limit: number | null
+          name: string
+          price_cents: number
+          public_listing: boolean
+          purchasable: boolean
+          slot_limit: number
+          slots_open_ended: boolean
+          sort: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          license_limit?: number | null
+          name: string
+          price_cents: number
+          public_listing?: boolean
+          purchasable?: boolean
+          slot_limit: number
+          slots_open_ended?: boolean
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          license_limit?: number | null
+          name?: string
+          price_cents?: number
+          public_listing?: boolean
+          purchasable?: boolean
+          slot_limit?: number
+          slots_open_ended?: boolean
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -391,6 +431,99 @@ export type Database = {
           },
         ]
       }
+      server_licenses: {
+        Row: {
+          issued_at: string
+          server_id: string
+          verifier: string
+        }
+        ComputedFields: never
+        Insert: {
+          issued_at?: string
+          server_id: string
+          verifier: string
+        }
+        Update: {
+          issued_at?: string
+          server_id?: string
+          verifier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_licenses_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: true
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      servers: {
+        Row: {
+          created_at: string
+          description: string
+          discord_url: string | null
+          id: string
+          language: string
+          license_hint: string | null
+          license_issued_at: string | null
+          mode: string
+          name: string
+          owner_id: string
+          plan_id: string
+          region: string
+          seats: number
+          slug: string
+          updated_at: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          discord_url?: string | null
+          id?: string
+          language?: string
+          license_hint?: string | null
+          license_issued_at?: string | null
+          mode: string
+          name: string
+          owner_id: string
+          plan_id?: string
+          region?: string
+          seats: number
+          slug: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          discord_url?: string | null
+          id?: string
+          language?: string
+          license_hint?: string | null
+          license_issued_at?: string | null
+          mode?: string
+          name?: string
+          owner_id?: string
+          plan_id?: string
+          region?: string
+          seats?: number
+          slug?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servers_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "membership_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tester_access: {
         Row: {
           created_at: string
@@ -581,6 +714,31 @@ export type Database = {
       record_script_download: {
         Args: { _script_id: string; _user_id: string; _version: string }
         Returns: undefined
+      }
+      server_create: {
+        Args: {
+          _description: string
+          _discord: string
+          _hint: string
+          _language: string
+          _mode: string
+          _name: string
+          _owner: string
+          _region: string
+          _seats: number
+          _slug: string
+          _verifier: string
+        }
+        Returns: Json
+      }
+      server_license_rotate: {
+        Args: {
+          _hint: string
+          _owner: string
+          _server: string
+          _verifier: string
+        }
+        Returns: boolean
       }
       sixm_admin_issue: { Args: { p_binding: string }; Returns: string }
       sixm_admin_redeem: {

@@ -12,17 +12,22 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServerHostingRouteImport } from './routes/server-hosting'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TesterRouteImport } from './routes/tester'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
 import { Route as MarketplaceDashboardRouteImport } from './routes/marketplace.dashboard'
 import { Route as MarketplacePublishRouteImport } from './routes/marketplace.publish'
 import { Route as MarketplaceReviewRouteImport } from './routes/marketplace.review'
+import { Route as ServersCreateRouteImport } from './routes/servers.create'
 import { Route as ApiPublicSixmTurnRouteImport } from './routes/api/public/sixm-turn'
+import { Route as DashboardServersIndexRouteImport } from './routes/dashboard.servers.index'
+import { Route as DashboardServersServerIdRouteImport } from './routes/dashboard.servers.$serverId'
 import { Route as MarketplaceEditScriptIdRouteImport } from './routes/marketplace.edit.$scriptId'
 import { Route as ApiPublicDiscordCallbackRouteImport } from './routes/api/public/discord/callback'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -41,6 +46,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsRoute = DocsRouteImport.update({
@@ -68,6 +78,11 @@ const TesterRoute = TesterRouteImport.update({
   path: '/tester',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
   id: '/marketplace/',
   path: '/marketplace/',
@@ -93,11 +108,27 @@ const MarketplaceReviewRoute = MarketplaceReviewRouteImport.update({
   path: '/marketplace/review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServersCreateRoute = ServersCreateRouteImport.update({
+  id: '/servers/create',
+  path: '/servers/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSixmTurnRoute = ApiPublicSixmTurnRouteImport.update({
   id: '/api/public/sixm-turn',
   path: '/api/public/sixm-turn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardServersIndexRoute = DashboardServersIndexRouteImport.update({
+  id: '/servers/',
+  path: '/servers/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersServerIdRoute =
+  DashboardServersServerIdRouteImport.update({
+    id: '/servers/$serverId',
+    path: '/servers/$serverId',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const MarketplaceEditScriptIdRoute = MarketplaceEditScriptIdRouteImport.update({
   id: '/marketplace/edit/$scriptId',
   path: '/marketplace/edit/$scriptId',
@@ -124,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
@@ -133,9 +165,13 @@ export interface FileRoutesByFullPath {
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
   '/marketplace/review': typeof MarketplaceReviewRoute
+  '/servers/create': typeof ServersCreateRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
+  '/dashboard/servers/$serverId': typeof DashboardServersServerIdRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
+  '/dashboard/servers/': typeof DashboardServersIndexRoute
   '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -153,9 +189,13 @@ export interface FileRoutesByTo {
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
   '/marketplace/review': typeof MarketplaceReviewRoute
+  '/servers/create': typeof ServersCreateRoute
+  '/dashboard': typeof DashboardIndexRoute
   '/marketplace': typeof MarketplaceIndexRoute
   '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
+  '/dashboard/servers/$serverId': typeof DashboardServersServerIdRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
+  '/dashboard/servers': typeof DashboardServersIndexRoute
   '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -165,6 +205,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/docs': typeof DocsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
@@ -174,9 +215,13 @@ export interface FileRoutesById {
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
   '/marketplace/review': typeof MarketplaceReviewRoute
+  '/servers/create': typeof ServersCreateRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/api/public/sixm-turn': typeof ApiPublicSixmTurnRoute
+  '/dashboard/servers/$serverId': typeof DashboardServersServerIdRoute
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
+  '/dashboard/servers/': typeof DashboardServersIndexRoute
   '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -187,6 +232,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/dashboard'
     | '/docs'
     | '/reset-password'
     | '/server-hosting'
@@ -196,9 +242,13 @@ export interface FileRouteTypes {
     | '/marketplace/dashboard'
     | '/marketplace/publish'
     | '/marketplace/review'
+    | '/servers/create'
+    | '/dashboard/'
     | '/marketplace/'
     | '/api/public/sixm-turn'
+    | '/dashboard/servers/$serverId'
     | '/marketplace/edit/$scriptId'
+    | '/dashboard/servers/'
     | '/api/public/discord/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -216,9 +266,13 @@ export interface FileRouteTypes {
     | '/marketplace/dashboard'
     | '/marketplace/publish'
     | '/marketplace/review'
+    | '/servers/create'
+    | '/dashboard'
     | '/marketplace'
     | '/api/public/sixm-turn'
+    | '/dashboard/servers/$serverId'
     | '/marketplace/edit/$scriptId'
+    | '/dashboard/servers'
     | '/api/public/discord/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -227,6 +281,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/dashboard'
     | '/docs'
     | '/reset-password'
     | '/server-hosting'
@@ -236,9 +291,13 @@ export interface FileRouteTypes {
     | '/marketplace/dashboard'
     | '/marketplace/publish'
     | '/marketplace/review'
+    | '/servers/create'
+    | '/dashboard/'
     | '/marketplace/'
     | '/api/public/sixm-turn'
+    | '/dashboard/servers/$serverId'
     | '/marketplace/edit/$scriptId'
+    | '/dashboard/servers/'
     | '/api/public/discord/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -248,6 +307,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   DocsRoute: typeof DocsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServerHostingRoute: typeof ServerHostingRoute
@@ -257,6 +317,7 @@ export interface RootRouteChildren {
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
   MarketplacePublishRoute: typeof MarketplacePublishRoute
   MarketplaceReviewRoute: typeof MarketplaceReviewRoute
+  ServersCreateRoute: typeof ServersCreateRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   ApiPublicSixmTurnRoute: typeof ApiPublicSixmTurnRoute
   MarketplaceEditScriptIdRoute: typeof MarketplaceEditScriptIdRoute
@@ -286,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -323,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TesterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/marketplace/': {
       id: '/marketplace/'
       path: '/marketplace'
@@ -358,12 +433,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketplaceReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/servers/create': {
+      id: '/servers/create'
+      path: '/servers/create'
+      fullPath: '/servers/create'
+      preLoaderRoute: typeof ServersCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sixm-turn': {
       id: '/api/public/sixm-turn'
       path: '/api/public/sixm-turn'
       fullPath: '/api/public/sixm-turn'
       preLoaderRoute: typeof ApiPublicSixmTurnRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/servers/': {
+      id: '/dashboard/servers/'
+      path: '/servers'
+      fullPath: '/dashboard/servers/'
+      preLoaderRoute: typeof DashboardServersIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers/$serverId': {
+      id: '/dashboard/servers/$serverId'
+      path: '/servers/$serverId'
+      fullPath: '/dashboard/servers/$serverId'
+      preLoaderRoute: typeof DashboardServersServerIdRouteImport
+      parentRoute: typeof DashboardRoute
     }
     '/marketplace/edit/$scriptId': {
       id: '/marketplace/edit/$scriptId'
@@ -396,10 +492,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DashboardRouteChildren {
+  DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardServersServerIdRoute: typeof DashboardServersServerIdRoute
+  DashboardServersIndexRoute: typeof DashboardServersIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardIndexRoute: DashboardIndexRoute,
+  DashboardServersServerIdRoute: DashboardServersServerIdRoute,
+  DashboardServersIndexRoute: DashboardServersIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   DocsRoute: DocsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServerHostingRoute: ServerHostingRoute,
@@ -409,6 +522,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketplaceDashboardRoute: MarketplaceDashboardRoute,
   MarketplacePublishRoute: MarketplacePublishRoute,
   MarketplaceReviewRoute: MarketplaceReviewRoute,
+  ServersCreateRoute: ServersCreateRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   ApiPublicSixmTurnRoute: ApiPublicSixmTurnRoute,
   MarketplaceEditScriptIdRoute: MarketplaceEditScriptIdRoute,

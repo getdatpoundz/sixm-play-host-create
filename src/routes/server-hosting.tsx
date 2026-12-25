@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Network, Server, Workflow } from "lucide-react";
 
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
+import { PlanCards } from "@/components/dashboard/PlanCards";
 import { CommunityBlock } from "@/components/landing/CommunityBlock";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { SiteFooter } from "@/components/landing/SiteFooter";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/server-hosting")({
   staticData: { sitemap: true },
   head: () => pageHead({
     title: "SIXM Server Hosting — Build Your Own GTA 6 Server",
-    description: "Explore SIXM's plans for GTA 6 (GTA VI) server hosting: build your own community, adapt a FiveM setup and discover free scripts. Hosting is not available yet.",
+    description: "SIXM server hosting for GTA 6 (GTA VI): compare plans, register your server and license, adapt a FiveM setup and discover free scripts. Public servers are not open yet.",
     path: "/server-hosting",
   }),
   component: ServerHostingPage,
@@ -22,10 +23,11 @@ export const Route = createFileRoute("/server-hosting")({
 const guideLink = "eyebrow inline-flex items-center gap-2 border-b border-primary pb-2 text-sm text-primary transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 const questions = [
-  { question: "Can I create a SIXM server today?", answer: "Not yet. The launcher is complete and multiplayer networking is in development. Public servers and launcher downloads come next, followed by own-server hosting. No release date has been announced." },
-  { question: "Can I import my FiveM server?", answer: "A FiveM import tool is in testing. It reads server.cfg and flags resources and dependencies to review. It does not guarantee automatic conversion or compatibility with every resource. Keep a backup of your current setup." },
-  { question: "What hardware and hosting provider will I need?", answer: "Final server requirements, supported server operating systems, hosting providers and setup commands have not been announced. The Windows launcher does not establish the requirements for hosting a server." },
-  { question: "Does registration give me immediate hosting access?", answer: "No. You can create and verify your SIXM account now, but registration does not unlock server creation or a launcher download. Follow official Discord announcements for access updates." },
+  { question: "Can I create a SIXM server today?", answer: "You can register a server in your dashboard and receive its license today. Running it needs the SIXM development build, which is not publicly downloadable yet. Public servers and server listings are not open, and no release date has been announced." },
+  { question: "How many players can a server hold?", answer: "SIXM RP and Free Roam support 2 to 32 seats today. Private Duo has 2 seats and Squad has 4. Larger plan limits are planned and are not available until SIXM supports bigger worlds." },
+  { question: "Can I import my FiveM server?", answer: "A FiveM import tool is in testing. It reads server.cfg and resource manifests and flags resources and dependencies to review. It does not convert or run FiveM resources automatically. Keep a backup of your current setup." },
+  { question: "What do I need to host?", answer: "You host the server yourself: from the launcher's Host Server, or as a dedicated server on Node.js 24 or newer. SIXM does not provide server hardware, and no hosting partners have been announced." },
+  { question: "Does registration give me a launcher download?", answer: "No. A SIXM account lets you register a server and get its license, but it does not unlock a launcher download or a public server listing. Follow official Discord announcements for access updates." },
 ];
 
 function ServerHostingPage() {
@@ -43,14 +45,22 @@ function ServerHostingPage() {
                 <p className="mt-6 max-w-xl text-lg text-foreground/85">Build a community, shape your gameplay and make GTA VI multiplayer your own. SIXM is developing the tools to start fresh or adapt your FiveM server.</p>
               </div>
               <div className="border border-foreground/15 bg-background p-6 shadow-[var(--shadow-glow)] sm:p-8">
-                <p className="eyebrow text-primary">Own-server hosting · Planned</p>
+                <p className="eyebrow text-primary">Own-server hosting · In testing</p>
                 <h2 className="display mt-5 text-3xl sm:text-4xl">Get ready to create.</h2>
-                <p className="mt-4 max-w-sm text-foreground/75">Register now to be one of the first to get early access. Server creation will follow public servers and launcher downloads.</p>
+                <p className="mt-4 max-w-sm text-foreground/75">Register your server in your dashboard to get its license. Public servers and launcher downloads are not open yet.</p>
                 <div className="mt-7 flex flex-wrap gap-3"><RegistrationButton /><DiscordButton size="sm" /></div>
-                <p className="mt-4 max-w-sm font-mono text-xs text-foreground/60">Registration is open. Hosting is not available yet.</p>
+                <p className="mt-4 max-w-sm font-mono text-xs text-foreground/60">Registration is open. <Link to="/servers/create" className="text-primary hover:text-foreground">Create a server</Link> once you are signed in.</p>
               </div>
             </div>
           </div>
+        </section>
+
+        <section aria-labelledby="hosting-plans" className="mx-auto max-w-7xl px-5 pt-20 sm:pt-24">
+          <div className="flex flex-wrap items-end justify-between gap-5 border-b border-border pb-8">
+            <div><p className="eyebrow text-primary">Plans</p><h2 id="hosting-plans" className="display mt-3 text-4xl sm:text-5xl">Start free. Grow later.</h2><p className="mt-4 max-w-2xl text-muted-foreground">SIXM provides the platform, licensing and management; you host the server yourself. Starter is available now. Paid plans cannot be bought yet.</p></div>
+            <Link to="/servers/create" className={`${guideLink} shrink-0`}>Create a server <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
+          </div>
+          <div className="mt-8"><PlanCards /></div>
         </section>
 
         <section aria-labelledby="hosting-paths" className="mx-auto max-w-7xl px-5 py-20 sm:py-24">

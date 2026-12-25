@@ -6,6 +6,7 @@ import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { Accounts } from "@/components/admin/Accounts";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Overview } from "@/components/admin/Overview";
+import { Plans } from "@/components/admin/Plans";
 import { TesterBuild } from "@/components/admin/TesterBuild";
 import { PageHeading } from "@/components/marketplace/MarketplaceShell";
 import { RequireAccount } from "@/components/marketplace/RequireAccount";
@@ -71,6 +72,7 @@ function Panel() {
         <Overview data={data} />
         <Accounts query={{ q: search.q ?? "", filter: search.filter ?? "all", days: search.days ?? 0, page: search.page ?? 1 }} />
         <TesterBuild />
+        <Plans />
       </div>
     </>
   );

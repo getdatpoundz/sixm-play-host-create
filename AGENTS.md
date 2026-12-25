@@ -49,4 +49,4 @@ use the editor.
 
 - Managed auth emails use the scaffolded `/lovable/email/auth/*` routes and templates in `src/lib/email-templates/`; retain all six action types and SDK verification. Email templates use literal inline brand colours and font stacks with system fallbacks because email clients do not support the site stylesheet. Why: branded mail must remain deliverable and readable without changing auth.
 
-- Dashboard and servers: UI in `src/components/dashboard/`, rules in `src/lib/servers.ts`, logic in `servers.server.ts` behind `servers.functions.ts`; detailed rules in `src/components/dashboard/AGENTS.md`. Why: plans must never promise capacity or controls the runtime lacks.
+- Dashboard/server architecture: `src/components/dashboard/AGENTS.md`. Why: scoped staff and runtime limits must stay enforced.

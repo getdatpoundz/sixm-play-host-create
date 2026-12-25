@@ -25,7 +25,7 @@ const guideLink = "eyebrow inline-flex items-center gap-2 border-b border-primar
 const questions = [
   { question: "Can I create a SIXM server today?", answer: "You can register a server in your dashboard and receive its license today. Running it needs the SIXM development build, which is not publicly downloadable yet. Public servers and server listings are not open, and no release date has been announced." },
   { question: "How many players can a server hold?", answer: "SIXM RP and Free Roam support 2 to 32 seats today. Private Duo has 2 seats and Squad has 4. Larger plan limits are planned and are not available until SIXM supports bigger worlds." },
-  { question: "Can I import my FiveM server?", answer: "A FiveM import tool is in testing. It reads server.cfg and resource manifests and flags resources and dependencies to review. It does not convert or run FiveM resources automatically. Keep a backup of your current setup." },
+  { question: "Can I import my FiveM server?", answer: "A FiveM import tool is in testing. It reads server.cfg and resource manifests in your browser and flags resources and dependencies to review. It does not convert or run FiveM resources automatically. Keep a backup of your current setup." },
   { question: "What do I need to host?", answer: "You host the server yourself: from the launcher's Host Server, or as a dedicated server on Node.js 24 or newer. SIXM does not provide server hardware, and no hosting partners have been announced." },
   { question: "Does registration give me a launcher download?", answer: "No. A SIXM account lets you register a server and get its license, but it does not unlock a launcher download or a public server listing. Follow official Discord announcements for access updates." },
 ];
@@ -81,7 +81,7 @@ function ServerHostingPage() {
               <p className="eyebrow mt-6 text-xs text-muted-foreground">02 / Bring your FiveM setup · In testing</p>
               <h3 className="display mt-3 text-4xl">A new chapter for your server.</h3>
               <p className="mt-4 max-w-lg text-lg text-muted-foreground">The import tool reads your server.cfg and flags dependencies and resources to review. Adapt your existing work without assuming every resource will run unchanged.</p>
-              <Link to="/docs" hash="fivem-import" className={`${guideLink} mt-7`}>Read about FiveM import <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
+              <Link to="/fivem-import" className={`${guideLink} mt-7`}>Check your FiveM setup <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
             </article>
           </div>
         </section>

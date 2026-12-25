@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, LogOut, Menu, PackageOpen, Plus, Server, Settings, UserRound } from "lucide-react";
+import { FolderInput, LayoutDashboard, LogOut, Menu, PackageOpen, Plus, Server, Settings, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
@@ -40,6 +40,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
         <Link to="/dashboard" activeOptions={{ exact: true }} className={item} {...close}><LayoutDashboard className="h-4 w-4" aria-hidden="true" />Dashboard</Link>
         <Link to="/dashboard/servers" className={item} {...close}><Server className="h-4 w-4" aria-hidden="true" />My Servers</Link>
         <Link to="/servers/create" className={item} {...close}><Plus className="h-4 w-4" aria-hidden="true" />Create a server</Link>
+        <Link to="/fivem-import" className={item} {...close}><FolderInput className="h-4 w-4" aria-hidden="true" />FiveM Import</Link>
         <Link to="/marketplace/dashboard" className={item} {...close}><PackageOpen className="h-4 w-4" aria-hidden="true" />Creator Dashboard</Link>
         <Link to="/account" className={item} {...close}><Settings className="h-4 w-4" aria-hidden="true" />Account Settings</Link>
       </nav>

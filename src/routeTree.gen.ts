@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as FivemImportRouteImport } from './routes/fivem-import'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServerHostingRouteImport } from './routes/server-hosting'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -59,6 +60,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FivemImportRoute = FivemImportRouteImport.update({
+  id: '/fivem-import',
+  path: '/fivem-import',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/docs': typeof DocsRoute
+  '/fivem-import': typeof FivemImportRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/docs': typeof DocsRoute
+  '/fivem-import': typeof FivemImportRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/docs': typeof DocsRoute
+  '/fivem-import': typeof FivemImportRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -262,6 +271,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/docs'
+    | '/fivem-import'
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/docs'
+    | '/fivem-import'
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/docs'
+    | '/fivem-import'
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
@@ -346,6 +358,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DocsRoute: typeof DocsRoute
+  FivemImportRoute: typeof FivemImportRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServerHostingRoute: typeof ServerHostingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -401,6 +414,13 @@ declare module '@tanstack/react-router' {
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof DocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fivem-import': {
+      id: '/fivem-import'
+      path: '/fivem-import'
+      fullPath: '/fivem-import'
+      preLoaderRoute: typeof FivemImportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -575,6 +595,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DocsRoute: DocsRoute,
+  FivemImportRoute: FivemImportRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServerHostingRoute: ServerHostingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

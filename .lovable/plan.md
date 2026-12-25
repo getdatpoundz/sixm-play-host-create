@@ -8,11 +8,11 @@ No duplicate authentication or marketplace, destructive migrations, production d
 
 ## Confirmed starting point
 
-Code inspection confirmed TanStack Start, the single root AuthProvider, shared navigation/style tokens and existing account, marketplace, tester and admin server-function boundaries. Existing routes include /account, /tester, /server-hosting, /docs, /admin and marketplace listing, publishing, editing, review and dashboard pages.
+Inspected TanStack Start, one AuthProvider, shared styles/navigation and existing account, marketplace, tester and admin functions/routes.
 
 The read-only database catalogue contains existing account, creator, script/version/download/report, Discord, invite, tester and private launcher-service tables; it does not contain the proposed server registry, membership, webshop or payment tables. Package/source inspection found no Stripe implementation. Current documentation marks hosting commands and scripting APIs as unconfirmed and names Lua 5.4 rather than the brief's Luau formats.
 
-Verify current grants, storage policies and runtime behaviour before implementation; structural inspection is not a live integration test.
+Verify grants, storage policies and runtime behaviour before implementation.
 
 ## Decisions and dependencies
 

@@ -10,9 +10,9 @@ Preserve the homepage composition, supplied imagery, logo, typography, existing 
 
 The inspected code uses TanStack Start, a single root AuthProvider, shared navigation and stylesheet tokens, and server-function boundaries for account, marketplace, tester and admin operations. The existing marketplace has approved public listings, creator submissions, version review, a downloaded library and reports. Existing routes include /account, /tester, /server-hosting, /docs, /admin and the marketplace routes.
 
-A read-only database catalogue inspection found the existing public account, creator, script, moderation, Discord, invite and tester tables, plus private launcher-service tables. It did not find the proposed server registry, membership, webshop or payment tables. The inspected package list and source search did not show Stripe integration code. Current hosting and scripting documentation marks hosting commands and public scripting API signatures as unconfirmed; it describes Lua 5.4 rather than the requested Luau formats.
+The read-only catalogue found account, creator, script, Discord, invite, tester and private launcher tables, but no server registry, membership, webshop or payment tables. Package/source inspection found no Stripe code. Hosting/API documentation is unconfirmed and names Lua 5.4, not the requested Luau.
 
-These checks establish structure, not a successful live integration or permission audit. Verify existing grants, policies, storage rules and affected behaviours before implementation.
+Verify grants, policies, storage rules and affected behaviours before implementation; the catalogue checks do not prove live integrations work.
 
 ## Dependencies to resolve
 
@@ -78,13 +78,12 @@ Acceptance: unsupported conversion fails safely, generated APIs are validated ag
 
 ## Technical details
 
-- Keep TanStack routes, existing AuthProvider and token-based design. New dashboard UI lives in focused modules; pure rules, server-only logic and authenticated server functions remain separated using the existing pattern. External APIs/webhooks use verified server handlers under /api/public/.
-- Use Lovable Cloud and additive migrations via the ordinary migration tool. Add nullable/defaulted columns to existing entities where the new data has the same access rules; separate concepts and access scopes get related tables. Never rewrite existing migration history or broaden private profile/avatar policies.
-- Stage schema by phase: plans/servers/licenses/memberships/partners; agent sessions/heartbeats/staff/invitations/commands/logs/resources/favorites; sellers/shops/products/orders/payment events/deliveries/purchases/entitlements; import/generation jobs and analytics. Avoid creating every speculative table up front.
-- Enable RLS with owner/staff-scoped policies, explicit grants, indexed foreign keys and user/server equality filters. Keep sensitive verifiers, payment events and credentials server-only. Public discovery/creator views expose only approved public fields. Preserve case-insensitive account-name lookup and existing format constraints.
-- Use short-lived server credentials, hashed license verifiers, redacted logs, bounded ingestion/retention and replay-safe identifiers. No tokens, full licenses or private downloads in logs. Prefer actions/heartbeats/events over frequent polling or scheduled scans.
-- Long-lived agent sockets and compute-heavy archive/conversion work require a verified supported execution facility before promising them; TanStack server handlers must fit the Cloudflare Worker runtime. Persist job state in Cloud tables; do not rely on process memory.
-- SIXM Studio uses @lovable.dev/ai-gateway server-side with the resolved default model, SDK-generated contracts and streamed results. No bare external AI proxy. Public media stays in approved asset/storage locations; private resources remain access controlled.
+- Use existing TanStack routes, one AuthProvider, shared style tokens and focused dashboard modules. Separate pure rules, server-only logic and authenticated server functions. External APIs/webhooks use caller-verified /api/public/ handlers.
+- Lovable Cloud changes are additive migrations through the ordinary tool. Add columns for values belonging to existing entities with identical access rules; use separate tables for separate concepts/access scopes. Preserve migration history and private profile/avatar policies.
+- Stage tables by phase: plans/servers/licenses/memberships/partners; agent sessions/heartbeats/staff/commands/logs/resources/favorites; sellers/shops/orders/events/deliveries/purchases/entitlements; import/generation jobs and analytics. Avoid speculative tables.
+- Enable indexed owner/staff RLS with explicit grants. Credentials/verifiers/payment events stay private. Public views expose only approved fields; never log secrets or private downloads. Preserve current account-name validation.
+- Bound ingestion, retention and queues; prefer events over polling. Persist jobs in Cloud, not process memory. Verify a supported execution facility for sockets and heavy archive work within Cloudflare Worker limits.
+- Studio uses @lovable.dev/ai-gateway server-side with resolved models, generated SDK contracts and streaming. No bare external AI proxy. Require human review before deployment.
 
 ## Verification and delivery
 

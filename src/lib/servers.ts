@@ -239,3 +239,12 @@ export function seatLine(server: Pick<PublicServer, "players" | "reserved" | "ca
 export function maskedLicense(hint: string | null): string {
   return hint ? `${LICENSE_PREFIX}${"•".repeat(12)}${hint}` : "No license issued";
 }
+
+export const serverMetricsSchema = z.object({ samples: z.array(z.object({
+  at: z.string().datetime({ offset: true }),
+  reports: z.number().int().min(1).max(12),
+  averagePlayers: z.number().min(0).max(32),
+  peakPlayers: z.number().int().min(0).max(32),
+  averageReserved: z.number().min(0).max(32),
+  averageTick: z.number().min(1).max(240).nullable(),
+})).max(169) });

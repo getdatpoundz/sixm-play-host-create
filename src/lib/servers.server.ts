@@ -10,6 +10,7 @@ import {
   newServerSchema,
   planEditSchema,
   serverDetailsSchema,
+  serverMetricsSchema,
   type DashboardData,
   type ManageData,
   type Plan,
@@ -463,4 +464,13 @@ export async function setFavourite(caller: Caller, input: { serverId: string; on
   if ((existing.count ?? 0) >= MAX_FAVOURITES) return fail("You can save up to 100 servers.");
   const { error } = await supabaseAdmin.from("server_favourites").upsert({ account_id: caller.userId, server_id: input.serverId });
   return error ? fail("That server could not be saved.") : { ok: true };
+}
+
+/** Aggregates only, scoped again in the database. No player identifiers or public statistics endpoint. */
+export async function getMetrics(caller: Caller, id: string) {
+  if (!(await access(caller, id))?.includes("activity")) return null;
+  const { data, error } = await supabaseAdmin.rpc("server_metrics", { _actor: caller.userId, _server: id });
+  if (error) throw new Error("Statistics could not load");
+  if (data === null) return null;
+  return serverMetricsSchema.parse(data);
 }

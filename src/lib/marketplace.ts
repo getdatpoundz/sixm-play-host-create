@@ -141,6 +141,8 @@ export type ScriptCardData = {
   downloads: number;
   publishedAt: string | null;
   creator: string;
+  /** Explicit team designation; review alone never grants this. */
+  official?: boolean;
 };
 
 export type VersionData = {

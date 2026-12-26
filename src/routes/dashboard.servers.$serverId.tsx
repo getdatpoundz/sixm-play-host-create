@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 
 import { LoadingPanel, Notice } from "@/components/account/Fields";
+import { AnalyticsPanel } from "@/components/dashboard/AnalyticsPanel";
 import { DashboardHeading } from "@/components/dashboard/DashboardShell";
 import {
   AGENT_REASON,
@@ -27,6 +28,7 @@ const TABS = [
   ["settings", "Settings"],
   ["license", "License"],
   ["activity", "Activity"],
+  ["statistics", "Statistics"],
   ["console", "Console"],
   ["files", "Files"],
 ] as const;
@@ -92,6 +94,7 @@ function ServerPage() {
         {current === "staff" ? <StaffPanel data={data} /> : null}
         {current === "settings" ? <SettingsPanel data={data} /> : null}
         {current === "license" ? <LicensePanel data={data} /> : null}
+        {current === "statistics" ? <AnalyticsPanel serverId={serverId} /> : null}
         {current === "activity" ? <ActivityPanel data={data} /> : null}
         {current === "resources" ? <UnavailablePanel title="Resources">The SIXM RP server has no resource loader or manifest format yet, so scripts, maps and vehicles cannot be installed or managed from here. Marketplace downloads stay in your script library.</UnavailablePanel> : null}
         {current === "console" ? <UnavailablePanel title="Console">{AGENT_REASON} There is no live console or log stream to show.</UnavailablePanel> : null}

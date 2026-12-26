@@ -9,4 +9,6 @@ Approved plan: .lovable/plan/sixm-ecosystem-expansion-2026-12-25.md. Owner publi
 - [ ] Phase 2 external verification: connect a real agent maintained by the runtime team and exercise signed-in owner/staff pages (waits on runtime agent support and owner sign-in)
 - [ ] Phase 3: test billing, webshops, paid marketplace (waits on business country; checked 25 Dec: built-in payments cover subscriptions in test mode, seller payouts/commission splits are not documented)
 - [x] Phase 4.1: FiveM import check at /fivem-import (in-browser report; no conversion)
-- [ ] Phase 4 rest: Studio preview, analytics from agent events; Core listings wait on genuine packages, partner links on real partners
+- [x] Phase 4.2: official SIXM Marketplace section, secure designation of an admin’s own team packages, private sampled agent statistics; 29 focused + 124 server/agent database checks, desktop/mobile Marketplace and signed-out guards verified
+- [ ] Phase 4.2 external verification: genuine official ZIP from the owner; signed-in admin designation and owner/staff statistics with a real runtime agent (waits on owner packages/sign-in and runtime agent support)
+- [ ] Phase 4 rest: Studio preview; Core listings wait on genuine packages, partner links on real partners

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { DownloadAction } from "@/components/marketplace/DownloadAction";
 import { MarketplaceShell, PageHeading } from "@/components/marketplace/MarketplaceShell";
+import { OfficialManager } from "@/components/marketplace/OfficialManager";
 import { RequireAccount } from "@/components/marketplace/RequireAccount";
 import { dangerButton, fieldClass, outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,6 +33,7 @@ function ReviewPage() {
         Scripts become visible in the marketplace only after you approve them here.
       </PageHeading>
       <RequireAccount reason="Sign in with a SIXM admin account to review scripts.">
+        <OfficialManager />
         <Queue />
       </RequireAccount>
     </MarketplaceShell>

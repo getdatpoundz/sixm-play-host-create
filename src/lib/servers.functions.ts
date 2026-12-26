@@ -70,3 +70,8 @@ export const savePlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.record(z.string(), z.unknown()).parse(data))
   .handler(({ data, context }) => servers.savePlan(context, data));
+
+export const getMetrics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.strictObject({ id: z.string().uuid() }).parse(data))
+  .handler(({ data, context }) => servers.getMetrics(context, data.id));

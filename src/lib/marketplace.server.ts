@@ -86,7 +86,7 @@ function toVersions(rows: VersionRow[] | null | undefined): VersionData[] {
 
 // ---------- Public reads ----------
 
-export async function listScripts(input: { q: string; category: string; page: number }): Promise<{
+export async function listScripts(input: { q: string; category: string; page: number; official?: boolean | undefined }): Promise<{
   items: ScriptCardData[];
   total: number;
   page: number;
@@ -94,10 +94,11 @@ export async function listScripts(input: { q: string; category: string; page: nu
   const page = Math.max(1, Math.min(500, Math.floor(input.page) || 1));
   let query = publicClient()
     .from("scripts")
-    .select("id, slug, title, summary, category, download_count, published_at, creators(display_name)", {
+    .select("id, slug, title, summary, category, download_count, published_at, is_official, creators(display_name)", {
       count: "exact",
     })
-    .eq("status", "approved");
+    .eq("status", "approved")
+    .eq("is_official", input.official ?? false);
   if (isCategory(input.category)) query = query.eq("category", input.category);
   const q = cleanSearch(input.q);
   if (q) query = query.or(`title.ilike.%${q}%,summary.ilike.%${q}%`);
@@ -124,6 +125,7 @@ export async function listScripts(input: { q: string; category: string; page: nu
       downloads: row.download_count,
       publishedAt: row.published_at,
       creator: row.creators?.display_name ?? "Unknown creator",
+      official: row.is_official,
     })),
   };
 }
@@ -132,7 +134,7 @@ export async function getScript(slug: string): Promise<ScriptDetail | null> {
   const { data, error } = await publicClient()
     .from("scripts")
     .select(
-      `id, slug, title, summary, description, install_guide, category, download_count, published_at, creators(display_name), script_versions(${VERSION_COLUMNS})`,
+      `id, slug, title, summary, description, install_guide, category, download_count, published_at, is_official, creators(display_name), script_versions(${VERSION_COLUMNS})`,
     )
     .eq("slug", slug)
     .eq("status", "approved")
@@ -153,6 +155,7 @@ export async function getScript(slug: string): Promise<ScriptDetail | null> {
     downloads: data.download_count,
     publishedAt: data.published_at,
     creator: data.creators?.display_name ?? "Unknown creator",
+    official: data.is_official,
     versions: toVersions(data.script_versions).filter((version) => version.status === "approved"),
   };
 }
@@ -685,4 +688,19 @@ export async function resolveReport(caller: Caller, input: { reportId: string })
     .update({ status: "resolved", resolved_at: new Date().toISOString() })
     .eq("id", input.reportId);
   return error ? fail("The report could not be updated. Try again.") : { ok: true };
+}
+
+/** Explicit designation for the admin's own genuine team packages; it never approves a release. */
+export async function setOfficial(caller: Caller, input: { scriptId: string; official: boolean }): Promise<ActionResult> {
+  if (!(await isAdmin(caller))) return fail(NOT_ADMIN);
+  const { data, error } = await supabaseAdmin.rpc("script_official_set", { _actor: caller.userId, _script: input.scriptId, _official: input.official });
+  if (error) return fail("The designation could not be saved. Try again.");
+  return data === true ? { ok: true } : fail("Only your own SIXM team uploads can be designated here.");
+}
+
+export async function getOfficialCandidates(caller: Caller) {
+  if (!(await isAdmin(caller))) return null;
+  const { data, error } = await caller.supabase.from("scripts").select("id, title, status, is_official").eq("creator_id", caller.userId).order("created_at", { ascending: false }).order("id").limit(100);
+  if (error) throw new Error("Could not load team uploads");
+  return (data ?? []).map(row => ({ id: row.id, title: row.title, status: row.status, official: row.is_official }));
 }

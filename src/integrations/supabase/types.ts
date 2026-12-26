@@ -380,6 +380,7 @@ export type Database = {
           download_count: number
           id: string
           install_guide: string
+          is_official: boolean
           published_at: string | null
           review_note: string | null
           slug: string
@@ -397,6 +398,7 @@ export type Database = {
           download_count?: number
           id?: string
           install_guide?: string
+          is_official?: boolean
           published_at?: string | null
           review_note?: string | null
           slug: string
@@ -413,6 +415,7 @@ export type Database = {
           download_count?: number
           id?: string
           install_guide?: string
+          is_official?: boolean
           published_at?: string | null
           review_note?: string | null
           slug?: string
@@ -618,6 +621,42 @@ export type Database = {
             foreignKeyName: "server_licenses_server_id_fkey"
             columns: ["server_id"]
             isOneToOne: true
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_metric_samples: {
+        Row: {
+          active_players: number
+          capacity: number
+          reserved_seats: number
+          sampled_at: string
+          server_id: string
+          tick_rate: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          active_players: number
+          capacity: number
+          reserved_seats: number
+          sampled_at: string
+          server_id: string
+          tick_rate?: number | null
+        }
+        Update: {
+          active_players?: number
+          capacity?: number
+          reserved_seats?: number
+          sampled_at?: string
+          server_id?: string
+          tick_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_metric_samples_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
             referencedRelation: "servers"
             referencedColumns: ["id"]
           },
@@ -1062,6 +1101,10 @@ export type Database = {
         Args: { _script_id: string; _user_id: string; _version: string }
         Returns: undefined
       }
+      script_official_set: {
+        Args: { _actor: string; _official: boolean; _script: string }
+        Returns: boolean
+      }
       server_access: {
         Args: { _account: string; _server: string }
         Returns: string[]
@@ -1142,6 +1185,10 @@ export type Database = {
           _server: string
         }
         Returns: undefined
+      }
+      server_metrics: {
+        Args: { _actor: string; _server: string }
+        Returns: Json
       }
       server_mode_max: { Args: { _mode: string }; Returns: number }
       server_online: { Args: { _server: string }; Returns: boolean }

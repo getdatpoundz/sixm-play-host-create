@@ -15,10 +15,11 @@ export function ScriptCard({ script }: { script: ScriptCardData }) {
         <span className="eyebrow text-xs text-primary">{script.category}</span>
         <span className="eyebrow border border-foreground/30 px-2 py-0.5 text-xs text-foreground/80">Free</span>
       </div>
+      {script.official ? <span className="eyebrow mt-4 text-xs text-primary">Official SIXM</span> : null}
       <h3 className="display mt-4 text-3xl break-words">{script.title}</h3>
       <p className="mt-3 flex-1 text-sm text-muted-foreground">{script.summary}</p>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm">
-        <span className="min-w-0 truncate text-foreground/80">by {script.creator}</span>
+        <span className="min-w-0 truncate text-foreground/80">by {script.official ? "SIXM" : script.creator}</span>
         <span className="inline-flex shrink-0 items-center gap-3 font-mono text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <Download className="h-3.5 w-3.5" aria-hidden="true" />

@@ -89,10 +89,10 @@ function ScriptPage() {
       </Link>
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
         <article className="min-w-0">
-          <p className="eyebrow text-xs text-primary">{script.category}</p>
+          <p className="eyebrow text-xs text-primary">{script.category}{script.official ? " · Official SIXM" : " · Community script"}</p>
           <h1 className="display mt-3 text-5xl break-words sm:text-6xl">{script.title}</h1>
           <p className="mt-4 text-lg text-foreground/85">{script.summary}</p>
-          <p className="mt-3 text-sm text-muted-foreground">by {script.creator}</p>
+          <p className="mt-3 text-sm text-muted-foreground">by {script.official ? "SIXM" : script.creator}</p>
 
           <section aria-labelledby="about-script" className="mt-10 border-t border-border pt-8">
             <h2 id="about-script" className="display text-3xl">

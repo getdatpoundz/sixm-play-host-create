@@ -24,7 +24,7 @@ const versionInput = {
 
 // Public reads: approved scripts only.
 export const listScripts = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ q: text(200), category: text(40), page: z.number() }).parse(data))
+  .inputValidator((data) => z.object({ q: text(200), category: text(40), page: z.number(), official: z.boolean().optional() }).parse(data))
   .handler(({ data }) => marketplace.listScripts(data));
 
 export const getScript = createServerFn({ method: "GET" })
@@ -90,3 +90,12 @@ export const resolveReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ reportId: id }).parse(data))
   .handler(({ data, context }) => marketplace.resolveReport(context, data));
+
+export const getOfficialCandidates = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => marketplace.getOfficialCandidates(context));
+
+export const setOfficial = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.strictObject({ scriptId: id, official: z.boolean() }).parse(data))
+  .handler(({ data, context }) => marketplace.setOfficial(context, data));

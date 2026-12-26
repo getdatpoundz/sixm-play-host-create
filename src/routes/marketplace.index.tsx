@@ -21,9 +21,10 @@ const searchSchema = z.object({
   q: z.string().default("").catch(""),
   category: z.string().default("").catch(""),
   page: z.number().int().default(1).catch(1),
+  officialPage: z.number().int().default(1).catch(1),
 });
 
-type Filters = { q: string; category: string; page: number };
+type Filters = { q: string; category: string; page: number; official?: boolean };
 
 const listOptions = (filters: Filters) =>
   queryOptions({
@@ -34,9 +35,12 @@ const listOptions = (filters: Filters) =>
 export const Route = createFileRoute("/marketplace/")({
   staticData: { sitemap: true },
   validateSearch: searchSchema,
-  search: { middlewares: [stripSearchParams({ q: "", category: "", page: 1 })] },
-  loaderDeps: ({ search }) => ({ q: search.q, category: search.category, page: search.page }),
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(listOptions(deps)),
+  search: { middlewares: [stripSearchParams({ q: "", category: "", page: 1, officialPage: 1 })] },
+  loaderDeps: ({ search }) => ({ q: search.q, category: search.category, page: search.page, officialPage: search.officialPage }),
+  loader: ({ context, deps }) => Promise.all([
+    context.queryClient.ensureQueryData(listOptions({ q: deps.q, category: deps.category, page: deps.page })),
+    context.queryClient.ensureQueryData(listOptions({ q: deps.q, category: deps.category, page: deps.officialPage, official: true })),
+  ]),
   head: () => pageHead({ title, description, path: "/marketplace" }),
   errorComponent: MarketplaceError,
   notFoundComponent: () => (
@@ -76,6 +80,7 @@ function MarketplacePage() {
   const navigate = Route.useNavigate();
   const category = isCategory(search.category) ? search.category : "";
   const { data } = useSuspenseQuery(listOptions({ q: search.q, category: search.category, page: search.page }));
+  const { data: official } = useSuspenseQuery(listOptions({ q: search.q, category: search.category, page: search.officialPage, official: true }));
   const [text, setText] = useState(search.q);
   useEffect(() => setText(search.q), [search.q]);
 
@@ -84,15 +89,14 @@ function MarketplacePage() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    void navigate({ to: ".", search: (prev) => ({ ...prev, q: text.trim(), page: 1 }) });
+    void navigate({ to: ".", search: (prev) => ({ ...prev, q: text.trim(), page: 1, officialPage: 1 }) });
   }
 
   return (
     <MarketplaceShell>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <PageHeading eyebrow="Script Marketplace" title="Scripts for your server.">
-          Custom scripts made by the community, free to download and reviewed by SIXM before they are
-          listed.
+          Official SIXM releases and community creations, free to download and reviewed before listing.
         </PageHeading>
         <Link to="/marketplace/publish" className={primaryButton}>
           Publish a script
@@ -120,7 +124,7 @@ function MarketplacePage() {
         <Link
           from={Route.fullPath}
           to="."
-          search={(prev) => ({ ...prev, category: "", page: 1 })}
+          search={(prev) => ({ ...prev, category: "", page: 1, officialPage: 1 })}
           className={cn(chip, category === "" ? "border-primary bg-primary text-primary-foreground" : "border-foreground/30 text-foreground/80 hover:border-foreground")}
         >
           All
@@ -130,7 +134,7 @@ function MarketplacePage() {
             key={item}
             from={Route.fullPath}
             to="."
-            search={(prev) => ({ ...prev, category: item, page: 1 })}
+            search={(prev) => ({ ...prev, category: item, page: 1, officialPage: 1 })}
             className={cn(chip, category === item ? "border-primary bg-primary text-primary-foreground" : "border-foreground/30 text-foreground/80 hover:border-foreground")}
           >
             {item}
@@ -138,6 +142,23 @@ function MarketplacePage() {
         ))}
       </nav>
 
+      <section aria-labelledby="official-scripts" className="mt-10 border border-primary bg-surface p-6 sm:p-8">
+        <p className="eyebrow text-xs text-primary">From the SIXM team</p>
+        <h2 id="official-scripts" className="display mt-2 text-4xl sm:text-5xl">Official SIXM scripts</h2>
+        <p className="mt-3 max-w-2xl text-muted-foreground">Released by us, not by the community. Approval is separate from runtime compatibility; always check the release instructions.</p>
+        {official.items.length ? <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{official.items.map(script => <li key={script.id}><ScriptCard script={script} /></li>)}</ul> : <p className="mt-6 border-t border-border pt-5 text-muted-foreground">{filtered ? "No official releases match these filters." : "No official SIXM scripts have been released here yet. Genuine team releases will appear here once approved."}</p>}
+        {official.total > PAGE_SIZE ? <nav aria-label="Official pages" className="mt-6 flex flex-wrap items-center gap-4">
+          <Link from={Route.fullPath} to="." search={prev => ({ ...prev, officialPage: Math.max(1, official.page - 1) })} disabled={official.page <= 1} className={outlineButton}>Previous official releases</Link>
+          <span className="font-mono text-xs">Page {official.page} of {Math.ceil(official.total / PAGE_SIZE)}</span>
+          <Link from={Route.fullPath} to="." search={prev => ({ ...prev, officialPage: official.page + 1 })} disabled={official.page >= Math.ceil(official.total / PAGE_SIZE)} className={outlineButton}>Next official releases</Link>
+        </nav> : null}
+      </section>
+
+      <div className="mt-12 border-t border-border pt-8">
+        <p className="eyebrow text-xs text-primary">Made by the community</p>
+        <h2 className="display mt-2 text-4xl">Community scripts</h2>
+        <p className="mt-3 text-muted-foreground">Independent creators, reviewed by SIXM. A reviewed script is not an official SIXM release.</p>
+      </div>
       {data.items.length ? (
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.items.map((script) => (

@@ -1226,6 +1226,10 @@ export type Database = {
         }
         Returns: Json
       }
+      sixm_rp_link: {
+        Args: { p_action: string; p_payload: string; p_room: string }
+        Returns: Json
+      }
       sixm_server_ticket: { Args: { p_server: string }; Returns: string }
       sixm_turn_gate: { Args: Record<PropertyKey, never>; Returns: Json }
       sixm_windows_update: { Args: Record<PropertyKey, never>; Returns: Json }

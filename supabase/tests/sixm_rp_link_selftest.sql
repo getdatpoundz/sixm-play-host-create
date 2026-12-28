@@ -1,6 +1,5 @@
 -- Rollback-only self-test for public.sixm_rp_link. Synthetic accounts, friendships and payloads only.
--- The real admin role is never changed: after proving that a second admin closes the feature, the private
--- admin lookup is narrowed to the synthetic accounts inside this transaction, which never commits.
+-- No real account, role or friendship is changed: synthetic hosts are listed only inside this transaction, which never commits.
 -- Every write here is rolled back.
 -- Run it as a migration; it must fail with SIXM_RP_LINK_SELFTEST ... fail=0.
 do $t$
@@ -36,21 +35,15 @@ begin
     (least(h, a), greatest(h, a), a, 'accepted', now()), (least(h, b), greatest(h, b), h, 'accepted', now()),
     (least(h, p), greatest(h, p), p, 'pending', null), (least(a, s), greatest(a, s), s, 'accepted', now());
 
-  -- exactly one admin, with the real lookup
-  insert into t(name, ok, got) values ('live project: exactly one admin, active', sixm_private.rp_link_admin() is not null, '');
-  insert into public.user_roles (user_id, role) values (h, 'admin');
-  r := pg_temp.rpc(h, 'open'); r2 := pg_temp.rpc(a, 'status');
-  insert into t(name, ok, got) values ('two admins: fails closed for host and friend', sixm_private.rp_link_admin() is null and r = denied and r2 = denied, r::text || r2::text);
-  insert into t(name, ok, got) values ('installed lookup counts all admins', pg_get_functiondef('sixm_private.rp_link_admin()'::regprocedure) ~ 'cardinality\(a\.ids\) = 1', '');
-
-  -- same rule, seen only over the synthetic accounts, for the rest of this transaction
-  execute format($f$
-    create or replace function sixm_private.rp_link_admin() returns uuid language sql stable set search_path = '' as $b$
-      select a.ids[1] from (select pg_catalog.array_agg(distinct r.user_id) as ids from public.user_roles r
-        where r.role = 'admin'::public.app_role and r.user_id = any(%L::uuid[])) a
-      where pg_catalog.cardinality(a.ids) = 1 and sixm_private.account_active(a.ids[1]);
-    $b$ $f$, ids);
+  -- installed host list: counts only, never ids
+  insert into t(name, ok, got) values ('installed: exactly two hosts, both active admins',
+    (select count(*) = 2 and bool_and(sixm_private.rp_link_may_host(user_id)) from sixm_private.rp_link_eligible), '');
+  insert into t(name, ok, got) values ('no name is read at run time', not exists (select 1 from pg_proc where pronamespace = 'sixm_private'::regnamespace and proname like 'rp\_link\_%' and prosrc ~* 'display_name|getdat|profiles'), '');
   delete from sixm_private.rp_link_host where true;
+  insert into public.user_roles (user_id, role) values (h, 'admin'), (h2, 'admin'), (s, 'admin');
+  r := pg_temp.rpc(h, 'open'); r2 := pg_temp.rpc(h, 'status');
+  insert into t(name, ok, got) values ('admin who is not listed: denied', r = denied and r2 = denied, r::text || r2::text);
+  insert into sixm_private.rp_link_eligible (user_id) values (h), (h2);
 
   -- who may call
   v_ok := false;
@@ -255,17 +248,100 @@ begin
   insert into t(name, ok, got) values ('banned admin: denied, session gone', r = denied and r2 = denied and not exists (select 1 from sixm_private.rp_link_host), r::text || r2::text);
   update auth.users set banned_until = null where id = h;
 
-  -- admin role changes while online
-  hr := pg_temp.rpc(h, 'open') ->> 'room';
-  insert into public.user_roles (user_id, role) values (h2, 'admin');
-  r := pg_temp.rpc(h, 'poll', hr); r2 := pg_temp.rpc(b, 'status'); r3 := pg_temp.rpc(h2, 'open');
-  insert into t(name, ok, got) values ('second admin appears: everyone denied, lease dropped', r = denied and r2 = denied and r3 = denied and not exists (select 1 from sixm_private.rp_link_host), r::text || r2::text || r3::text);
-  delete from public.user_roles where user_id = h2;
+  -- admin role lost while online
   hr := pg_temp.rpc(h, 'open') ->> 'room';
   delete from public.user_roles where user_id = h;
   r := pg_temp.rpc(h, 'poll', hr); r2 := pg_temp.rpc(b, 'knock', '', offer2);
-  insert into t(name, ok, got) values ('no admin: everyone denied, lease dropped', r = denied and r2 = denied and not exists (select 1 from sixm_private.rp_link_host), r::text || r2::text);
+  insert into t(name, ok, got) values ('host loses admin: denied, lease dropped', r = denied and r2 = denied and not exists (select 1 from sixm_private.rp_link_host), r::text || r2::text);
   insert into public.user_roles (user_id, role) values (h, 'admin');
+
+  -- two eligible hosts, both directions: x hosts, y is the other admin
+  for i in 1..2 loop
+    declare
+      x uuid := case i when 1 then h else h2 end; y uuid := case i when 1 then h2 else h end;
+      d text := case i when 1 then 'first hosts: ' else 'second hosts: ' end;
+      host_idle constant jsonb := '{"state":"host","online":false,"busy":false}';
+    begin
+      delete from sixm_private.rp_link_rate where user_id = any(ids);
+      delete from sixm_private.rp_link_host where true;
+      delete from sixm_private.friendships where user_low = least(h, h2) and user_high = greatest(h, h2);
+      r := pg_temp.rpc(x, 'status'); r2 := pg_temp.rpc(y, 'status');
+      insert into t(name, ok, got) values (d || 'idle, both admins are hosts', r = host_idle and r2 = host_idle, r::text || r2::text);
+      r := pg_temp.rpc(y, 'knock', '', offer); r2 := pg_temp.rpc(y, 'wait', gen_random_uuid()::text);
+      insert into t(name, ok, got) values (d || 'idle, admins who are not friends cannot act as guest', r = denied and r2 = denied, r::text || r2::text);
+      hr := pg_temp.rpc(x, 'open') ->> 'room';
+
+      -- other admin without a friendship, then with a pending one
+      for n in 1..2 loop
+        v_ok := true; res := '';
+        foreach act in array array['status', 'open', 'poll', 'knock', 'answer', 'wait', 'keep', 'close', 'nonsense'] loop
+          r := pg_temp.rpc(y, act, case when act in ('poll', 'answer', 'wait', 'keep', 'close') then hr else '' end, case when act in ('knock', 'answer') then offer else '' end);
+          v_ok := v_ok and r = denied; res := res || act || r::text;
+        end loop;
+        insert into t(name, ok, got) values (d || (array['no', 'pending'])[n] || ' friendship, other admin denied everywhere', v_ok and (select count(*) = 1 and bool_and(host_id = x and room::text = hr) from sixm_private.rp_link_host), res);
+        if n = 1 then
+          insert into sixm_private.friendships (user_low, user_high, requested_by, status) values (least(h, h2), greatest(h, h2), y, 'pending');
+        end if;
+      end loop;
+      update sixm_private.friendships set status = 'accepted', accepted_at = now() where user_low = least(h, h2) and user_high = greatest(h, h2);
+      delete from sixm_private.rp_link_rate where user_id = any(ids);
+
+      r := pg_temp.rpc(y, 'status'); r2 := pg_temp.rpc(x, 'status');
+      insert into t(name, ok, got) values (d || 'other admin is a guest, owner stays host', r = '{"state":"guest","online":true,"busy":false}' and r2 = '{"state":"host","online":true,"busy":false}', r::text || r2::text);
+      r := pg_temp.rpc(y, 'open'); r2 := pg_temp.rpc(y, 'poll', hr); r3 := pg_temp.rpc(y, 'close', hr);
+      insert into t(name, ok, got) values (d || 'other admin cannot take over, poll or close the lease', r = busy and r2 = invalid and r3 = invalid and (select count(*) = 1 and bool_and(host_id = x and room::text = hr) from sixm_private.rp_link_host), r::text || r2::text || r3::text);
+
+      -- a friend's seat is not the other admin's to answer, read or close
+      if i = 1 then
+        gr := pg_temp.rpc(b, 'knock', '', offer2) ->> 'room';
+        r := pg_temp.rpc(y, 'answer', gr, answer); r2 := pg_temp.rpc(y, 'wait', gr); r3 := pg_temp.rpc(y, 'close', gr);
+        insert into t(name, ok, got) values (d || 'other admin cannot answer, read or close a guest seat', gr is not null and r = invalid and r2 = invalid and r3 = invalid and (select answered_at is null and guest_id = b from sixm_private.rp_link_guest), r::text || r2::text || r3::text);
+        r := pg_temp.rpc(y, 'knock', '', offer);
+        insert into t(name, ok, got) values (d || 'seat taken, other admin gets busy', r = busy, r::text);
+        perform pg_temp.rpc(b, 'close', gr);
+      else
+        r := pg_temp.rpc(b, 'status'); r2 := pg_temp.rpc(b, 'knock', '', offer2);
+        insert into t(name, ok, got) values (d || 'friend of only the idle admin is denied', r = denied and r2 = denied and not exists (select 1 from sixm_private.rp_link_guest), r::text || r2::text);
+      end if;
+
+      -- full connection with the other admin as guest
+      gr := pg_temp.rpc(y, 'knock', '', offer) ->> 'room';
+      r := pg_temp.rpc(y, 'answer', gr, answer);
+      insert into t(name, ok, got) values (d || 'admin guest cannot answer itself', r = invalid, r::text);
+      r := pg_temp.rpc(x, 'poll', hr); r2 := pg_temp.rpc(x, 'answer', gr, answer); r3 := pg_temp.rpc(y, 'wait', gr);
+      insert into t(name, ok, got) values (d || 'offer, answer and wait work for the admin guest', r = jsonb_build_object('state', 'offer', 'room', gr, 'peer', y, 'payload', offer) and r2 = '{"state":"sent"}' and r3 = jsonb_build_object('state', 'answer', 'payload', answer), r::text || r2::text || r3::text);
+      r := pg_temp.rpc(y, 'keep', gr); r2 := pg_temp.rpc(x, 'poll', hr);
+      insert into t(name, ok, got) values (d || 'both connected', r = '{"state":"connected"}' and r2 = jsonb_build_object('state', 'connected', 'room', gr, 'peer', y), r::text || r2::text);
+
+      -- unfriended while connected
+      delete from sixm_private.friendships where user_low = least(h, h2) and user_high = greatest(h, h2);
+      r := pg_temp.rpc(y, 'keep', gr); r2 := pg_temp.rpc(x, 'poll', hr); r3 := pg_temp.rpc(y, 'open');
+      insert into t(name, ok, got) values (d || 'unfriended admin guest: denied, seat freed, host stays', r = denied and r2 = waiting and r3 = denied, r::text || r2::text || r3::text);
+      insert into sixm_private.friendships (user_low, user_high, requested_by, status, accepted_at) values (least(h, h2), greatest(h, h2), y, 'accepted', now());
+
+      -- handover: close, expiry and lost role
+      delete from sixm_private.rp_link_rate where user_id = any(ids);
+      gr := pg_temp.rpc(y, 'knock', '', offer) ->> 'room';
+      r := pg_temp.rpc(x, 'close', hr); r2 := pg_temp.rpc(y, 'wait', gr); r3 := pg_temp.rpc(y, 'knock', '', offer);
+      insert into t(name, ok, got) values (d || 'closed: admin guest hears offline', r = closed and r2 = offline and r3 = offline, r::text || r2::text || r3::text);
+      r := pg_temp.rpc(y, 'status'); r2 := pg_temp.rpc(y, 'open'); hr2 := r2 ->> 'room'; r3 := pg_temp.rpc(x, 'status');
+      insert into t(name, ok, got) values (d || 'handover after close', r = host_idle and r2 ->> 'state' = 'open' and r3 = '{"state":"guest","online":true,"busy":false}', r::text || r2::text || r3::text);
+      r := pg_temp.rpc(x, 'poll', hr); r2 := pg_temp.rpc(x, 'close', hr); r3 := pg_temp.rpc(x, 'open');
+      insert into t(name, ok, got) values (d || 'old host''s stale id cannot touch the new lease', r = invalid and r2 = invalid and r3 = busy and (select host_id = y and room::text = hr2 from sixm_private.rp_link_host), r::text || r2::text || r3::text);
+      update sixm_private.rp_link_host set expires_at = clock_timestamp();
+      r := pg_temp.rpc(x, 'open'); hr := r ->> 'room'; r2 := pg_temp.rpc(y, 'poll', hr2);
+      insert into t(name, ok, got) values (d || 'handover after expiry, expired host cannot return', r ->> 'state' = 'open' and r2 = invalid and (select host_id = x from sixm_private.rp_link_host), r::text || r2::text);
+      gr := pg_temp.rpc(y, 'knock', '', offer) ->> 'room';
+      delete from public.user_roles where user_id = x;
+      r := pg_temp.rpc(y, 'wait', gr); r2 := pg_temp.rpc(y, 'open'); hr2 := r2 ->> 'room'; r3 := pg_temp.rpc(x, 'status');
+      insert into t(name, ok, got) values (d || 'host loses role: seat gone, other admin hosts, former admin is only a friend', r <> waiting and r2 ->> 'state' = 'open' and r3 = '{"state":"guest","online":true,"busy":false}', r::text || r2::text || r3::text);
+      r := pg_temp.rpc(x, 'open'); r2 := pg_temp.rpc(x, 'poll', hr2);
+      insert into t(name, ok, got) values (d || 'former admin cannot host', r = denied and r2 = denied, r::text || r2::text);
+      insert into public.user_roles (user_id, role) values (x, 'admin');
+      perform pg_temp.rpc(y, 'close', hr2);
+    end;
+  end loop;
+  delete from sixm_private.friendships where user_low = least(h, h2) and user_high = greatest(h, h2);
 
   -- limits
   delete from sixm_private.rp_link_rate where user_id = any(ids);
@@ -295,8 +371,8 @@ begin
   select count(*) into n from pg_proc f where f.pronamespace = 'sixm_private'::regnamespace and f.proname like 'rp\_link\_%';
   insert into t(name, ok, got) values ('helpers locked, empty search path', n = 5 and (select bool_and(not has_function_privilege('authenticated', f.oid, 'execute') and not has_function_privilege('anon', f.oid, 'execute') and not has_function_privilege('service_role', f.oid, 'execute') and f.proconfig = array['search_path=""'])
     from pg_proc f where f.pronamespace = 'sixm_private'::regnamespace and f.proname like 'rp\_link\_%'), n::text);
-  insert into t(name, ok, got) values ('tables locked: rls, no policies, no grants, not logged',
-    (select count(*) = 3 and bool_and(c.relrowsecurity and c.relpersistence = 'u' and not has_table_privilege(x.r, c.oid, 'select,insert,update,delete,truncate,references,trigger')) from pg_class c, (values ('anon')) x(r) where c.relnamespace = 'sixm_private'::regnamespace and c.relkind = 'r' and c.relname like 'rp\_link\_%')
+  insert into t(name, ok, got) values ('tables locked: rls, no policies, no grants, signalling not logged',
+    (select count(*) = 4 and count(*) filter (where c.relpersistence = 'u') = 3 and bool_and(c.relrowsecurity and not has_table_privilege(x.r, c.oid, 'select,insert,update,delete,truncate,references,trigger')) from pg_class c, (values ('anon')) x(r) where c.relnamespace = 'sixm_private'::regnamespace and c.relkind = 'r' and c.relname like 'rp\_link\_%')
     and (select bool_and(not has_table_privilege(x.r, c.oid, 'select,insert,update,delete,truncate,references,trigger')) from pg_class c, (values ('authenticated'), ('service_role')) x(r) where c.relnamespace = 'sixm_private'::regnamespace and c.relkind = 'r' and c.relname like 'rp\_link\_%')
     and not exists (select 1 from pg_policies where schemaname = 'sixm_private'), '');
 

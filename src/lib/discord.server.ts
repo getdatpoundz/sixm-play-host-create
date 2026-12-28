@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-import { authorizationUrl, DISCORD_CALLBACK, discordOrigin, discordTokens, membershipFresh, snowflake, storedTokens,
+import { authorizationUrl, DISCORD_CALLBACK, discordOrigin, discordTokens, snowflake, storedTokens,
   type DiscordReturn, type DiscordState, type StoredTokens } from "./discord";
 import { decrypt, digest, encrypt, pkceChallenge, randomOpaque } from "./discord-crypto.server";
 import type { Caller } from "./marketplace.server";
@@ -33,7 +33,7 @@ export async function getDiscordState(caller: Caller): Promise<DiscordState> {
   const c = config();
   const { data, error } = await supabaseAdmin.from("discord_links").select("guild_id,member,checked_at").eq("user_id", caller.userId).maybeSingle();
   if (error) throw new Error("Could not load your Discord connection.");
-  return { configured: Boolean(c), linked: Boolean(data), member: Boolean(c && data?.guild_id === c.guild && membershipFresh(data.member, data.checked_at)),
+  return { configured: Boolean(c), linked: Boolean(data), member: Boolean(c && data?.guild_id === c.guild && data.member),
     checkedAt: data?.checked_at ?? null };
 }
 
@@ -60,11 +60,18 @@ export async function startDiscord(caller: Caller, returnPath: DiscordReturn) {
   return { ok: true as const, url: authorizationUrl(c.clientId, redirectUri, state, await pkceChallenge(verifier)) };
 }
 
+/** Discord says the member withdrew consent or the connection ended. Any other failure is temporary. */
+class ConsentEnded extends Error {}
+
 async function tokenRequest(c: NonNullable<ReturnType<typeof config>>, values: Record<string, string>): Promise<StoredTokens> {
   const response = await fetch("https://discord.com/api/oauth2/token", { method: "POST", signal: AbortSignal.timeout(8000),
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: c.clientId, client_secret: c.secret, ...values }) });
-  if (!response.ok) { await response.body?.cancel(); throw new Error(unavailable); }
+  if (!response.ok) {
+    const problem: unknown = await response.json().catch(() => null);
+    if (z.object({ error: z.literal("invalid_grant") }).safeParse(problem).success) throw new ConsentEnded();
+    throw new Error(unavailable);
+  }
   const parsed = discordTokens.parse(await response.json());
   return { access: parsed.access_token, refresh: parsed.refresh_token, expires: Date.now() + parsed.expires_in * 1000 };
 }
@@ -125,7 +132,17 @@ async function revoke(c: NonNullable<ReturnType<typeof config>>, token: string):
 async function checkLink(userId: string, row: { guild_id: string; tokens_cipher: string }, c: NonNullable<ReturnType<typeof config>>): Promise<boolean> {
   if (row.guild_id !== c.guild) throw new Error(unavailable);
   let tokens = storedTokens.parse(JSON.parse(await decrypt(row.tokens_cipher, `tokens:${userId}`, c.encryption)));
-  if (tokens.expires < Date.now() + 60_000) tokens = await tokenRequest(c, { grant_type: "refresh_token", refresh_token: tokens.refresh });
+  if (tokens.expires < Date.now() + 60_000) {
+    try {
+      tokens = await tokenRequest(c, { grant_type: "refresh_token", refresh_token: tokens.refresh });
+    } catch (error) {
+      if (!(error instanceof ConsentEnded)) throw error;
+      // Membership can no longer be verified, so it stops counting until the member reconnects.
+      const ended = await supabaseAdmin.rpc("discord_link_check", { _user: userId, _previous: row.tokens_cipher, _cipher: row.tokens_cipher, _member: false });
+      if (ended.error) throw new Error(unavailable);
+      return false;
+    }
+  }
   const member = await verifyDiscordMember(tokens.access, c.guild);
   const cipher = await encrypt(JSON.stringify(tokens), `tokens:${userId}`, c.encryption);
   const result = await supabaseAdmin.rpc("discord_link_check", { _user: userId, _previous: row.tokens_cipher, _cipher: cipher, _member: member });
@@ -158,50 +175,33 @@ export async function disconnectDiscord(caller: Caller) {
   return { ok: true as const };
 }
 
-/** Called only after the existing admin role check. The final database write also checks that role. */
-export async function approveQualifiedBeta(userId: string, adminId: string) {
-  try {
-    const c = await configured();
-    if (!c) return fail("Configure Discord before approving beta access.");
-    const since = new Date().toISOString();
-    let after: string | null = null;
-    let qualified = 0;
-    let failedCheck = false;
-    for (let batch = 0; batch < 10 && qualified < 5; batch += 1) {
-      const rows: { data: { user_id: string; guild_id: string; tokens_cipher: string }[] | null; error: unknown } =
-        await supabaseAdmin.rpc("discord_beta_candidates", { _user: userId, ...(after ? { _after: after } : {}) });
-      if (rows.error) return fail(unavailable);
-      if (!rows.data?.length) break;
-      for (const row of rows.data) {
-        after = row.user_id;
-        try {
-          if (await checkLink(row.user_id, row, c)) qualified += 1;
-        } catch {
-          // A failed/revoked connection never counts, but must not block other valid invitees.
-          failedCheck = true;
-        }
-        if (qualified >= 5) break;
-      }
-    }
-    if (qualified < 5) return fail(failedCheck ? unavailable : "Five invited accounts must have confirmed email and current Discord membership before approval.");
-    const result = await supabaseAdmin.rpc("discord_beta_approve", { _user: userId, _admin: adminId, _since: since });
-    return !result.error && result.data ? { ok: true as const } : fail("Eligibility changed or there is no pending request. Check the account and try again.");
-  } catch { return fail(unavailable); }
-}
+type ClaimedLink = { user_id: string; guild_id: string; tokens_cipher: string };
 
 /**
- * Lets five invites collected over several days count: re-checks a small claimed batch of the
- * inviter's previously verified invitees whose last check is too old. The database decides whether
- * a batch is due (enough candidates, cooldowns, least recently tried first). A failed check writes
- * nothing, so it gives no credit and never blocks the others. Returns nothing about the invitees.
+ * Opening the beta page refreshes a small claimed batch of the inviter's older verified referrals.
+ * They count without it; a temporary failure writes nothing, a confirmed departure stops the credit.
  */
 export async function recheckInvitedMembers(inviterId: string): Promise<void> {
   try {
     const c = config();
     if (!c) return;
-    const rows: { data: { user_id: string; guild_id: string; tokens_cipher: string }[] | null; error: unknown } =
-      await supabaseAdmin.rpc("discord_invite_recheck_claim", { _user: inviterId });
+    const rows: { data: ClaimedLink[] | null; error: unknown } = await supabaseAdmin.rpc("discord_invite_recheck_claim", { _user: inviterId });
     if (rows.error || !rows.data?.length) return;
     await Promise.allSettled(rows.data.slice(0, 6).map((row) => checkLink(row.user_id, row, c)));
-  } catch { /* Never log provider bodies, identities or tokens; progress simply stays as it was. */ }
+  } catch { /* Never log provider bodies, identities or tokens; tickets simply stay as they were. */ }
+}
+
+const DRAW_BATCH = 10;
+
+/**
+ * One batch of the checks a draw needs, called after the admin role check. The database refuses a draw
+ * until every older referral was tried. Without an answer from Discord the last verified result stands.
+ */
+export async function recheckForDraw(adminId: string) {
+  const c = await configured();
+  if (!c) return fail("Discord verification is not configured, so the draw cannot be prepared.");
+  const rows: { data: ClaimedLink[] | null; error: unknown } = await supabaseAdmin.rpc("beta_draw_recheck_claim", { _admin: adminId, _limit: DRAW_BATCH });
+  if (rows.error || !rows.data) return fail("The referral checks could not start. Try again.");
+  const results = await Promise.allSettled(rows.data.map((row) => checkLink(row.user_id, row, c)));
+  return { ok: true as const, checked: results.length, unanswered: results.filter((result) => result.status === "rejected").length };
 }

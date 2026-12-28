@@ -75,7 +75,7 @@ export function AccountPanel({ user }: { user: User }) {
         <Card
           icon={<FlaskConical className="h-5 w-5" aria-hidden="true" />}
           title="Launcher"
-          text="Public downloads open with the public servers. Five invited accounts with confirmed email and verified Discord membership give you a chance at the private beta."
+          text="Public downloads open with the public servers. Your confirmed account has a ticket in the private beta draw, and each qualified referral adds one more."
         >
           <DownloadButton size="sm" className="w-full" describedBy="account-release" />
           <ReleaseMeta id="account-release" />

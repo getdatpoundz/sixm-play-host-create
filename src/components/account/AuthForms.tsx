@@ -232,7 +232,7 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
         minLength={MIN_PASSWORD_LENGTH}
         hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
       />
-      {invite ? <Notice tone="success">You were invited by a SIXM member. Create your account and confirm your email to count as their invite.</Notice> : null}
+      {invite ? <Notice tone="success">You were invited by a SIXM member. Confirm your email to get your own ticket in the beta draw. Join the SIXM Discord and connect it to your account to add a ticket for them too.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
       <SubmitButton busy={busy}>{busy ? "Creating account" : "Create account"}</SubmitButton>
       <p className="text-sm text-muted-foreground">

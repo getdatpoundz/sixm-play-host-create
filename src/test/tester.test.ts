@@ -10,8 +10,8 @@ import {
   cleanInviteCode,
   hashProblem,
   inviteLink,
-  invitesLeft,
-  parseInviteProgress,
+  milestoneProgress,
+  parseTicketProgress,
   testerAccess,
   toHex,
 } from "@/lib/tester";
@@ -58,15 +58,31 @@ describe("tester build file check", () => {
   });
 });
 
-describe("beta invites", () => {
-  it("needs five invites with both email and Discord verified", () => {
-    expect(invitesLeft({ qualified: 0, required: 5 })).toBe(5);
-    expect(invitesLeft({ qualified: 4, required: 5 })).toBe(1);
-    expect(invitesLeft({ qualified: 5, required: 5 })).toBe(0);
-    expect(invitesLeft({ qualified: 9, required: 5 })).toBe(0);
-    const emailOnly = parseInviteProgress({ code: "ABCDEFGH", confirmed: 5, required: 5 });
-    expect(emailOnly).not.toBeNull();
-    expect(invitesLeft(emailOnly!)).toBe(5);
+describe("beta tickets", () => {
+  const answer = (qualified: number) => ({ code: "ABCDEFGH", base: 1, qualified, tickets: 1 + qualified, awaiting_discord: 0, awaiting_email: 0, entered: true, selected: false });
+
+  it("gives one ticket for the signup and one per qualified referral, without a cap", () => {
+    for (const [qualified, tickets] of [[0, 1], [1, 2], [4, 5], [5, 6], [6, 7], [50, 51], [250, 251]] as const) {
+      expect(parseTicketProgress(answer(qualified))?.tickets).toBe(tickets);
+    }
+  });
+
+  it("keeps the base ticket while referrals wait for email or Discord", () => {
+    expect(parseTicketProgress({ ...answer(0), awaiting_discord: 3, awaiting_email: 2 })).toEqual({
+      code: "ABCDEFGH", tickets: 1, qualified: 0, awaitingDiscord: 3, awaitingEmail: 2, entered: true, selected: false,
+    });
+  });
+
+  it("shows no total when the answer is missing, malformed or does not add up", () => {
+    expect(parseTicketProgress(null)).toBeNull();
+    expect(parseTicketProgress({ ...answer(1), code: "nope" })).toBeNull();
+    expect(parseTicketProgress({ ...answer(1), tickets: 9 })).toBeNull();
+    expect(parseTicketProgress({ ...answer(1), awaiting_discord: -1 })).toBeNull();
+  });
+
+  it("points to the next of 1, 3, 5, 10, 25 and 50 and stops after the last", () => {
+    const expected: [number, number | null, number][] = [[0, 1, 1], [1, 3, 2], [4, 5, 1], [5, 10, 5], [6, 10, 4], [24, 25, 1], [49, 50, 1], [50, null, 0], [80, null, 0]];
+    for (const [qualified, next, left] of expected) expect(milestoneProgress(qualified)).toMatchObject({ next, left });
   });
 
   it("accepts only real invite codes from a link", () => {
@@ -77,25 +93,20 @@ describe("beta invites", () => {
     expect(cleanInviteCode(12345678)).toBeNull();
   });
 
-  it("builds the invite link on the public site and reads the database answer strictly", () => {
+  it("builds the invite link on the public site", () => {
     expect(inviteLink("ABCDEFGH")).toBe("https://joinsixm.com/account?mode=signup&invite=ABCDEFGH");
-    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 2, qualified: 1, required: 5 })).toEqual({ code: "ABCDEFGH", confirmed: 2, qualified: 1, recheck: 0, required: 5 });
-    expect(parseInviteProgress({ code: "ABCDEFGH", confirmed: 5, qualified: 1, recheck: 4, required: 5 })?.recheck).toBe(4);
-    expect(parseInviteProgress(null)).toBeNull();
-    expect(parseInviteProgress({ code: "nope", confirmed: 2, required: 5 })).toBeNull();
   });
 });
 
 describe("admin tester actions", () => {
   const member = { isSelf: false, admin: false, confirmed: true, scripts: 0 };
 
-  it("allows confirmed pending accounts to start a fresh approval check regardless of cached counts", () => {
+  it("approves only a confirmed account that is waiting, whatever its referrals", () => {
     expect(blockedReason("grant_tester", { ...member, tester: null })).not.toBeNull();
     expect(blockedReason("grant_tester", { ...member, confirmed: false, tester: "pending" })).not.toBeNull();
     expect(blockedReason("grant_tester", { ...member, tester: "revoked" })).not.toBeNull();
     expect(blockedReason("grant_tester", { ...member, tester: "approved" })).not.toBeNull();
-    expect(blockedReason("grant_tester", { ...member, tester: "pending", qualifiedInvites: 0 })).toBeNull();
-    expect(blockedReason("grant_tester", { ...member, tester: "pending", qualifiedInvites: 5 })).toBeNull();
+    expect(blockedReason("grant_tester", { ...member, tester: "pending" })).toBeNull();
   });
 
   it("denies only an account that is waiting for review", () => {

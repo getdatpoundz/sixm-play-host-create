@@ -73,7 +73,7 @@ const CONFIRM: Record<Confirmed, { title: string; text: string; button: string }
   },
   grant_tester: {
     title: "Approve beta access?",
-    text: "We will recheck five invited accounts for confirmed email and current SIXM Discord membership before approval. If they qualify, this person can download the private beta build. No message is sent.",
+    text: "This person can download the private beta build. You can revoke access at any time. No message is sent.",
     button: "Approve beta access",
   },
 };
@@ -169,7 +169,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
 
   const pages = Math.max(1, Math.ceil(data.total / ACCOUNT_PAGE_SIZE));
   const allowed = (row: AccountRow, action: AdminAction) =>
-    blockedReason(action, { isSelf: row.id === user?.id, admin: row.admin, confirmed: row.confirmed, scripts: row.scripts, tester: row.tester, qualifiedInvites: row.qualifiedInvites }) === null;
+    blockedReason(action, { isSelf: row.id === user?.id, admin: row.admin, confirmed: row.confirmed, scripts: row.scripts, tester: row.tester }) === null;
 
   return (
     <section aria-labelledby="accounts-heading" className="grid gap-5">
@@ -232,11 +232,11 @@ export function Accounts({ query }: { query: AccountQuery }) {
                     {row.tester === "approved" ? (
                       <span className="eyebrow ml-2 border border-foreground/40 px-1.5 py-0.5 text-[0.65rem] text-foreground">Beta</span>
                     ) : row.tester === "pending" ? (
-                      <span className="eyebrow ml-2 border border-primary/60 px-1.5 py-0.5 text-[0.65rem] text-primary">Beta request</span>
+                      <span className="eyebrow ml-2 border border-primary/60 px-1.5 py-0.5 text-[0.65rem] text-primary">{row.selected ? "Selected in draw" : "Beta request"}</span>
                     ) : row.tester === "revoked" ? (
                       <span className="eyebrow ml-2 border border-border px-1.5 py-0.5 text-[0.65rem] text-muted-foreground">Beta denied</span>
                     ) : null}
-                    {row.invites || row.tester === "pending" ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.invites} email confirmed · {row.qualifiedInvites} qualified / 5</span> : null}
+                    {row.invites || row.tester === "pending" ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.confirmed ? `${1 + row.qualifiedInvites} ${row.qualifiedInvites ? "tickets" : "ticket"} · ` : ""}{row.qualifiedInvites} qualified of {row.invites} email-confirmed referrals</span> : null}
                     {row.scripts ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.scripts} scripts</span> : null}
                   </th>
                   <td className="px-4 py-3 whitespace-nowrap text-foreground/85">{formatDate(row.registeredAt)}</td>

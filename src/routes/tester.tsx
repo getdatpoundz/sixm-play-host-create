@@ -4,9 +4,9 @@ import { AccountShell } from "@/components/account/AccountShell";
 import { TesterPanel } from "@/components/tester/TesterPanel";
 import { pageHead } from "@/lib/seo";
 
-const title = "SIXM Beta Access — Private Alpha Builds";
+const title = "SIXM Beta Draw — Private Alpha Access";
 const description =
-  "Beta access for approved SIXM accounts. Five email-confirmed invites with verified Discord membership earn a chance at access, not automatic approval.";
+  "Every confirmed SIXM account has a ticket in the private beta draw. Qualified referrals add more tickets, with no limit and no guaranteed access.";
 
 export const Route = createFileRoute("/tester")({
   staticData: { sitemap: false },
@@ -26,7 +26,7 @@ function TesterPage() {
           Beta <span className="text-primary">access</span>.
         </>
       }
-      intro="Private alpha builds approved by the SIXM team. Five invited accounts must confirm their email and verify SIXM Discord membership for a chance at access. Public launcher downloads are not open yet."
+      intro="Your confirmed SIXM account is one ticket in the draw for private alpha builds. Every qualified referral adds another. Public launcher downloads are not open yet."
     >
       <TesterPanel />
     </AccountShell>

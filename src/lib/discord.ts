@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const DISCORD_SCOPES = "identify guilds.members.read";
 export const DISCORD_CALLBACK = "/api/public/discord/callback";
-export const DISCORD_FRESH_MS = 24 * 60 * 60 * 1000;
 export const snowflake = z.string().regex(/^[0-9]{17,20}$/);
 export const discordReturn = z.enum(["/account", "/tester"]);
 export type DiscordReturn = z.infer<typeof discordReturn>;
@@ -16,12 +15,6 @@ export const discordTokens = z.object({
 });
 export const storedTokens = z.object({ access: z.string(), refresh: z.string(), expires: z.number() });
 export type StoredTokens = z.infer<typeof storedTokens>;
-
-export function membershipFresh(member: boolean, checkedAt: string | null, now = Date.now()): boolean {
-  if (!member || !checkedAt) return false;
-  const checked = Date.parse(checkedAt);
-  return Number.isFinite(checked) && checked <= now && checked > now - DISCORD_FRESH_MS;
-}
 
 /** Only the canonical site and this project's exact preview may receive OAuth callbacks. */
 export function discordOrigin(url: string): string | null {

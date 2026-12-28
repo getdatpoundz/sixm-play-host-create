@@ -17,12 +17,32 @@ export function isTesterStatus(value: unknown): value is TesterStatus {
 /** What the signed-in account may do. "none" is every regular signup: no access and no request yet. */
 export type TesterAccess = "none" | TesterStatus | "admin";
 /** release is the active signed release; null means the 0.20.5 fallback applies. */
-export type TesterState = { access: TesterAccess; fileReady: boolean; release: ReleaseInfo | null; invites: InviteProgress | null };
+export type TesterState = { access: TesterAccess; fileReady: boolean; release: ReleaseInfo | null; tickets: TicketProgress | null };
 
-// ---- Invites: the way a regular account earns a place in the admin's beta queue -------------------
-// The count and the goal come from the database; reaching the goal only queues the account for review.
+// ---- Beta tickets ---------------------------------------------------------------------------------
+// Counted by the database: 1 for the account's own signup plus 1 per qualified referral, without a cap.
+// Tickets only weight the draw; access is always an admin's decision.
 
-export type InviteProgress = { code: string; confirmed: number; qualified: number; recheck: number; required: number };
+export type TicketProgress = {
+  code: string;
+  tickets: number;
+  qualified: number;
+  awaitingDiscord: number;
+  awaitingEmail: number;
+  /** In the pool for the next draw. */
+  entered: boolean;
+  /** Picked in a draw. */
+  selected: boolean;
+};
+
+export const REFERRAL_MILESTONES = [1, 3, 5, 10, 25, 50] as const;
+
+/** The next goal, how many qualified referrals are left and how far along; next is null past the last one. */
+export function milestoneProgress(qualified: number): { next: number | null; left: number; percent: number } {
+  const next = REFERRAL_MILESTONES.find((goal) => goal > qualified) ?? null;
+  if (next === null) return { next, left: 0, percent: 100 };
+  return { next, left: next - qualified, percent: Math.round((qualified / next) * 100) };
+}
 
 const INVITE_CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
 /** The invite code from a link, in its stored form, or null when it is not one. */
@@ -32,21 +52,16 @@ export function cleanInviteCode(value: unknown): string | null {
   return INVITE_CODE.test(code) ? code : null;
 }
 
-export function parseInviteProgress(value: unknown): InviteProgress | null {
+const COUNT = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+/** Null unless the answer is complete and adds up, so a wrong total is never shown. */
+export function parseTicketProgress(value: unknown): TicketProgress | null {
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
   const code = cleanInviteCode(record["code"]);
-  const confirmed = record["confirmed"];
-  const qualified = record["qualified"];
-  const required = record["required"];
-  if (!code || typeof confirmed !== "number" || typeof required !== "number" || required < 1) return null;
-  return { code, confirmed: Math.max(0, Math.floor(confirmed)), qualified: typeof qualified === "number" && Number.isFinite(qualified) ? Math.max(0, Math.floor(qualified)) : 0,
-    recheck: typeof record["recheck"] === "number" && Number.isFinite(record["recheck"]) ? Math.max(0, Math.floor(record["recheck"])) : 0, required: Math.floor(required) };
-}
-
-/** Both email and Discord must be verified before an invite qualifies. */
-export function invitesLeft(progress: Pick<InviteProgress, "qualified" | "required">): number {
-  return Math.max(0, progress.required - progress.qualified);
+  const { tickets, qualified, awaiting_discord: awaitingDiscord, awaiting_email: awaitingEmail } = record;
+  if (!code || !COUNT(tickets) || !COUNT(qualified) || !COUNT(awaitingDiscord) || !COUNT(awaitingEmail) || tickets !== 1 + qualified) return null;
+  return { code, tickets, qualified, awaitingDiscord, awaitingEmail, entered: record["entered"] === true, selected: record["selected"] === true };
 }
 
 /** Always the public site address, so a link copied in a preview still works for the invited person. */

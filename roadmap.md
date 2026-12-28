@@ -12,3 +12,5 @@ Approved plan: .lovable/plan/sixm-ecosystem-expansion-2026-12-25.md. Owner publi
 - [x] Phase 4.2: official SIXM Marketplace section, secure designation of an admin’s own team packages, private sampled agent statistics; 29 focused + 124 server/agent database checks, desktop/mobile Marketplace and signed-out guards verified
 - [ ] Phase 4.2 external verification: genuine official ZIP from the owner; signed-in admin designation and owner/staff statistics with a real runtime agent (waits on owner packages/sign-in and runtime agent support)
 - [ ] Phase 4 rest: Studio preview; Core listings wait on genuine packages, partner links on real partners
+- [x] Beta ticket draw replaces the five-invite gate (75 draw + 26 Discord database checks, 137 app tests)
+- [ ] Beta draw follow-up: check /tester and /admin visually on desktop and mobile; after publishing, remove the deprecated `invite_progress` and `discord_invite_progress` functions

@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authorizationUrl, discordOrigin, membershipFresh } from "@/lib/discord";
+import { authorizationUrl, discordOrigin } from "@/lib/discord";
 import { decrypt, digest, encrypt, pkceChallenge } from "@/lib/discord-crypto.server";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), cookie: vi.fn(), setCookie: vi.fn() }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc } }));
 vi.mock("@tanstack/react-start/server", () => ({ getCookie: mocks.cookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequest: vi.fn() }));
-import { approveQualifiedBeta, discordCallback, recheckInvitedMembers, verifyDiscordMember } from "@/lib/discord.server";
+import { discordCallback, recheckForDraw, recheckInvitedMembers, verifyDiscordMember } from "@/lib/discord.server";
 
 beforeEach(() => {
   vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); mocks.rpc.mockReset(); mocks.cookie.mockReset();
@@ -41,14 +41,6 @@ describe("Discord consent and encryption", () => {
 });
 
 describe("Discord eligibility", () => {
-  const now = Date.parse("2026-12-24T12:00:00Z");
-  it("requires confirmed membership checked within 24 hours", () => {
-    expect(membershipFresh(true, "2026-12-24T11:00:00Z", now)).toBe(true);
-    expect(membershipFresh(false, "2026-12-24T11:00:00Z", now)).toBe(false);
-    expect(membershipFresh(true, "2026-12-23T12:00:00Z", now)).toBe(false);
-    expect(membershipFresh(true, null, now)).toBe(false);
-    expect(membershipFresh(true, "2026-12-25T12:00:00Z", now)).toBe(false);
-  });
   it("accepts a completed member record and rejects outstanding membership screening", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ roles: [], pending: false })).mockResolvedValueOnce(Response.json({ roles: [], pending: true })));
     expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toBe(true);
@@ -58,11 +50,6 @@ describe("Discord eligibility", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(new Response(null, { status: 404 })).mockResolvedValueOnce(new Response(null, { status: 503 })));
     expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toBe(false);
     await expect(verifyDiscordMember("fixture-only-access", "999999999999999999")).rejects.toThrow();
-  });
-  it("never grants beta when Discord is not configured", async () => {
-    const result = await approveQualifiedBeta("00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002");
-    expect(result.ok).toBe(false);
-    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
 
@@ -85,50 +72,7 @@ describe("Discord callback negative checks", () => {
   });
 });
 
-describe("Fresh admin eligibility checks", () => {
-  async function setup(valid: number) {
-    const encryption = "fixture-only".repeat(6);
-    vi.stubEnv("DISCORD_CLIENT_ID", "999999999999999999");
-    vi.stubEnv("DISCORD_CLIENT_SECRET", "fixture-only-client-secret");
-    vi.stubEnv("DISCORD_GUILD_ID", "999999999999999999");
-    vi.stubEnv("DISCORD_TOKEN_ENCRYPTION_KEY", encryption);
-    const rows: { user_id: string; guild_id: string; tokens_cipher: string }[] = [];
-    for (let i = 0; i <= valid; i += 1) {
-      const user_id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
-      rows.push({ user_id, guild_id: "999999999999999999", tokens_cipher: await encrypt(JSON.stringify({
-        access: "fixture-only-access", refresh: "fixture-only-refresh", expires: i === 0 ? 0 : Date.now() + 3600000,
-      }), `tokens:${user_id}`, encryption) });
-    }
-    let listed = false;
-    mocks.rpc.mockImplementation(async (name: string) => {
-      if (name === "discord_beta_candidates") {
-        const data = listed ? [] : rows;
-        listed = true;
-        return { data, error: null };
-      }
-      return { data: true, error: null };
-    });
-    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(null, { status: 400 }));
-    for (let i = 0; i < valid; i += 1) fetchMock.mockResolvedValueOnce(Response.json({ roles: [], pending: false }));
-    vi.stubGlobal("fetch", fetchMock);
-    return fetchMock;
-  }
-  it("skips a revoked connection when five other invitees can be freshly verified", async () => {
-    const fetchMock = await setup(5);
-    const result = await approveQualifiedBeta("00000000-0000-4000-8000-000000000010", "00000000-0000-4000-8000-000000000011");
-    expect(result.ok).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(6);
-    expect(mocks.rpc.mock.calls.some(([name]) => name === "discord_beta_approve")).toBe(true);
-  });
-  it("never counts a failed check toward the required five", async () => {
-    await setup(4);
-    const result = await approveQualifiedBeta("00000000-0000-4000-8000-000000000010", "00000000-0000-4000-8000-000000000011");
-    expect(result.ok).toBe(false);
-    expect(mocks.rpc.mock.calls.some(([name]) => name === "discord_beta_approve")).toBe(false);
-  });
-});
-
-describe("Automatic re-check of invites collected over several days", () => {
+describe("Re-checks of older referrals", () => {
   const inviter = "00000000-0000-4000-8000-000000000020";
   const guild = "999999999999999999";
   async function setup(count: number) {
@@ -144,7 +88,7 @@ describe("Automatic re-check of invites collected over several days", () => {
         access: `fixture-only-access-${i}`, refresh: "fixture-only-refresh", expires: Date.now() + 3600000,
       }), `tokens:${user_id}`, encryption) });
     }
-    mocks.rpc.mockImplementation(async (name: string) => (name === "discord_invite_recheck_claim" ? { data: rows, error: null } : { data: true, error: null }));
+    mocks.rpc.mockImplementation(async (name: string) => (name.endsWith("recheck_claim") ? { data: rows, error: null } : { data: true, error: null }));
     return rows;
   }
   const saved = () => mocks.rpc.mock.calls.filter(([name]) => name === "discord_link_check").map(([, args]) => args as { _user: string; _member: boolean });
@@ -155,7 +99,7 @@ describe("Automatic re-check of invites collected over several days", () => {
     expect(mocks.rpc).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
-  it("makes no Discord request when the database claims nothing (fewer than five possible or cooldown)", async () => {
+  it("makes no Discord request when the database claims nothing (nothing old or cooldown)", async () => {
     await setup(0);
     vi.stubGlobal("fetch", vi.fn());
     await recheckInvitedMembers(inviter);
@@ -189,5 +133,27 @@ describe("Automatic re-check of invites collected over several days", () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => Response.json({ roles: [], pending: false })));
     await recheckInvitedMembers(inviter);
     expect(fetch).toHaveBeenCalledTimes(6);
+  });
+  it("prepares a draw in one batch and reports what Discord did not answer, leaving those results alone", async () => {
+    await setup(3);
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async (_url: string, init: { headers: { Authorization: string } }) =>
+      init.headers.Authorization.endsWith("-0") ? new Response(null, { status: 503 }) : Response.json({ roles: [], pending: false })));
+    expect(await recheckForDraw(inviter)).toEqual({ ok: true, checked: 3, unanswered: 1 });
+    expect(mocks.rpc).toHaveBeenCalledWith("beta_draw_recheck_claim", { _admin: inviter, _limit: 10 });
+    expect(saved()).toHaveLength(2);
+  });
+  it("does not prepare a draw without Discord configuration", async () => {
+    expect((await recheckForDraw(inviter)).ok).toBe(false);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("stops counting a member who withdrew consent, but not on a configuration or temporary error", async () => {
+    const rows = await setup(2);
+    for (const row of rows) row.tokens_cipher = await encrypt(JSON.stringify({ access: "a", refresh: row.user_id, expires: 0 }), `tokens:${row.user_id}`, "fixture-only".repeat(6));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async (_url: string, init: { body: URLSearchParams }) =>
+      init.body.get("refresh_token") === rows[0]!.user_id
+        ? Response.json({ error: "invalid_grant" }, { status: 400 })
+        : Response.json({ error: "invalid_client" }, { status: 401 })));
+    expect(await recheckForDraw(inviter)).toEqual({ ok: true, checked: 2, unanswered: 1 });
+    expect(saved()).toEqual([expect.objectContaining({ _user: rows[0]!.user_id, _member: false })]);
   });
 });

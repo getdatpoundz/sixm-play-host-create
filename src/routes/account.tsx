@@ -70,9 +70,9 @@ function AccountPage() {
       }
       intro={
         mode === "signup"
-          ? "Register now to be one of the first to get early access when public servers and launcher downloads open."
+          ? "Create and confirm your account to get one ticket in the private beta draw. Public servers and launcher downloads are not open yet."
           : next === "tester"
-            ? "Sign in or create an account to continue to beta access."
+            ? "Sign in or create an account to see your beta tickets."
             : "Sign in with your email and password, or create an account in a minute."
       }
       aside={

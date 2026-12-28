@@ -45,6 +45,110 @@ export type Database = {
         }
         Relationships: []
       }
+      beta_draw_entries: {
+        Row: {
+          draw_id: string
+          tickets: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          draw_id: string
+          tickets: number
+          user_id: string
+        }
+        Update: {
+          draw_id?: string
+          tickets?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_draw_entries_draw_id_fkey"
+            columns: ["draw_id"]
+            isOneToOne: false
+            referencedRelation: "beta_draws"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_draw_winners: {
+        Row: {
+          created_at: string
+          draw_id: string
+          position: number
+          ticket_number: number
+          tickets: number
+          tickets_in_round: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          draw_id: string
+          position: number
+          ticket_number: number
+          tickets: number
+          tickets_in_round: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          draw_id?: string
+          position?: number
+          ticket_number?: number
+          tickets?: number
+          tickets_in_round?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_draw_winners_draw_id_fkey"
+            columns: ["draw_id"]
+            isOneToOne: false
+            referencedRelation: "beta_draws"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beta_draw_winners_draw_id_user_id_fkey"
+            columns: ["draw_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "beta_draw_entries"
+            referencedColumns: ["draw_id", "user_id"]
+          },
+        ]
+      }
+      beta_draws: {
+        Row: {
+          admin_email: string
+          admin_id: string
+          created_at: string
+          entrants: number
+          id: string
+          tickets: number
+          winners: number
+        }
+        ComputedFields: never
+        Insert: {
+          admin_email: string
+          admin_id: string
+          created_at?: string
+          entrants: number
+          id: string
+          tickets: number
+          winners: number
+        }
+        Update: {
+          admin_email?: string
+          admin_id?: string
+          created_at?: string
+          entrants?: number
+          id?: string
+          tickets?: number
+          winners?: number
+        }
+        Relationships: []
+      }
       creators: {
         Row: {
           created_at: string
@@ -1033,21 +1137,27 @@ export type Database = {
         }[]
       }
       admin_signup_stats: { Args: Record<PropertyKey, never>; Returns: Json }
-      can_download_tester_build: {
-        Args: Record<PropertyKey, never>
+      beta_approve: {
+        Args: { _admin: string; _user: string }
         Returns: boolean
       }
-      discord_beta_approve: {
-        Args: { _admin: string; _since: string; _user: string }
-        Returns: boolean
-      }
-      discord_beta_candidates: {
-        Args: { _after?: string; _user: string }
+      beta_draw_overview: { Args: { _admin: string }; Returns: Json }
+      beta_draw_recheck_claim: {
+        Args: { _admin: string; _limit: number }
         Returns: {
           guild_id: string
           tokens_cipher: string
           user_id: string
         }[]
+      }
+      beta_draw_run: {
+        Args: { _admin: string; _request: string; _winners: number }
+        Returns: Json
+      }
+      beta_tickets: { Args: Record<PropertyKey, never>; Returns: Json }
+      can_download_tester_build: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       discord_configure: { Args: { _guild: string }; Returns: boolean }
       discord_invite_progress: {

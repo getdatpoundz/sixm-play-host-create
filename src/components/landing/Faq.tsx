@@ -12,7 +12,8 @@ import {
 const faq = [
   { q: "What is SIXM?", a: "SIXM is an independent GTA 6 (GTA VI) multiplayer platform in development for players, server owners and script creators. Free Roam with friends is the first goal, followed by tools for custom communities." },
   { q: "Can I download or play SIXM now?", a: "Public downloads and public servers are not available yet. The Windows launcher is complete; multiplayer networking is the current focus. You will need your own compatible GTA VI installation. Game files are not included, and final supported versions will be confirmed before release. No release date is promised." },
-  { q: "What does registration give me today?", a: "Create and confirm your SIXM account to use the free script marketplace and be one of the first to get early access when public servers and downloads open. Registration does not unlock immediate gameplay or tester access; private tester access requires admin approval." },
+  { q: "What does registration give me today?", a: "Create and confirm your SIXM account to use the free script marketplace and get one ticket in the private beta draw. Registration does not unlock immediate gameplay or guarantee beta access." },
+  { q: "How does the private beta draw work?", a: "Every confirmed SIXM account has one ticket, with no invites required. Each new account created through your personal link adds one more ticket once its email and SIXM Discord membership are verified. There is no limit. Winners are picked at random: more tickets improve your chances, but never guarantee a place. The SIXM team makes the final decision on access." },
   { q: "Can I bring my FiveM server to SIXM?", a: "A FiveM import tool is in testing. It reads server.cfg and flags resources and dependencies to review so you can plan adaptations. It does not automatically convert every resource or guarantee compatibility. Keep a backup of your existing setup; detailed steps will follow the public hosting release." },
   { q: "Can I host a server or share scripts?", a: "Own-server hosting is planned for after public servers and launcher downloads. You can submit free scripts on the website today. Scripts and file releases are reviewed before listing; a review is not a security or compatibility guarantee. Paid scripts are planned for later." },
   { q: "Is SIXM affiliated with Rockstar Games or FiveM?", a: "No. SIXM is an independent project, not affiliated with, endorsed by or sponsored by Rockstar Games, Take-Two Interactive or FiveM. All trademarks belong to their respective owners." },
@@ -55,7 +56,7 @@ export function Faq() {
             <p className="eyebrow text-xs">Early access</p>
             <h2 className="display mt-3 text-8xl leading-none sm:text-[10rem] lg:text-[12rem]">SIXM</h2>
             <p className="display mt-3 text-2xl sm:text-3xl">Be one of the first in.</p>
-            <p className="mt-3 max-w-xl text-primary-foreground/85">Register now to be one of the first to get early access when public servers and downloads open. Registration does not unlock immediate gameplay or tester access.</p>
+            <p className="mt-3 max-w-xl text-primary-foreground/85">Your confirmed account gets one ticket in the private beta draw. Registration does not unlock immediate gameplay or guarantee beta access.</p>
           </div>
           <div className="flex flex-col items-start gap-4">
             <RegistrationButton tone="inverse" />

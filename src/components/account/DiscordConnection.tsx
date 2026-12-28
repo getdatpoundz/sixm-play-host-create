@@ -35,12 +35,12 @@ export function DiscordConnection({ userId, returnPath }: { userId: string; retu
     <section aria-label="Discord membership" className="grid gap-4 border border-border bg-surface p-5">
       <div>
         <h2 className="display text-2xl">Your Discord connection</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Connect your own Discord account so we can verify membership of the SIXM community. This does not change how you sign in.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Connect your own Discord account to verify that you are a member of the SIXM server. This does not change how you sign in.</p>
       </div>
       {query.isPending ? <p className="text-sm text-muted-foreground">Checking Discord connection…</p> : query.isError ? (
         <><Notice tone="error">Your Discord connection could not be loaded.</Notice><button type="button" className={outlineButton} onClick={() => void query.refetch()}>Try again</button></>
       ) : !data?.configured ? (
-        <><p className="text-sm text-muted-foreground">Discord verification is being configured. Confirmed signups alone do not qualify for beta access.</p><button type="button" disabled className={primaryButton}>Connect Discord</button></>
+        <><p className="text-sm text-muted-foreground">Discord verification is being configured. Your own beta ticket does not depend on it.</p><button type="button" disabled className={primaryButton}>Connect Discord</button></>
       ) : (
         <>
           <p className="font-mono text-xs text-primary">{!data.linked ? "Not connected" : data.member ? "SIXM Discord membership verified" : "Connected · membership needs verification"}</p>
@@ -55,7 +55,7 @@ export function DiscordConnection({ userId, returnPath }: { userId: string; retu
       {outcome === "already-linked" ? <Notice tone="error">That Discord account is already connected to another SIXM account.</Notice> : outcome === "failed" || outcome === "cancelled" ? <Notice tone="error">Discord linking did not finish. You can try connecting again.</Notice> : null}
       {ownTab ? <p className="text-sm text-muted-foreground">Open this page in its own browser tab to connect Discord. <a className="text-primary underline underline-offset-4" href={returnPath} target="_blank" rel="noreferrer">Open page in a new tab</a></p> : null}
       {message ? <Notice tone="error">{message}</Notice> : null}
-      <p className="text-xs text-muted-foreground">Only five different invited accounts with confirmed email and verified Discord membership qualify for review. An admin still decides beta access.</p>
+      <p className="text-xs text-muted-foreground">Your own beta ticket does not depend on Discord. If someone invited you, verifying your membership adds one ticket for them.</p>
     </section>
   );
 }

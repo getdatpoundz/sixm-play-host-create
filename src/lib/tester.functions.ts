@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { drawInput } from "./tester-draw";
+import * as draw from "./tester-draw.server";
 import * as tester from "./tester.server";
 
 // Each handler acts for the signed-in account from the verified session; nothing is taken from the client.
@@ -26,3 +28,17 @@ export const publishTesterRelease = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => manifestInput.parse(data))
   .handler(({ data, context }) => tester.publishRelease(context, data));
+
+// Beta draw: every handler checks the admin role again on the server; non-admins get nothing back.
+export const getBetaDraw = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => draw.getDraw(context));
+
+export const refreshBetaDraw = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => draw.refreshDraw(context));
+
+export const runBetaDraw = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => drawInput.parse(data))
+  .handler(({ data, context }) => draw.runDraw(context, data));

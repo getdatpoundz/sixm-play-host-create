@@ -17,7 +17,6 @@ import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
 import { removeAvatarFiles } from "./profile.server";
 import { isTesterStatus } from "./tester";
-import { approveQualifiedBeta } from "./discord.server";
 
 /** The signed-in admin; `email` is only used for the admin log. */
 export type AdminCaller = Caller & { email: string };
@@ -85,6 +84,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
   // Invite figures for the accounts on this page only; the export does not carry them.
   const counts = new Map<string, number>();
   const qualifiedCounts = new Map<string, number>();
+  const selected = new Set<string>();
   if (withInvites && rows.length) {
     const invites = await supabaseAdmin.rpc("admin_invite_counts", { _ids: rows.map((row) => row.account_id) });
     if (invites.error) {
@@ -95,6 +95,9 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
     const qualified = await supabaseAdmin.rpc("admin_qualified_invites", { _ids: rows.map((row) => row.account_id) });
     if (qualified.error) throw new Error("Could not load qualified invites");
     for (const row of qualified.data ?? []) qualifiedCounts.set(row.account_id, row.qualified);
+    const winners = await supabaseAdmin.from("beta_draw_winners").select("user_id").in("user_id", rows.map((row) => row.account_id));
+    if (winners.error) throw new Error("Could not load beta selections");
+    for (const row of winners.data) selected.add(row.user_id);
   }
   return {
     total: Number(rows[0]?.total_count ?? 0),
@@ -110,6 +113,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
       tester: isTesterStatus(row.tester_status) ? row.tester_status : null,
       invites: counts.get(row.account_id) ?? 0,
       qualifiedInvites: qualifiedCounts.get(row.account_id) ?? 0,
+      selected: selected.has(row.account_id),
     })),
   };
 }
@@ -167,8 +171,10 @@ export async function accountAction(caller: AdminCaller, input: { userId: string
     const { error } = await supabaseAdmin.from("user_roles").delete().eq("user_id", target.id).eq("role", "admin");
     if (error) return fail("Admin access could not be removed. Try again.");
   } else if (input.action === "grant_tester") {
-    const approved = await approveQualifiedBeta(target.id, caller.userId);
-    if (!approved.ok) return approved;
+    // The database checks the admin, the account and the pending request once more in one step.
+    const approved = await supabaseAdmin.rpc("beta_approve", { _user: target.id, _admin: caller.userId });
+    if (approved.error) return fail("Beta access could not be changed. Try again.");
+    if (!approved.data) return fail("This account is no longer waiting for approval. Reload the page and check it again.");
   } else if (input.action === "revoke_tester" || input.action === "deny_tester") {
     // The grant is stored for the account's user ID; the admin deciding it comes from the verified session.
     const now = new Date().toISOString();

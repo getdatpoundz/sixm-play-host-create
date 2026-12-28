@@ -9,16 +9,16 @@ import {
   TESTER_FILE,
   TESTER_FILE_BYTES,
   canDownloadBuild,
-  parseInviteProgress,
   parseManifest,
+  parseTicketProgress,
   releaseFileName,
   releasePath,
   testerAccess,
   verifyManifestSignature,
-  type InviteProgress,
   type ReleaseInfo,
   type TesterAccess,
   type TesterState,
+  type TicketProgress,
 } from "./tester";
 
 const fail = (error: string) => ({ ok: false as const, error });
@@ -62,29 +62,24 @@ async function activeRelease(caller: Caller): Promise<ReleaseInfo | null> {
   return { version, bytes, sha256 };
 }
 
-/**
- * The caller's own invite link and count, answered by the database for the session account only.
- * The same call queues the account for admin review once the goal is reached; it never approves.
- */
-async function inviteProgress(caller: Caller): Promise<InviteProgress | null> {
-  const { data, error } = await caller.supabase.rpc("discord_invite_progress");
+/** The caller's own invite link and tickets, answered by the database for the session account only. */
+async function ticketProgress(caller: Caller): Promise<TicketProgress | null> {
+  const { data, error } = await caller.supabase.rpc("beta_tickets");
   if (error) {
-    console.error("tester inviteProgress", error.message);
-    throw new Error("Could not load invites");
+    console.error("tester ticketProgress", error.message);
+    throw new Error("Could not load beta tickets");
   }
-  return parseInviteProgress(data);
+  return parseTicketProgress(data);
 }
 
 export async function getState(caller: Caller): Promise<TesterState> {
-  // Older verified invitees are re-checked first (bounded, with cooldowns), so the count below is current.
+  // A few older referrals are refreshed on the way (bounded, with cooldowns); they count either way.
   await recheckInvitedMembers(caller.userId);
-  // Invites next: reaching the goal may have just queued this account, which accessOf then sees.
-  const invites = await inviteProgress(caller);
-  const access = await accessOf(caller);
-  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, invites };
+  const [tickets, access] = await Promise.all([ticketProgress(caller), accessOf(caller)]);
+  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, tickets };
   const release = await activeRelease(caller);
   // A release is only ever activated after its stored file was verified; 0.20.5 is the fallback.
-  return { access, fileReady: release ? true : await buildReady(caller), release, invites };
+  return { access, fileReady: release ? true : await buildReady(caller), release, tickets };
 }
 
 /** A link that works for one minute, issued only after access is checked again for this caller. */

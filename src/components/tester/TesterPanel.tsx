@@ -1,21 +1,19 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Clock, Copy, Download, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
+import { Clock, Download, Loader2, ShieldCheck, ShieldOff, Ticket } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
 import { DiscordConnection } from "@/components/account/DiscordConnection";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
+import { BetaTickets } from "@/components/tester/BetaTickets";
 import {
   TESTER_BUILD_META,
   TESTER_BUILD_NAME,
   canDownloadBuild,
   formatMiB,
-  inviteLink,
-  invitesLeft,
-  type InviteProgress,
   type TesterState,
 } from "@/lib/tester";
 import { getTesterDownload, getTesterState } from "@/lib/tester.functions";
@@ -38,10 +36,10 @@ export function TesterPanel() {
   if (status === "loading") return <LoadingPanel label="Checking your session" />;
   if (!user) {
     return (
-      <State title="Sign in to continue">
+      <State title="Get your ticket">
         <p className={muted}>
-          Beta builds are limited to SIXM accounts approved by an admin. Sign in or create an account to
-          get your personal invite link: five signups with confirmed email and verified SIXM Discord membership give you a chance at beta access.
+          Create and confirm your SIXM account to get one ticket in the beta draw. No invites needed. Your
+          personal link adds one more ticket for each new account that confirms its email and verifies its SIXM Discord membership.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link to="/account" search={{ next: "tester" }} className={primaryButton}>
@@ -79,100 +77,39 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
       <p className="text-sm text-muted-foreground">
         Signed in as <span className="break-all font-medium text-foreground">{email}</span>
       </p>
-      <DiscordConnection userId={userId} returnPath="/tester" />
+      <BetaAccess data={data} />
       <div className="border-t border-border pt-6">
-        {canDownloadBuild(data.access) ? (
-          <Approved state={data} />
-        ) : data.access === "pending" ? (
-          <State icon={<Clock className="h-8 w-8 text-primary" aria-hidden="true" />} title="Waiting for review">
-            <p className={muted}>
-              Your account is waiting for an admin to approve or deny beta access. Five invited accounts must still have confirmed email and verified Discord membership when approval is checked. We do not send a message.
-            </p>
-            {data.invites ? <InviteCount progress={data.invites} /> : null}
-          </State>
-        ) : data.access === "revoked" ? (
-          <State icon={<ShieldOff className="h-8 w-8 text-muted-foreground" aria-hidden="true" />} title="Not approved">
-            <p className={muted}>Beta access is not active for this account, so the private build is not available to it.</p>
-          </State>
-        ) : data.invites ? (
-          <Invite progress={data.invites} />
-        ) : (
-          <Notice tone="error">Your invite link could not be loaded. Reload the page to try again.</Notice>
-        )}
+        <DiscordConnection userId={userId} returnPath="/tester" />
       </div>
     </div>
   );
 }
 
-function InviteCount({ progress }: { progress: InviteProgress }) {
-  const done = Math.min(progress.qualified, progress.required);
-  return (
-    <div className="grid gap-2">
-      <ol className="flex gap-1.5" aria-hidden="true">
-        {Array.from({ length: progress.required }, (_, index) => (
-          <li key={index} className={cn("h-2 flex-1", index < done ? "bg-primary" : "bg-border")} />
-        ))}
-      </ol>
-      <p className="font-mono text-xs text-muted-foreground" data-testid="invite-count">
-        {progress.qualified} of {progress.required} qualified invites · {progress.confirmed} email-confirmed signups
-      </p>
-      {progress.recheck > 0 && progress.qualified < progress.required ? (
-        <p className="text-xs text-muted-foreground" data-testid="invite-recheck">
-          {progress.recheck === 1 ? "1 invited account is" : `${progress.recheck} invited accounts are`} waiting for a new Discord membership check. Checks run
-          automatically when you open this page once five invites are possible; if Discord is slow, reload in a few minutes. An invite counts again as soon as its check succeeds.
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function Invite({ progress }: { progress: InviteProgress }) {
-  const link = inviteLink(progress.code);
-  const left = invitesLeft(progress);
-  const [copied, setCopied] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
+/** What a signed-in account sees for its beta decision, tickets and download. */
+export function BetaAccess({ data }: { data: TesterState }) {
+  if (canDownloadBuild(data.access)) return <Approved state={data} />;
+  if (data.access === "revoked") {
+    return (
+      <State icon={<ShieldOff className="h-8 w-8 text-muted-foreground" aria-hidden="true" />} title="Not approved">
+        <p className={muted}>Beta access is not active for this account, so it is not part of the draw and the private build is not available to it.</p>
+      </State>
+    );
   }
-
+  if (!data.tickets) return <Notice tone="error">Your tickets could not be loaded. Reload the page to try again.</Notice>;
+  const selected = data.tickets.selected;
   return (
-    <State title={`Invite ${progress.required} people for a chance at beta access`}>
+    <State
+      icon={selected ? <Clock className="h-8 w-8 text-primary" aria-hidden="true" /> : <Ticket className="h-8 w-8 text-primary" aria-hidden="true" />}
+      title={selected ? "You were selected" : "You're in the draw"}
+    >
       <p className={muted}>
-        Share your personal link. When {progress.required} people have created a SIXM account through it and
-        confirmed their email and connected their Discord account to verify SIXM server membership, your account is sent to the SIXM team automatically. It is a chance, not a
-        guarantee: an admin approves or denies every account.
+        {selected
+          ? "Your ticket was drawn. The SIXM team makes the final decision before the private build opens for your account. Check back here; we do not send a message."
+          : data.access === "pending"
+            ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the draw as well."
+            : "Your confirmed account is entered. Winners are picked at random, and more tickets improve your chances."}
       </p>
-      <InviteCount progress={progress} />
-      <div className="grid gap-2">
-        <label htmlFor="invite-link" className="eyebrow text-xs text-foreground/80">
-          Your invite link
-        </label>
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <input
-            id="invite-link"
-            readOnly
-            value={link}
-            onFocus={(event) => event.currentTarget.select()}
-            className="h-12 min-w-0 border border-input bg-background px-4 font-mono text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          />
-          <button type="button" onClick={() => void copy()} className={cn(primaryButton, "shrink-0")}>
-            {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-            {copied ? "Copied" : "Copy link"}
-          </button>
-        </div>
-        {failed ? <p className="text-sm text-muted-foreground">Copying did not work here. Select the link and copy it yourself.</p> : null}
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {left === 1 ? "1 more qualified invite to go." : `${left} more qualified invites to go.`} Only new accounts
-        that register through your link count, once both email and Discord membership are verified.
-      </p>
+      <BetaTickets progress={data.tickets} />
     </State>
   );
 }

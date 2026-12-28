@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Sixm Play Host Create
+
+jag ska bygga en sixm plattform istället för fivem. https://getsixm.com/sv/ ta inspiration av dessa konkurrenter. Vi ska också heta SIXM
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://sixm-play-host-create.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/317d45da-dd15-4503-8dd5-c21a77aeb4cf).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS

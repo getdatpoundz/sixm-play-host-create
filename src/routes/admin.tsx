@@ -10,7 +10,7 @@ import { Overview } from "@/components/admin/Overview";
 import { Plans } from "@/components/admin/Plans";
 import { TesterBuild } from "@/components/admin/TesterBuild";
 import { PageHeading } from "@/components/marketplace/MarketplaceShell";
-import { RequireAccount } from "@/components/marketplace/RequireAccount";
+import { RequireAdmin } from "@/components/account/RequireAdmin";
 import { cleanPeriod, isAccountFilter, type AccountFilter } from "@/lib/admin";
 import { getAdminOverview } from "@/lib/admin.functions";
 
@@ -28,23 +28,17 @@ export const Route = createFileRoute("/admin")({
       ...(typeof page === "number" && Number.isInteger(page) && page > 1 ? { page } : {}),
     };
   },
-  head: () => ({
-    meta: [
-      { title: "Admin — SIXM" },
-      { name: "description", content: "SIXM admin panel." },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
 function AdminPage() {
   return (
-    <AdminShell>
-      <RequireAccount reason="Sign in to continue.">
+    <RequireAdmin>
+      <AdminShell>
         <Panel />
-      </RequireAccount>
-    </AdminShell>
+      </AdminShell>
+    </RequireAdmin>
   );
 }
 
@@ -66,7 +60,7 @@ function Panel() {
 
   return (
     <>
-      <PageHeading eyebrow="SIXM admin" title="Signups & accounts.">
+      <PageHeading eyebrow="Site management" title="Signups and accounts (admin)">
         Everyone who has registered for early access, and the tools to manage their accounts.
       </PageHeading>
       <div className="mt-12 grid gap-14">

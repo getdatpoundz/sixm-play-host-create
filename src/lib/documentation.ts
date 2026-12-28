@@ -1,16 +1,62 @@
 /** Confirmed SIXM guidance; no undocumented launcher commands or API contracts. */
-export const documentationGroups = [
+const documentationGroups = [
   { title: "Play", topics: [
     { slug: "before-installing", title: "Before you install", status: "Before release", text: "The Windows launcher is complete. Current development focuses on synchronizing player movement and shared gameplay between clients and hosted servers. Public downloads will open alongside public servers; no release date has been announced.", steps: ["Create a SIXM account with your email and password, then confirm your email.", "You will need Windows x64 and your own compatible GTA VI installation. Final supported versions and requirements will be confirmed before release.", "Follow official Discord updates. Do not treat illustrated launcher previews as installation instructions."] },
     { slug: "install-launcher", title: "Install SIXM", status: "Coming with public servers", text: "Launcher downloads are temporarily unavailable. The public installation guide will be completed when the downloadable release and its requirements are confirmed.", steps: ["Keep Windows security protections enabled.", "GTA VI game files are not included with SIXM.", "Registration does not unlock an early launcher download."] },
     { slug: "join-server", title: "Join a server", status: "Planned", text: "Public Free Roam servers follow the current networking work. The goal is to meet friends at the airport, find them on the map and drive together.", steps: ["Public gameplay is not available through this website yet.", "Players connect inside the launcher. There is no join link from the website; server addresses can only be copied.", "Free Roam worlds hold 2 to 32 players each, in up to three independent rooms. Rooms are never combined into a larger world."] },
     { slug: "account-help", title: "Account & support", status: "Available", text: "Use Sign in to access your SIXM account. The website and separate Windows launcher use the same account, with independent sessions.", steps: ["Confirm your registration email before signing in.", "Use Forgot password on the account page to request a recovery link.", "For help, join the official Discord. Never post passwords, recovery links or private contact details."] },
   ] },
-  { title: "Host", topics: [
-    { slug: "create-server", title: "Create your server", status: "In testing", text: "You can register a server in your dashboard and receive its license today. Running it needs the SIXM development build, which is not publicly downloadable yet. SIXM provides the platform; you host the server yourself.", steps: ["SIXM RP servers support 2 to 32 seats. Private Duo has 2 seats and Squad has 4.", "Host Server in the launcher runs your server on one port for HTTPS and UDP. The default is 30121; any port from 1024 to 65535 works, with optional UPnP.", "A dedicated server needs Node.js 24 or newer and reads its settings from a JSON file.", "The current server does not check your license yet. Public server listings, remote console and file management are not available."] },
-    { slug: "fivem-import", title: "Import a FiveM setup", status: "In testing", text: "The import tool analyses your server.cfg, fxmanifest.lua and __resource.lua files and reports the resources and dependencies to review. It does not translate, run or deploy FiveM resources.", steps: ["Keep a backup of your existing server and resources.", "Open the import check at joinsixm.com/fivem-import and choose your server folder or a ZIP of it. The files stay in your browser and are not uploaded.", "Review the report: scripts need rewriting, maps and vehicles wait on SIXM, and escrow-protected resources are never opened.", "Automatic conversion is planned, not available."] },
-    { slug: "server-agent", title: "Server agent API", status: "Specification", text: "The server agent is the outbound connection a SIXM server will open to SIXM's cloud to report its status and receive staff actions. Version 1 of the cloud side is built and documented for the server team; no released SIXM server includes an agent yet, so dashboards stay offline until one does.", steps: ["The server registers with its license at /api/public/sixm-agent/v1/register and receives a session that lasts one hour.", "Every 30 seconds it reports name, address, active players, reserved seats, capacity, tick rate and rooms. A server is listed as online only while these reports arrive.", "Staff actions wait in a queue, are delivered with each report and count as done only when the server confirms them. Confirming twice changes nothing.", "A player is shown on a server only after their own SIXM account proves it with a one-use ticket. Game traffic and seat credentials never pass through the cloud."] },
-    { slug: "networking", title: "Networking & synchronization", status: "In development", text: "Our current focus is consistent multiplayer synchronization between clients and hosted servers: player movement, shared gameplay state and responsiveness under varying network conditions.", steps: ["SIXM RP simulation runs at 30 updates per second over UDP.", "Players use Direct Connect with an IPv4 address and port, then confirm the server's certificate fingerprint.", "Seat counts are configuration limits, not performance benchmarks. Perfect synchronization is a development goal, not a current guarantee."] },
+  {
+    title: "Host (admin)",
+    adminOnly: true,
+    topics: [
+      {
+        slug: "create-server",
+        title: "Create your server (admin)",
+        status: "In testing",
+        text: "You can register a server in your dashboard and receive its license today. Running it needs the SIXM development build, which is not publicly downloadable yet. SIXM provides the platform; you host the server yourself.",
+        steps: [
+          "SIXM RP servers support 2 to 32 seats. Private Duo has 2 seats and Squad has 4.",
+          "Host Server in the launcher runs your server on one port for HTTPS and UDP. The default is 30121; any port from 1024 to 65535 works, with optional UPnP.",
+          "A dedicated server needs Node.js 24 or newer and reads its settings from a JSON file.",
+          "The current server does not check your license yet. Public server listings, remote console and file management are not available.",
+        ],
+      },
+      {
+        slug: "fivem-import",
+        title: "Import a FiveM setup (admin)",
+        status: "In testing",
+        text: "The import tool analyses your server.cfg, fxmanifest.lua and __resource.lua files and reports the resources and dependencies to review. It does not translate, run or deploy FiveM resources.",
+        steps: [
+          "Keep a backup of your existing server and resources.",
+          "Open the import check at joinsixm.com/fivem-import and choose your server folder or a ZIP of it. The files stay in your browser and are not uploaded.",
+          "Review the report: scripts need rewriting, maps and vehicles wait on SIXM, and escrow-protected resources are never opened.",
+          "Automatic conversion is planned, not available.",
+        ],
+      },
+      {
+        slug: "server-agent",
+        title: "Server agent API (admin)",
+        status: "Specification",
+        text: "The server agent is the outbound connection a SIXM server will open to SIXM's cloud to report its status and receive staff actions. Version 1 of the cloud side is built and documented for the server team; no released SIXM server includes an agent yet, so dashboards stay offline until one does.",
+        steps: [
+          "The server registers with its license at /api/public/sixm-agent/v1/register and receives a session that lasts one hour.",
+          "Every 30 seconds it reports name, address, active players, reserved seats, capacity, tick rate and rooms. A server is listed as online only while these reports arrive.",
+          "Staff actions wait in a queue, are delivered with each report and count as done only when the server confirms them. Confirming twice changes nothing.",
+          "A player is shown on a server only after their own SIXM account proves it with a one-use ticket. Game traffic and seat credentials never pass through the cloud.",
+        ],
+      },
+      {
+        slug: "networking",
+        title: "Networking & synchronization (admin)",
+        status: "In development",
+        text: "Our current focus is consistent multiplayer synchronization between clients and hosted servers: player movement, shared gameplay state and responsiveness under varying network conditions.",
+        steps: [
+          "SIXM RP simulation runs at 30 updates per second over UDP.",
+          "Players use Direct Connect with an IPv4 address and port, then confirm the server's certificate fingerprint.",
+          "Seat counts are configuration limits, not performance benchmarks. Perfect synchronization is a development goal, not a current guarantee.",
+        ],
+      },
   ] },
   { title: "Create scripts", topics: [
     { slug: "publish-script", title: "Publish your first script", status: "Available", text: "Share free scripts through the SIXM Script Marketplace. Sign in and open Publish a script to create your submission.", steps: ["Set your creator name and describe what your script does.", "Include installation instructions, category, version and changelog.", "Upload a ZIP of up to 50 MB and accept the submission terms.", "Submit for SIXM review. Your script appears publicly only after approval."] },
@@ -23,3 +69,8 @@ export const documentationGroups = [
     { slug: "paid-scripts", title: "Free & paid scripts", status: "Free now · Paid later", text: "The current marketplace supports free scripts. Selling and buying paid scripts are planned for a later stage.", steps: ["No paid checkout or creator payout system is available yet.", "New scripts are reviewed before approval, including future paid listings."] },
   ] },
 ] as const;
+
+/** Keep the header menu, topic index and articles in sync. */
+export function visibleDocumentation(isAdmin: boolean) {
+  return documentationGroups.filter((group) => !("adminOnly" in group) || isAdmin);
+}

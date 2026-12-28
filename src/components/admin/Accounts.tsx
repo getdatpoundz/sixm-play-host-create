@@ -117,7 +117,7 @@ function ExportButton({ query }: { query: AccountQuery }) {
         onClick={() => downloadBlob(file.blob, `sixm-signups-${new Date().toISOString().slice(0, 10)}.csv`)}
       >
         <Download className="h-4 w-4" aria-hidden="true" />
-        Download CSV ({file.count})
+        Download CSV ({file.count}) (admin)
       </button>
     );
   }
@@ -125,7 +125,7 @@ function ExportButton({ query }: { query: AccountQuery }) {
     <div className="flex flex-wrap items-center gap-3">
       {prepare.isError ? <span className="text-sm text-destructive">The export failed. Try again.</span> : null}
       <button type="button" disabled={prepare.isPending} className={cn(outlineButton, small)} onClick={() => prepare.mutate()}>
-        {prepare.isPending ? "Preparing…" : "Export as CSV"}
+        {prepare.isPending ? "Preparing…" : "Export as CSV"} (admin)
       </button>
     </div>
   );
@@ -175,7 +175,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
     <section aria-labelledby="accounts-heading" className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="accounts-heading" className="display text-4xl">
-          Signups ({data.total.toLocaleString("en-GB")})
+          Signups ({data.total.toLocaleString("en-GB")}) (admin)
         </h2>
         <ExportButton query={query} />
       </div>
@@ -228,13 +228,23 @@ export function Accounts({ query }: { query: AccountQuery }) {
                 <tr key={row.id}>
                   <th scope="row" className="max-w-xs px-4 py-3 font-medium break-all">
                     {row.email}
-                    {row.admin ? <span className="eyebrow ml-2 border border-primary px-1.5 py-0.5 text-[0.65rem] text-primary">Admin</span> : null}
+                    {row.admin ? (
+                      <span className="eyebrow ml-2 border border-primary px-1.5 py-0.5 rounded-sm text-xs text-primary">
+                        Admin
+                      </span>
+                    ) : null}
                     {row.tester === "approved" ? (
-                      <span className="eyebrow ml-2 border border-foreground/40 px-1.5 py-0.5 text-[0.65rem] text-foreground">Beta</span>
+                      <span className="eyebrow ml-2 border border-foreground/40 px-1.5 py-0.5 rounded-sm text-xs text-foreground">
+                        Beta
+                      </span>
                     ) : row.tester === "pending" ? (
-                      <span className="eyebrow ml-2 border border-primary/60 px-1.5 py-0.5 text-[0.65rem] text-primary">{row.selected ? "Selected in draw" : "Beta request"}</span>
+                      <span className="eyebrow ml-2 border border-primary/60 px-1.5 py-0.5 rounded-sm text-xs text-primary">
+                        {row.selected ? "Selected in draw" : "Beta request"}
+                      </span>
                     ) : row.tester === "revoked" ? (
-                      <span className="eyebrow ml-2 border border-border px-1.5 py-0.5 text-[0.65rem] text-muted-foreground">Beta denied</span>
+                      <span className="eyebrow ml-2 border border-border px-1.5 py-0.5 rounded-sm text-xs text-muted-foreground">
+                        Beta denied
+                      </span>
                     ) : null}
                     {row.invites || row.tester === "pending" ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.confirmed ? `${1 + row.qualifiedInvites} ${row.qualifiedInvites ? "tickets" : "ticket"} · ` : ""}{row.qualifiedInvites} qualified of {row.invites} email-confirmed referrals</span> : null}
                     {row.scripts ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.scripts} scripts</span> : null}
@@ -257,39 +267,39 @@ export function Accounts({ query }: { query: AccountQuery }) {
                       <div className="flex flex-wrap gap-2">
                         {row.tester === "approved" ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "revoke_tester" })}>
-                            Revoke beta
+                            Revoke beta (admin)
                           </button>
                         ) : row.tester === "pending" ? (
                           <button type="button" disabled={change.isPending || !allowed(row, "grant_tester")} className={cn(primaryButtonFor(row), small)} onClick={() => setAsking({ row, action: "grant_tester" })}>
-                            Approve
+                            Approve (admin)
                           </button>
                         ) : null}
                         {row.tester === "pending" ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "deny_tester" })}>
-                            Deny
+                            Deny (admin)
                           </button>
                         ) : null}
                         {row.suspended ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "reactivate" })}>
-                            Reactivate
+                            Reactivate (admin)
                           </button>
                         ) : allowed(row, "suspend") ? (
                           <button type="button" className={cn(outlineButton, small)} onClick={() => setAsking({ row, action: "suspend" })}>
-                            Suspend
+                            Suspend (admin)
                           </button>
                         ) : null}
                         {row.admin ? (
                           <button type="button" className={cn(outlineButton, small)} onClick={() => setAsking({ row, action: "revoke_admin" })}>
-                            Remove admin
+                            Revoke admin access (admin)
                           </button>
                         ) : allowed(row, "grant_admin") ? (
                           <button type="button" className={cn(outlineButton, small)} onClick={() => setAsking({ row, action: "grant_admin" })}>
-                            Make admin
+                            Grant admin access (admin)
                           </button>
                         ) : null}
                         {allowed(row, "delete") ? (
                           <button type="button" className={cn(dangerButton, small)} onClick={() => setAsking({ row, action: "delete" })}>
-                            Delete
+                            Delete (admin)
                           </button>
                         ) : null}
                       </div>
@@ -323,7 +333,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
       ) : null}
 
       <AlertDialog open={asking !== null} onOpenChange={(open) => (open ? undefined : setAsking(null))}>
-        <AlertDialogContent className="rounded-none border-border bg-card">
+        <AlertDialogContent className="rounded-md border-border bg-card">
           {asking ? (
             <>
               <AlertDialogHeader>
@@ -334,14 +344,16 @@ export function Accounts({ query }: { query: AccountQuery }) {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className={cn(outlineButton, small, "mt-0 h-auto rounded-none")}>Cancel</AlertDialogCancel>
+                <AlertDialogCancel className={cn(outlineButton, small, "mt-0 h-auto rounded-md")}>
+                  Cancel
+                </AlertDialogCancel>
                 <button
                   type="button"
                   disabled={change.isPending}
                   className={cn(asking.action === "grant_admin" || asking.action === "grant_tester" ? primaryButton : dangerButton, small)}
                   onClick={() => change.mutate(asking)}
                 >
-                  {CONFIRM[asking.action].button}
+                  {CONFIRM[asking.action].button} (admin)
                 </button>
               </AlertDialogFooter>
             </>
@@ -373,7 +385,7 @@ function SearchForm({ query }: { query: AccountQuery }) {
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder="Search by email"
-        className="h-12 rounded-none border-input bg-background px-4 text-base shadow-none md:text-base"
+        className="h-12 rounded-md border-input bg-background px-4 text-base shadow-none md:text-base"
       />
       <button type="submit" className={cn(outlineButton, "shrink-0 px-4")} aria-label="Search">
         <Search className="h-4 w-4" aria-hidden="true" />

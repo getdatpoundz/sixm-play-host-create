@@ -57,7 +57,10 @@ function NoPermission({ children }: { children: ReactNode }) {
 export function UnavailablePanel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={`${panel} max-w-2xl`}>
-      <div className="flex items-center justify-between gap-3"><h2 className="display text-2xl">{title}</h2><StatusBadge status="Unavailable" /></div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="display text-2xl">{title} (admin)</h2>
+        <StatusBadge status="Unavailable" />
+      </div>
       <p className="mt-3 text-muted-foreground">{children}</p>
     </section>
   );
@@ -80,7 +83,7 @@ function CopyAddress({ address }: { address: string }) {
       className={`${outlineButton} px-3 py-1.5 text-xs`}
       onClick={() => void navigator.clipboard.writeText(address).then(() => setCopied(true), () => setCopied(false))}
     >
-      {copied ? "Copied" : "Copy address"}
+      {copied ? "Copied" : "Copy address"} (admin)
     </button>
   );
 }
@@ -92,7 +95,9 @@ export function OverviewPanel({ data }: { data: ManageData }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <section aria-labelledby="overview-status" className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="overview-status" className="display text-2xl">Connection</h2>
+          <h2 id="overview-status" className="display text-2xl">
+            Connection (admin)
+          </h2>
           <ConnectionLabel online={server.online} />
         </div>
         {status ? (
@@ -124,14 +129,31 @@ export function OverviewPanel({ data }: { data: ManageData }) {
 
       <div className="grid content-start gap-6">
         <section aria-labelledby="overview-power" className={panel}>
-          <div className="flex items-center justify-between gap-3"><h2 id="overview-power" className="display text-2xl">Power</h2><StatusBadge status="Unavailable" /></div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="overview-power" className="display text-2xl">
+              Power (admin)
+            </h2>
+            <StatusBadge status="Unavailable" />
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            {["Start", "Stop", "Restart"].map((label) => <button key={label} type="button" disabled aria-describedby="power-reason" className={`${outlineButton} ${small}`}>{label}</button>)}
+            {["Start", "Stop", "Restart"].map((label) => (
+              <button
+                key={label}
+                type="button"
+                disabled
+                aria-describedby="power-reason"
+                className={`${outlineButton} ${small}`}
+              >
+                {label} (admin)
+              </button>
+            ))}
           </div>
           <p id="power-reason" className="mt-3 text-sm text-muted-foreground">{AGENT_REASON} Nothing here can start, stop or change your server.</p>
         </section>
         <section aria-labelledby="overview-server" className={panel}>
-          <h2 id="overview-server" className="display text-2xl">Server</h2>
+          <h2 id="overview-server" className="display text-2xl">
+            Server (admin)
+          </h2>
           <dl className="mt-4 grid gap-2 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Mode</dt><dd>{MODES[server.mode].label}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Seats players can use</dt><dd className="font-mono">{server.capacity}</dd></div>
@@ -160,7 +182,9 @@ export function PlayersPanel({ data }: { data: ManageData }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <section aria-labelledby="players-list" className={panel}>
-        <h2 id="players-list" className="display text-2xl">Connected players</h2>
+        <h2 id="players-list" className="display text-2xl">
+          Connected players (admin)
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">Only players whose SIXM account has been verified on this server are listed.</p>
         {data.players.length ? (
           <div className="mt-5 overflow-x-auto border border-border">
@@ -174,10 +198,33 @@ export function PlayersPanel({ data }: { data: ManageData }) {
                     <td className="p-3 font-mono">{player.ping === null || player.ping < 0 ? "Unknown" : `${player.ping} ms`}</td>
                     <td className="p-3 text-right">
                       <AlertDialog>
-                        <AlertDialogTrigger asChild><button type="button" disabled={!kick.enabled || send.isPending} title={kick.reason ?? undefined} className={`${dangerButton} px-3 py-1.5 text-xs`}>Remove</button></AlertDialogTrigger>
-                        <AlertDialogContent className="rounded-none border-border bg-card">
+                        <AlertDialogTrigger asChild>
+                          <button
+                            type="button"
+                            disabled={!kick.enabled || send.isPending}
+                            title={kick.reason ?? undefined}
+                            className={`${dangerButton} px-3 py-1.5 text-xs`}
+                          >
+                            Remove (admin)
+                          </button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="rounded-md border-border bg-card">
                           <AlertDialogHeader><AlertDialogTitle>Remove {player.name ?? "this player"}?</AlertDialogTitle><AlertDialogDescription>The request is sent to your server. It is done only when the server confirms it.</AlertDialogDescription></AlertDialogHeader>
-                          <AlertDialogFooter><AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel><AlertDialogAction className="rounded-none" onClick={() => send.mutate({ id: data.server.id, kind: "kick", payload: { account_id: player.accountId, reason: "" } })}>Remove player</AlertDialogAction></AlertDialogFooter>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="rounded-md"
+                              onClick={() =>
+                                send.mutate({
+                                  id: data.server.id,
+                                  kind: "kick",
+                                  payload: { account_id: player.accountId, reason: "" },
+                                })
+                              }
+                            >
+                              Remove player (admin)
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
                     </td>
@@ -194,18 +241,28 @@ export function PlayersPanel({ data }: { data: ManageData }) {
 
       <div className="grid content-start gap-6">
         <section aria-labelledby="players-announce" className={panel}>
-          <h2 id="players-announce" className="display text-2xl">Announcement</h2>
+          <h2 id="players-announce" className="display text-2xl">
+            Announcement (admin)
+          </h2>
           <form onSubmit={submit} className="mt-4 grid gap-3">
             <Label htmlFor="announce-text" className={labelClass}>Message to all players</Label>
             <Input id="announce-text" maxLength={200} disabled={!announce.enabled} value={text} onChange={(event) => setText(event.target.value)} aria-describedby="announce-reason" className={`${fieldClass} h-12`} />
             <p id="announce-reason" className="text-sm text-muted-foreground">{announce.reason ?? "Sent to your server, which shows it in game chat."}</p>
-            <button type="submit" disabled={!announce.enabled || send.isPending || !text.trim()} className={`${primaryButton} ${small} w-fit`}>Send</button>
+            <button
+              type="submit"
+              disabled={!announce.enabled || send.isPending || !text.trim()}
+              className={`${primaryButton} ${small} w-fit`}
+            >
+              Send (admin)
+            </button>
           </form>
           <Outcome action={send} done="Sent to the server. It shows as confirmed below once the server reports back." />
         </section>
         {data.commands.length ? (
           <section aria-labelledby="players-actions" className={panel}>
-            <h2 id="players-actions" className="display text-2xl">Recent actions</h2>
+            <h2 id="players-actions" className="display text-2xl">
+              Recent actions (admin)
+            </h2>
             <ul className="mt-4 grid gap-2 text-sm">
               {data.commands.map((command) => (
                 <li key={command.id} className="flex items-center justify-between gap-3"><span>{command.kind === "kick" ? "Remove player" : "Announcement"} <span className="text-muted-foreground">· {when(command.at)}</span></span><span className="font-mono text-xs">{command.state}</span></li>
@@ -247,7 +304,9 @@ export function StaffPanel({ data }: { data: ManageData }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <section aria-labelledby="staff-list" className={panel}>
-        <h2 id="staff-list" className="display text-2xl">Staff</h2>
+        <h2 id="staff-list" className="display text-2xl">
+          Staff (admin)
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">Staff permissions apply to this server only. They are separate from SIXM platform admin.</p>
         {data.staff.length ? (
           <ul className="mt-5 grid gap-3">
@@ -263,15 +322,60 @@ export function StaffPanel({ data }: { data: ManageData }) {
                     </div>
                     {locked ? null : (
                       <div className="flex gap-2">
-                        <button type="button" className={`${outlineButton} px-3 py-1.5 text-xs`} onClick={() => setEditing(open ? null : { accountId: member.accountId, permissions: member.permissions.filter(isPermission) })}>{open ? "Cancel" : "Edit"}</button>
-                        <button type="button" disabled={act.isPending} className={`${dangerButton} px-3 py-1.5 text-xs`} onClick={() => act.mutate({ id: data.server.id, action: "remove", target: member.accountId })}>Remove</button>
+                        <button
+                          type="button"
+                          className={`${outlineButton} px-3 py-1.5 text-xs`}
+                          onClick={() =>
+                            setEditing(
+                              open
+                                ? null
+                                : {
+                                    accountId: member.accountId,
+                                    permissions: member.permissions.filter(isPermission),
+                                  },
+                            )
+                          }
+                        >
+                          {open ? "Cancel" : "Edit (admin)"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={act.isPending}
+                          className={`${dangerButton} px-3 py-1.5 text-xs`}
+                          onClick={() =>
+                            act.mutate({
+                              id: data.server.id,
+                              action: "remove",
+                              target: member.accountId,
+                            })
+                          }
+                        >
+                          Remove (admin)
+                        </button>
                       </div>
                     )}
                   </div>
                   {open && editing ? (
                     <div className="mt-4 grid gap-3">
                       <PermissionPicker idPrefix={`edit-${member.accountId}`} options={options} value={editing.permissions} onChange={(permissions) => setEditing({ accountId: member.accountId, permissions })} />
-                      <button type="button" disabled={act.isPending || !editing.permissions.length} className={`${primaryButton} ${small} w-fit`} onClick={() => act.mutate({ id: data.server.id, action: "set", target: member.accountId, permissions: editing.permissions }, { onSuccess: (result) => (result.ok ? setEditing(null) : undefined) })}>Save permissions</button>
+                      <button
+                        type="button"
+                        disabled={act.isPending || !editing.permissions.length}
+                        className={`${primaryButton} ${small} w-fit`}
+                        onClick={() =>
+                          act.mutate(
+                            {
+                              id: data.server.id,
+                              action: "set",
+                              target: member.accountId,
+                              permissions: editing.permissions,
+                            },
+                            { onSuccess: (result) => (result.ok ? setEditing(null) : undefined) },
+                          )
+                        }
+                      >
+                        Save permissions (admin)
+                      </button>
                     </div>
                   ) : null}
                 </li>
@@ -285,7 +389,9 @@ export function StaffPanel({ data }: { data: ManageData }) {
       </section>
 
       <section aria-labelledby="staff-invite" className={`${panel} h-fit`}>
-        <h2 id="staff-invite" className="display text-2xl">Invite staff</h2>
+        <h2 id="staff-invite" className="display text-2xl">
+          Invite staff (admin)
+        </h2>
         <form onSubmit={invite} className="mt-4 grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="staff-name" className={labelClass}>SIXM name</Label>
@@ -293,7 +399,13 @@ export function StaffPanel({ data }: { data: ManageData }) {
           </div>
           <PermissionPicker idPrefix="invite" options={options} value={chosen} onChange={setChosen} />
           <p className="text-sm text-muted-foreground">The member must accept the invitation in their dashboard before they get access.</p>
-          <button type="submit" disabled={act.isPending || !chosen.length} className={`${primaryButton} ${small} w-fit`}>Send invitation</button>
+          <button
+            type="submit"
+            disabled={act.isPending || !chosen.length}
+            className={`${primaryButton} ${small} w-fit`}
+          >
+            Send invitation (admin)
+          </button>
         </form>
       </section>
     </div>
@@ -311,13 +423,15 @@ export function SettingsPanel({ data }: { data: ManageData }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       {data.permissions.includes("settings") ? (
         <section aria-labelledby="server-settings" className={panel}>
-          <h2 id="server-settings" className="display text-2xl">Settings</h2>
+          <h2 id="server-settings" className="display text-2xl">
+            Settings (admin)
+          </h2>
           <div className="mt-5">
             <ServerForm
               key={server.id}
               initial={{ name: server.name, slug: server.slug, description: server.description, mode: server.mode, region: server.region, language: server.language, seats: server.seats, discordUrl: server.discordUrl }}
               planSlots={planSlots}
-              submitLabel="Save settings"
+              submitLabel="Save settings (admin)"
               busy={save.isPending}
               error={save.data && !save.data.ok ? save.data.error : save.isError ? "Could not save. Please try again." : null}
               onSubmit={({ slug: _slug, ...details }) => save.mutate({ id: server.id, details })}
@@ -329,7 +443,9 @@ export function SettingsPanel({ data }: { data: ManageData }) {
         <NoPermission>You do not have permission to change this server's settings.</NoPermission>
       )}
       <section aria-labelledby="server-visibility" className={`${panel} h-fit`}>
-        <h2 id="server-visibility" className="display text-2xl">Public listing</h2>
+        <h2 id="server-visibility" className="display text-2xl">
+          Public listing (admin)
+        </h2>
         <p className="mt-3 text-sm">This server is <strong>{isPublic ? "public" : "private"}</strong>.</p>
         <p className="mt-2 text-sm text-muted-foreground">A public server appears in the server list only while it is connected and reporting. A private server is never listed.</p>
         {data.role === "owner" ? (
@@ -341,7 +457,7 @@ export function SettingsPanel({ data }: { data: ManageData }) {
               className={`${outlineButton} ${small} mt-4`}
               onClick={() => visibility.mutate({ id: server.id, visibility: isPublic ? "private" : "public" })}
             >
-              {isPublic ? "Make private" : "Make public"}
+              {isPublic ? "Make private" : "Make public"} (admin)
             </button>
             <p id="visibility-reason" className="mt-3 text-sm text-muted-foreground">
               {data.canList ? "Your plan includes a public listing." : `${server.planName} does not include a public listing. Plans that do cannot be bought yet.`}
@@ -373,22 +489,45 @@ export function LicensePanel({ data }: { data: ManageData }) {
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <section aria-labelledby="server-license" className={panel}>
-        <h2 id="server-license" className="display text-2xl">License</h2>
+        <h2 id="server-license" className="display text-2xl">
+          License (admin)
+        </h2>
         <p className="mt-3 break-all font-mono text-sm">{maskedLicense(server.licenseHint)}</p>
         {server.licenseIssuedAt ? <p className="mt-1 text-xs text-muted-foreground">Issued {new Date(server.licenseIssuedAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}</p> : null}
         <p className="mt-3 text-sm text-muted-foreground">This license identifies your server to SIXM's cloud services. The current SIXM server does not check it yet; it is ready for when server connection support is released.</p>
         {license ? <div className="mt-4"><LicenseReveal license={license} /></div> : null}
         <AlertDialog>
-          <AlertDialogTrigger asChild><button type="button" disabled={rotating.isPending} className={`${dangerButton} mt-4 ${small}`}>Replace license</button></AlertDialogTrigger>
-          <AlertDialogContent className="rounded-none border-border bg-card">
+          <AlertDialogTrigger asChild>
+            <button
+              type="button"
+              disabled={rotating.isPending}
+              className={`${dangerButton} mt-4 ${small}`}
+            >
+              Replace license (admin)
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="rounded-md border-border bg-card">
             <AlertDialogHeader><AlertDialogTitle>Replace this license?</AlertDialogTitle><AlertDialogDescription>The current license stops working immediately and a connected server is disconnected. The new one is shown once.</AlertDialogDescription></AlertDialogHeader>
-            <AlertDialogFooter><AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel><AlertDialogAction className="rounded-none" onClick={() => rotating.mutate({ data: { id: server.id } })}>Replace license</AlertDialogAction></AlertDialogFooter>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="rounded-md"
+                onClick={() => rotating.mutate({ data: { id: server.id } })}
+              >
+                Replace license (admin)
+              </AlertDialogAction>
+            </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
         {(rotating.data && !rotating.data.ok) || rotating.isError ? <div className="mt-4"><Notice tone="error">The license could not be replaced. Please try again.</Notice></div> : null}
       </section>
       <section aria-labelledby="server-billing" className={`${panel} h-fit`}>
-        <div className="flex items-center justify-between gap-3"><h2 id="server-billing" className="display text-2xl">Plan and billing</h2><StatusBadge status="Planned" /></div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="server-billing" className="display text-2xl">
+            Plan and billing (admin)
+          </h2>
+          <StatusBadge status="Planned" />
+        </div>
         <p className="mt-3 text-sm">This server is on <strong>{server.planName}</strong>.</p>
         <p className="mt-2 text-sm text-muted-foreground">Paid plans cannot be bought yet, so there is nothing to bill or change here.</p>
       </section>

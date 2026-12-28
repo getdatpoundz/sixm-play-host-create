@@ -84,7 +84,7 @@ export function BetaDraw() {
     <section aria-labelledby="beta-draw-heading" className="grid gap-5">
       <div>
         <h2 id="beta-draw-heading" className="display text-4xl">
-          Beta draw
+          Beta draw (admin)
         </h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Selects accounts at random, weighted by tickets: one for a confirmed signup plus one per qualified referral.
@@ -131,7 +131,7 @@ export function BetaDraw() {
                 />
                 <button type="submit" disabled={!winners || prepare.isPending} className={primaryButton}>
                   {prepare.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Ticket className="h-4 w-4" aria-hidden="true" />}
-                  {prepare.isPending ? "Preparing" : "Prepare draw"}
+                  {prepare.isPending ? "Preparing" : "Prepare draw"} (admin)
                 </button>
               </div>
               <p id="draw-winners-hint" role="status" className="text-sm text-muted-foreground">
@@ -145,7 +145,7 @@ export function BetaDraw() {
 
       {data?.draws.length ? (
         <div className="grid gap-3">
-          <h3 className="display text-2xl">Latest draws</h3>
+          <h3 className="display text-2xl">Latest draws (admin)</h3>
           {data.draws.map((item) => <DrawRecord key={item.id} draw={item} />)}
         </div>
       ) : data ? (
@@ -153,7 +153,7 @@ export function BetaDraw() {
       ) : null}
 
       <AlertDialog open={asking !== null} onOpenChange={(open) => (open || draw.isPending ? undefined : setAsking(null))}>
-        <AlertDialogContent className="rounded-none border-border bg-card">
+        <AlertDialogContent className="rounded-md border-border bg-card">
           {asking ? (
             <>
               <AlertDialogHeader>
@@ -174,14 +174,19 @@ export function BetaDraw() {
               </AlertDialogHeader>
               {failure ? <Notice tone="error">{failure}</Notice> : null}
               <AlertDialogFooter>
-                <AlertDialogCancel disabled={draw.isPending} className={cn(outlineButton, "mt-0 h-auto rounded-none px-3 py-2 text-xs")}>Cancel</AlertDialogCancel>
+                <AlertDialogCancel
+                  disabled={draw.isPending}
+                  className={cn(outlineButton, "mt-0 h-auto rounded-md px-3 py-2 text-xs")}
+                >
+                  Cancel
+                </AlertDialogCancel>
                 <button
                   type="button"
                   disabled={draw.isPending}
                   className={cn(primaryButton, "px-3 py-2 text-xs")}
                   onClick={() => draw.mutate({ winners: asking.winners, requestId: asking.requestId })}
                 >
-                  {draw.isPending ? "Drawing…" : "Run the draw"}
+                  {draw.isPending ? "Drawing…" : "Run the draw"} (admin)
                 </button>
               </AlertDialogFooter>
             </>

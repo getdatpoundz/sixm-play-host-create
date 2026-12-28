@@ -59,7 +59,7 @@ describe("admin draw screen", () => {
   }
   it("checks every older referral, then waits for a confirmation; cancelling draws nothing", async () => {
     open();
-    const prepare = screen.getByRole("button", { name: "Prepare draw" });
+    const prepare = screen.getByRole("button", { name: "Prepare draw (admin)" });
     await waitFor(() => expect(prepare).toBeEnabled());
     fireEvent.click(prepare);
     const dialog = await screen.findByRole("alertdialog", { name: "Draw 1 person now?" });
@@ -73,12 +73,12 @@ describe("admin draw screen", () => {
   it("retries a lost answer with the same request, so it cannot draw twice", async () => {
     open();
     m.run.mockRejectedValueOnce(new Error("Connection lost")).mockResolvedValueOnce({ ok: true, draw });
-    const prepare = screen.getByRole("button", { name: "Prepare draw" });
+    const prepare = screen.getByRole("button", { name: "Prepare draw (admin)" });
     await waitFor(() => expect(prepare).toBeEnabled());
     fireEvent.click(prepare);
-    fireEvent.click(await screen.findByRole("button", { name: "Run the draw" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Run the draw (admin)" }));
     await screen.findByText("Connection lost");
-    fireEvent.click(screen.getByRole("button", { name: "Run the draw" }));
+    fireEvent.click(screen.getByRole("button", { name: "Run the draw (admin)" }));
     await screen.findByText(/Draw complete: 1 person selected/);
     expect(m.run.mock.calls[0]).toEqual(m.run.mock.calls[1]);
   });

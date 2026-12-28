@@ -11,13 +11,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Match the brand fonts while their web files load. In particular, a generic
- * sans-serif is much wider than Big Shoulders and adds lines to the hero. */
+/* Keep the condensed headline close to its final width while the web font loads. */
 @font-face {
   font-family: "SIXM Display Fallback";
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
   font-style: normal;
-  font-weight: 700 900;
+  font-weight: 600;
   size-adjust: 70.34%;
   ascent-override: 139.89%;
   descent-override: 30.28%;
@@ -32,17 +31,6 @@
   size-adjust: 96.41%;
   ascent-override: 103.72%;
   descent-override: 20.74%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "SIXM Mono Fallback";
-  src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono");
-  font-style: normal;
-  font-weight: 400 500;
-  size-adjust: 99.98%;
-  ascent-override: 102.02%;
-  descent-override: 30%;
   line-gap-override: 0%;
 }
 
@@ -67,18 +55,12 @@
  */
 
 @theme inline {
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: "Big Shoulders Display", "SIXM Display Fallback", "Arial Narrow", sans-serif;
   --font-sans: "Barlow", "SIXM Body Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "SIXM Mono Fallback", ui-monospace, monospace;
-  --color-hero: var(--hero);
-  --color-hero-symbol: var(--hero-symbol);
-  --color-download-outline: var(--download-outline);
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --color-surface: var(--surface);
-  --color-signal: var(--signal);
-  --color-paper: var(--paper);
-  --color-paper-foreground: var(--paper-foreground);
-  --color-paper-muted: var(--paper-muted);
-  --shadow-glow: var(--shadow-glow);
+  --color-secondary-text: var(--secondary-text);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -123,34 +105,28 @@
 
 :root {
   color-scheme: dark;
-  --radius: 0.125rem;
-  --hero: var(--card);
-  --hero-symbol: var(--background);
-  --download-outline: oklch(0.89902241 0.20994505 122.06721793);
-  --background: oklch(0.22 0 0);
-  --foreground: oklch(0.96 0 0);
-  --card: oklch(0.28 0 0);
-  --card-foreground: oklch(0.96 0 0);
+  --radius: 0.75rem;
+  --background: oklch(0.175 0.006 190);
+  --surface: oklch(0.201 0.006 190);
+  --card: oklch(0.235 0.006 190);
+  --foreground: oklch(0.975 0.004 130);
+  --secondary-text: oklch(0.835 0.008 155);
+  --muted-foreground: oklch(0.713 0.009 155);
+  --card-foreground: var(--foreground);
   --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: var(--download-outline);
-  --primary-foreground: var(--surface);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.89902241 0.20994505 122.06721793);
+  --primary-foreground: var(--background);
   --secondary: var(--card);
-  --secondary-foreground: oklch(0.96 0 0);
+  --secondary-foreground: var(--foreground);
   --muted: var(--card);
-  --muted-foreground: oklch(0.78 0 0);
-  --accent: var(--background);
-  --accent-foreground: oklch(0.96 0 0);
-  --destructive: oklch(0.68 0.2 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 22%);
+  --accent: oklch(0.3 0.006 190);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.65 0.18 25);
+  --destructive-foreground: var(--background);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 26%);
   --ring: var(--primary);
-  --surface: var(--background);
-  --signal: var(--primary);
-  --paper: var(--card);
-  --paper-foreground: oklch(0.96 0 0);
-  --paper-muted: oklch(0.78 0 0);
   --chart-1: var(--primary);
   --chart-2: var(--foreground);
   --chart-3: var(--muted-foreground);
@@ -164,8 +140,6 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --shadow-glow: 0 30px 60px -30px oklch(0.1 0 0 / 70%);
-  --gradient-fade: linear-gradient(90deg, var(--background) 8%, color-mix(in oklab, var(--background) 82%, transparent) 42%, transparent 78%);
 }
 
 @layer base {
@@ -174,112 +148,137 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+
+  button:enabled,
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :is(input, textarea, select, button, [role="combobox"], a).border,
+  :is(button, a).bg-primary {
+    border-radius: var(--radius-md);
+  }
+
+  :where(section, article, div, li, form, aside, dl).border:is(.bg-card, .bg-surface) {
+    border-radius: var(--radius);
+  }
+
+  .lucide {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    stroke-width: 1.5;
+  }
+
+  th {
+    font-weight: 500;
+  }
+
+  tbody tr:where(:hover, :focus-within) {
+    background: var(--accent);
+  }
+}
+
+/* Shared gutters keep the fixed navigation, page sections and footer aligned. */
+@utility site-width {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
   }
 }
 
 @utility display {
+  font-weight: 600;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@utility headline {
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
-  font-weight: 900;
-  font-style: italic;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 0.92;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+  text-wrap: balance;
 }
 
 @utility eyebrow {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.875rem;
+  font-weight: 500;
 }
 
-@utility hero-fade {
-  background-image: var(--gradient-fade);
+/* Slanted like the leading stroke of the SIXM symbol. */
+@utility marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 0.25rem;
+    height: 0.875rem;
+    margin-inline: 0.125rem;
+    transform: skewX(-18deg);
+    background-color: var(--primary);
+  }
 }
 
-@utility grid-lines {
-  background-image:
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
+@utility scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: oklch(0.124 0.008 208);
 
-/* Content is always visible; where the browser supports it, it eases in once as it scrolls into view. */
-@utility reveal {
-  opacity: 1;
-}
+  & img {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: min(53%, 25rem);
+    object-fit: cover;
+    object-position: 76% 56%;
+    mask-image: linear-gradient(transparent, oklch(0 0 0) 44%);
+  }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
+  @media (width >= 48rem) {
+    & img {
+      height: 100%;
+      object-position: 68% 55%;
+      mask-image: linear-gradient(to right, transparent, oklch(0 0 0 / 38%) 44%, oklch(0 0 0) 76%);
+    }
+  }
+
+  @media (width >= 64rem) {
+    & img {
+      mask-image: linear-gradient(to right, transparent, oklch(0 0 0) 75%);
     }
   }
 }
 
-@keyframes reveal-in {
-  from { opacity: 0; transform: translateY(1.25rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Cards that answer the pointer: a small lift and a lime edge. */
-@utility lift {
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
-  &:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklab, var(--primary) 70%, transparent);
-    box-shadow: var(--shadow-glow);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-    &:hover { transform: none; }
-  }
-}
-
-/* A short, eased move followed by a long reading pause, looping without a jump. */
-.technology-window {
-  container-type: inline-size;
-}
-
-.technology-tile {
-  width: 50cqw;
-}
-
-.technology-track {
-  animation: technology-slide 35s infinite;
-}
-
-@media (min-width: 640px) {
-  .technology-tile { width: calc(100cqw / 4); }
-}
-
-@media (min-width: 1024px) {
-  .technology-tile { width: calc(100cqw / 7); }
-}
-
-@keyframes technology-slide {
-  0%, 12% { transform: translateX(0); }
-  14.2857%, 26.2857% { transform: translateX(-7.142857%); }
-  28.5714%, 40.5714% { transform: translateX(-14.285714%); }
-  42.8571%, 54.8571% { transform: translateX(-21.428571%); }
-  57.1428%, 69.1428% { transform: translateX(-28.571428%); }
-  71.4285%, 83.4285% { transform: translateX(-35.714285%); }
-  85.7142%, 97.7142% { transform: translateX(-42.857142%); }
-  100% { transform: translateX(-50%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .technology-track { animation: none; }
-  .technology-tile * { transition: none; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+  }
 }

@@ -7,7 +7,7 @@ import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { DownloadAction } from "@/components/marketplace/DownloadAction";
 import { MarketplaceShell, PageHeading } from "@/components/marketplace/MarketplaceShell";
 import { OfficialManager } from "@/components/marketplace/OfficialManager";
-import { RequireAccount } from "@/components/marketplace/RequireAccount";
+import { RequireAdmin } from "@/components/account/RequireAdmin";
 import { dangerButton, fieldClass, outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { Textarea } from "@/components/ui/textarea";
 import { formatBytes, formatDate, type ActionResult, type ReportItem, type ReviewItem } from "@/lib/marketplace";
@@ -16,27 +16,21 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/marketplace/review")({
   staticData: { sitemap: false },
-  head: () => ({
-    meta: [
-      { title: "Review scripts — SIXM Script Marketplace" },
-      { name: "description", content: "SIXM admin review of submitted scripts and reports." },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
   component: ReviewPage,
 });
 
 function ReviewPage() {
   return (
-    <MarketplaceShell>
-      <PageHeading eyebrow="SIXM admin" title="Review scripts.">
-        Scripts become visible in the marketplace only after you approve them here.
-      </PageHeading>
-      <RequireAccount reason="Sign in with a SIXM admin account to review scripts.">
+    <RequireAdmin>
+      <MarketplaceShell>
+        <PageHeading eyebrow="Site management" title="Review scripts (admin)">
+          Scripts become visible in the marketplace only after you approve them here.
+        </PageHeading>
         <OfficialManager />
         <Queue />
-      </RequireAccount>
-    </MarketplaceShell>
+      </MarketplaceShell>
+    </RequireAdmin>
   );
 }
 
@@ -64,7 +58,7 @@ function Queue() {
     <div className="mt-12 grid gap-14">
       <section aria-labelledby="queue-heading">
         <h2 id="queue-heading" className="display text-4xl">
-          Waiting for review ({data.versions.length})
+          Waiting for review ({data.versions.length}) (admin)
         </h2>
         {data.versions.length ? (
           <ul className="mt-6 grid gap-4">
@@ -81,7 +75,7 @@ function Queue() {
 
       <section aria-labelledby="reports-heading">
         <h2 id="reports-heading" className="display text-4xl">
-          Open reports ({data.reports.length})
+          Open reports ({data.reports.length}) (admin)
         </h2>
         {data.reports.length ? (
           <ul className="mt-6 grid gap-4">
@@ -159,15 +153,21 @@ function ReviewCard({ item }: { item: ReviewItem }) {
       {item.changelog ? (
         <p className="whitespace-pre-line break-words text-sm text-muted-foreground">Changes: {item.changelog}</p>
       ) : null}
-      <DownloadAction scriptId={item.script.id} versionId={item.versionId} label="Download file to inspect" variant="outline" className="justify-self-start" />
+      <DownloadAction
+        scriptId={item.script.id}
+        versionId={item.versionId}
+        label="Download file to inspect (admin)"
+        variant="outline"
+        className="justify-self-start"
+      />
       <NoteField id={`note-${item.versionId}`} label="Note to the creator (needed to reject)" value={note} onChange={setNote} />
       {error ? <Notice tone="error">{error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => approve.mutation.mutate()} className={primaryButton}>
-          Approve
+          Approve (admin)
         </button>
         <button type="button" disabled={busy} onClick={() => reject.mutation.mutate()} className={dangerButton}>
-          Reject
+          Reject (admin)
         </button>
       </div>
     </article>
@@ -201,11 +201,11 @@ function ReportCard({ report }: { report: ReportItem }) {
       {error ? <Notice tone="error">{error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => dismiss.mutation.mutate()} className={outlineButton}>
-          Mark as resolved
+          Mark as resolved (admin)
         </button>
         {report.script.live ? (
           <button type="button" disabled={busy} onClick={() => takeDown.mutation.mutate()} className={dangerButton}>
-            Remove script
+            Remove script (admin)
           </button>
         ) : null}
       </div>

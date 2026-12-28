@@ -35,7 +35,7 @@ export const Route = createFileRoute("/marketplace/publish")({
 function PublishPage() {
   return (
     <MarketplaceShell>
-      <PageHeading eyebrow="For creators" title="Publish a script.">
+      <PageHeading eyebrow="For creators" title="Publish a script">
         Share your script for free with SIXM server owners. Every script is reviewed by SIXM before it
         appears in the marketplace.
       </PageHeading>

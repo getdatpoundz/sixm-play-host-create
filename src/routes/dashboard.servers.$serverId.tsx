@@ -36,7 +36,7 @@ const TABS = [
 export const Route = createFileRoute("/dashboard/servers/$serverId")({
   staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { tab?: string } => (typeof search["tab"] === "string" ? { tab: search["tab"] } : {}),
-  head: () => ({ meta: [{ title: "Server — SIXM" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
   component: ServerPage,
 });
 
@@ -61,7 +61,9 @@ function ServerPage() {
     return (
       <>
         <DashboardHeading title="Server not found">This server does not exist, or your account has no access to it.</DashboardHeading>
-        <Link to="/dashboard/servers" className={`${outlineButton} mt-6`}>Back to My Servers</Link>
+        <Link to="/dashboard/servers" className={`${outlineButton} mt-6`}>
+          Back to my servers (admin)
+        </Link>
       </>
     );
   }
@@ -83,7 +85,7 @@ function ServerPage() {
             aria-current={current === id ? "page" : undefined}
             className={`eyebrow shrink-0 border-b-2 px-3 py-3 text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${current === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
-            {label}
+            {label} (admin)
           </Link>
         ))}
       </nav>

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/marketplace/dashboard")({
 function DashboardPage() {
   return (
     <MarketplaceShell>
-      <PageHeading eyebrow="Your marketplace" title="My scripts.">
+      <PageHeading eyebrow="Your marketplace" title="My scripts">
         Scripts you have published and scripts you have downloaded.
       </PageHeading>
       <RequireAccount reason="Sign in to see your scripts and your library.">

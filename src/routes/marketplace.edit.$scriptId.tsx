@@ -43,7 +43,7 @@ function EditPage() {
         My scripts
       </Link>
       <div className="mt-8">
-        <PageHeading eyebrow="For creators" title="Manage script." />
+        <PageHeading eyebrow="For creators" title="Manage script" />
       </div>
       <RequireAccount reason="Sign in to manage your scripts.">
         <Editor scriptId={scriptId} />

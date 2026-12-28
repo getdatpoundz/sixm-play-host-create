@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "h-12 rounded-none border-input bg-background px-4 text-base shadow-none focus-visible:ring-2 md:text-base";
+  "h-12 rounded-md border-input bg-background px-4 text-base shadow-none focus-visible:ring-2 md:text-base";
 
 export function EmailField({
   id,
@@ -19,7 +19,7 @@ export function EmailField({
 }) {
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id} className="eyebrow text-xs text-foreground/80">
+      <Label htmlFor={id} className="text-sm font-medium text-secondary-text">
         Email
       </Label>
       <Input
@@ -57,7 +57,7 @@ export function PasswordField({
   const [visible, setVisible] = useState(false);
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id} className="eyebrow text-xs text-foreground/80">
+      <Label htmlFor={id} className="text-sm font-medium text-secondary-text">
         {label}
       </Label>
       <div className="relative">
@@ -101,7 +101,7 @@ export function SubmitButton({ busy, children }: { busy: boolean; children: Reac
     <button
       type="submit"
       disabled={busy}
-      className="eyebrow inline-flex w-full items-center justify-center gap-2 bg-primary px-7 py-4 text-base text-primary-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-70"
+      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-base text-primary-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-70"
     >
       {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
       {children}
@@ -120,7 +120,7 @@ export function Notice({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "border-l-2 bg-background px-4 py-3 text-sm",
+        "rounded-sm border-l-2 bg-surface px-4 py-3 text-sm",
         tone === "error" ? "border-destructive text-foreground" : "border-primary text-foreground",
       )}
     >

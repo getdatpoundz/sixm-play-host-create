@@ -14,13 +14,15 @@ const description =
   "Sign in or register a free SIXM account with your email and password. One account for joinsixm.com and the SIXM launcher for GTA 6 (GTA VI) multiplayer.";
 
 const reasons = [
-  ["First in line.", "Registered accounts get early access first when public servers and downloads open."],
-  ["Your own profile.", "Pick the name and picture that will represent you in the SIXM launcher."],
-  ["Free scripts.", "Download approved community scripts and publish your own."],
+  ["Beta draw", "Each confirmed account gets one ticket. Access isn’t guaranteed."],
+  ["Launcher profile", "Choose the name and picture your friends will see."],
+  ["Free scripts", "Download reviewed scripts or publish your own."],
 ] as const;
 
 export const Route = createFileRoute("/account")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "signup" | "forgot"; next?: "tester"; invite?: string } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { mode?: "signup" | "forgot"; next?: "tester"; invite?: string } => {
     const mode = search["mode"];
     const invite = cleanInviteCode(search["invite"]);
     // "next" only ever names a fixed page of this site, never a free address.
@@ -48,11 +50,7 @@ function AccountPage() {
       <AccountShell
         wide
         eyebrow="SIXM account"
-        title={
-          <>
-            Your <span className="text-primary">profile</span>.
-          </>
-        }
+        title="Your profile"
         intro="Your name and picture for SIXM, plus everything tied to your account."
       >
         <AccountPanel user={user} />
@@ -64,31 +62,39 @@ function AccountPage() {
     <AccountShell
       eyebrow="SIXM account"
       title={
-        <>
-          One account for <span className="text-primary">SIXM</span>.
-        </>
+        mode === "signup"
+          ? "Create your SIXM account"
+          : mode === "forgot"
+            ? "Account recovery"
+            : "Sign in to SIXM"
       }
       intro={
-        mode === "signup"
-          ? "Create and confirm your account to get one ticket in the private beta draw. Public servers and launcher downloads are not open yet."
-          : next === "tester"
-            ? "Sign in or create an account to see your beta tickets."
-            : "Sign in with your email and password, or create an account in a minute."
+        mode === "forgot"
+          ? "Request a password reset link for the email you registered with SIXM."
+          : mode === "signup"
+            ? "Use one account for the website and launcher. Public servers and downloads are still in development."
+            : next === "tester"
+              ? "Sign in or create an account to see your beta tickets."
+              : "Manage your profile, scripts and beta tickets in one place."
       }
       aside={
-        <ul className="mt-8 grid max-w-md gap-4">
+        <ul className="grid max-w-md gap-4 border-t border-border pt-6">
           {reasons.map(([title, text]) => (
             <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-              <Check className="mt-1 h-4 w-4 text-primary" aria-hidden="true" />
-              <p className="text-foreground/85">
-                <span className="font-semibold text-foreground">{title}</span> {text}
+              <Check className="mt-1 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <p className="text-secondary-text">
+                <span className="font-semibold text-foreground">{title}</span> · {text}
               </p>
             </li>
           ))}
         </ul>
       }
     >
-      {status === "loading" ? <LoadingPanel label="Checking your session" /> : <AuthForms mode={mode ?? "signin"} next={next} invite={invite} />}
+      {status === "loading" ? (
+        <LoadingPanel label="Checking your session" />
+      ) : (
+        <AuthForms mode={mode ?? "signin"} next={next} invite={invite} />
+      )}
     </AccountShell>
   );
 }

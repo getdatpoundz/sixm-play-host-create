@@ -8,7 +8,6 @@ import { Notice } from "@/components/account/Fields";
 import { ProfileEditor } from "@/components/account/ProfileEditor";
 import { DiscordConnection } from "@/components/account/DiscordConnection";
 import { DiscordButton, DownloadButton, ReleaseMeta } from "@/components/landing/Buttons";
-import { useIsAdmin } from "@/components/marketplace/MarketplaceShell";
 import { authErrorMessage } from "@/lib/account";
 
 const cardLink =
@@ -28,8 +27,7 @@ function Card({ icon, title, text, children }: { icon: ReactNode; title: string;
 }
 
 export function AccountPanel({ user }: { user: User }) {
-  const { signOut } = useAuth();
-  const admin = useIsAdmin();
+  const { signOut, isAdmin } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,17 +82,17 @@ export function AccountPanel({ user }: { user: User }) {
           </Link>
         </Card>
 
-        {admin ? (
+        {isAdmin ? (
           <Card
             icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
-            title="Admin"
+            title="Site management (admin)"
             text="Signups, accounts, beta access and script review."
           >
             <Link
               to="/admin"
               className="eyebrow inline-flex items-center justify-center bg-primary px-4 py-3 text-sm text-primary-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Admin panel
+              Open panel (admin)
             </Link>
           </Card>
         ) : null}

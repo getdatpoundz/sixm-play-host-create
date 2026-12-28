@@ -7,12 +7,11 @@ import { cn } from "@/lib/utils";
 import { DISCORD_URL } from "@/lib/site";
 
 const base =
-  "eyebrow inline-flex shrink-0 items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex rounded-md font-semibold items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const sizes = {
-  sm: "px-4 py-2.5 text-sm",
-  lg: "px-7 py-4 text-base",
-  xl: "gap-3 px-8 py-7 text-xl sm:px-16 sm:py-11 sm:text-3xl",
+  sm: "min-h-10 px-4 py-2 text-sm",
+  lg: "min-h-12 px-5 py-3 text-base",
 };
 
 type Size = keyof typeof sizes;
@@ -48,21 +47,27 @@ export function DownloadButton({
       className={cn(
         base,
         sizes[size],
-        "cursor-not-allowed border border-foreground/25 text-foreground/55",
+        "cursor-not-allowed border border-border bg-surface text-muted-foreground",
         tone === "inverse" && "border-primary-foreground/30 text-primary-foreground/60",
         className,
       )}
     >
-      <Download aria-hidden="true" className={size === "xl" ? "h-7 w-7 sm:h-9 sm:w-9" : size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
-      {shortOnPhones ? <span>Download<span className="hidden sm:inline"> soon</span></span> : "Download soon"}
+      <Download aria-hidden="true" className="size-4" />
+      {shortOnPhones ? (
+        <span>
+          Download<span className="hidden sm:inline"> soon</span>
+        </span>
+      ) : (
+        "Download soon"
+      )}
     </button>
   );
 }
 
 export function RegistrationButton({
-  tone = "primary", className, onNavigate,
+  className,
+  onNavigate,
 }: {
-  tone?: "primary" | "inverse";
   className?: string;
   onNavigate?: () => void;
 }) {
@@ -73,39 +78,29 @@ export function RegistrationButton({
       to="/account"
       search={signedIn ? {} : { mode: "signup" }}
       {...(onNavigate ? { onClick: onNavigate } : {})}
-      className={cn(base, sizes.lg,
-        tone === "primary"
-          ? "bg-primary text-primary-foreground hover:bg-foreground hover:text-background"
-          : "bg-primary-foreground text-primary hover:bg-background",
+      className={cn(
+        base,
+        sizes.lg,
+        "bg-primary text-primary-foreground hover:bg-foreground hover:text-background",
         className,
       )}
     >
-      {signedIn ? "Your account" : "Register now"}
-      <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+      {signedIn ? "Your account" : "Create account"}
+      <ArrowUpRight className="size-4" aria-hidden="true" />
     </Link>
   );
 }
 
-export function DiscordButton({
-  size = "lg",
-  tone = "outline",
-  className,
-}: {
-  size?: Size;
-  tone?: "outline" | "inverse";
-  className?: string;
-}) {
+export function DiscordButton({ size = "lg", className }: { size?: Size; className?: string }) {
   const classes = cn(
     base,
     sizes[size],
-    tone === "outline"
-      ? "border border-foreground/40 bg-background text-foreground hover:border-foreground"
-      : "border border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground hover:text-primary",
+    "border border-input bg-surface text-foreground hover:bg-accent",
     className,
   );
   return (
     <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={classes}>
-      <DiscordIcon className={size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
+      <DiscordIcon className="size-4" />
       Join Discord
     </a>
   );
@@ -114,22 +109,7 @@ export function DiscordButton({
 export function ReleaseMeta({ id, className }: { id?: string; className?: string }) {
   return (
     <p {...(id ? { id } : {})} className={cn("font-mono text-xs text-muted-foreground", className)}>
-      Launcher ready · Public downloads coming with the servers.
+      Public downloads open with public servers
     </p>
-  );
-}
-
-export function StatusTag({ status }: { status: "Alpha" | "In Development" | "Planned" }) {
-  return (
-    <span
-      className={cn(
-        "eyebrow inline-flex items-center gap-2 border px-2.5 py-1 text-xs",
-        status === "Alpha" && "border-primary bg-primary text-primary-foreground",
-        status === "In Development" && "border-primary/60 bg-background text-primary",
-        status === "Planned" && "border-foreground/30 bg-background text-foreground/80",
-      )}
-    >
-      {status === "Alpha" ? "Alpha feature" : status}
-    </span>
   );
 }

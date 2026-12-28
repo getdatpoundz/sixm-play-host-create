@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import symbol from "@/assets/sixm-symbol.png.asset.json";
+import symbol from "@/assets/sixm-symbol-v2.png.asset.json";
 
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import {

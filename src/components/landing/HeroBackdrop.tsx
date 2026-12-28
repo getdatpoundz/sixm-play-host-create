@@ -1,4 +1,4 @@
-import symbol from "@/assets/sixm-symbol.png.asset.json";
+import symbol from "@/assets/sixm-symbol-v2.png.asset.json";
 
 export function HeroBackdrop() {
   return (

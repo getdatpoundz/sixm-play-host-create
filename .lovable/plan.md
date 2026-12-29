@@ -22,7 +22,7 @@ Din prompt gäller. Den ersätter det tidigare beslutet att Discord krävs för 
 
 - Ny reglering i admin: **Discord bonus ticket (Admin)**, på från början. Du kan stänga av den när du vill utan att Discord-kopplingen påverkas.
 - Om du stänger av den visas inget löfte om +1 lott. Profilmilstolpen och Discord-kopplingen fungerar ändå.
-- **Risk du tar:** Deras [regler om plattformsmanipulation](https://discord.com/safety/platform-manipulation-policy-explainer) förbjuder att locka fram serveranslutningar och nämner "invite rewards" som exempel. En extra lott för att gå med i servern ligger mycket nära det och kan i värsta fall drabba er server eller app. Jag rekommenderar att du frågar Discord före publicering. Din prompt ville ha bonusen avstängd tills dess, men ditt senaste besked gäller.
+- **Risk du tar:** Discords [regler om plattformsmanipulation](https://discord.com/safety/platform-manipulation-policy-explainer) förbjuder att locka fram serveranslutningar och nämner "invite rewards" som exempel. En extra lott för att gå med i servern ligger mycket nära det och kan i värsta fall drabba er server eller app. Jag rekommenderar att du frågar Discord före publicering. Din prompt ville ha bonusen avstängd tills dess, men ditt senaste besked gäller.
 - Samma risk gäller dagens inbjudningslotter, eftersom vännen måste gå med i Discord för att räknas. Jag ändrar inte den regeln, men ta med den när du kontrollerar.
 
 ## Vad som byggs

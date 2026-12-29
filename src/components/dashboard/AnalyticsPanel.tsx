@@ -13,10 +13,10 @@ export function AnalyticsPanel({ serverId }: { serverId: string }) {
   const rows = query.data.samples;
   return (
     <section aria-labelledby="server-statistics" className="border border-border bg-card p-6">
-      <p className="eyebrow text-xs text-primary">Verified agent reports · Last 7 days</p>
-      <h2 id="server-statistics" className="display mt-2 text-3xl">Server statistics</h2>
+      <p className="marker text-sm text-secondary-text">Verified agent reports · Last 7 days</p>
+      <h2 id="server-statistics" className="display mt-2 text-3xl">Server statistics (admin)</h2>
       <p className="mt-3 max-w-2xl text-muted-foreground">One sample per five-minute interval, grouped by hour in UTC. Missing hours mean no reports, not zero players. This is not uptime or a count of unique players. Separate rooms are never added together.</p>
-      {rows.length ? <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[40rem] text-left text-sm">
+      {rows.length ? <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[40rem] text-right text-sm [&_tr>:first-child]:text-left">
         <caption className="sr-only">Hourly server reports in UTC</caption>
         <thead className="eyebrow border-b border-border text-xs text-muted-foreground"><tr>{["Hour (UTC)", "Samples", "Avg. players", "Peak players", "Avg. reserved", "Avg. tick rate"].map(label => <th key={label} className="p-3 font-normal">{label}</th>)}</tr></thead>
         <tbody>{rows.map(row => <tr key={row.at} className="border-b border-border last:border-0">

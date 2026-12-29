@@ -1,10 +1,24 @@
 // Must stay first: it reads the email-link address before the auth client clears it.
-import { clearRecovery, consumeLandingTokens, isRecoveryPending, landing, markRecovery } from "@/lib/auth-landing";
+import {
+  clearRecovery,
+  consumeLandingTokens,
+  isRecoveryPending,
+  landing,
+  markRecovery,
+} from "@/lib/auth-landing";
 
 import type { User } from "@supabase/supabase-js";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { LINK_ERROR_MESSAGE } from "@/lib/account";
@@ -13,6 +27,8 @@ type AuthValue = {
   /** "loading" until the saved session has been restored in the browser. */
   status: "loading" | "signedOut" | "signedIn";
   user: User | null;
+  isAdmin: boolean;
+  checkingRole: boolean;
   /** True while a password-reset link is being completed. */
   recovery: boolean;
   /** Message for an expired or already used email link. */
@@ -112,17 +128,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, [queryClient]);
 
+  // One role check for all menus and pages. Privileged actions still verify the caller on the server.
+  const userId = user?.id;
+  const role = useQuery({
+    queryKey: ["account", "admin", userId],
+    enabled: ready && !!userId && !recovery,
+    queryFn: async () => {
+      if (!userId) return false;
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin");
+      return !error && !!data?.length;
+    },
+  });
+  const isAdmin = ready && !!userId && !recovery && role.isSuccess && role.data === true;
+  const checkingRole = !ready || (!!userId && !recovery && role.isPending);
+
   const value = useMemo<AuthValue>(
     () => ({
       status: !ready ? "loading" : user ? "signedIn" : "signedOut",
       user,
+      isAdmin,
+      checkingRole,
       recovery,
       linkError,
       clearLinkError,
       finishRecovery,
       signOut,
     }),
-    [ready, user, recovery, linkError, clearLinkError, finishRecovery, signOut],
+    [
+      ready,
+      user,
+      isAdmin,
+      checkingRole,
+      recovery,
+      linkError,
+      clearLinkError,
+      finishRecovery,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

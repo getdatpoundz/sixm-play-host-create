@@ -73,7 +73,7 @@ export function TesterBuild() {
     <section aria-labelledby="tester-build-heading" className="grid gap-5">
       <div>
         <h2 id="tester-build-heading" className="display text-4xl">
-          Tester build
+          Tester build (admin)
         </h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           The private file approved testers download from the tester page. It is never public; each download
@@ -82,7 +82,7 @@ export function TesterBuild() {
       </div>
       <ReleasePublisher release={data?.release ?? null} loaded={Boolean(data)} />
       <div className="grid gap-4 border border-border bg-card p-5 sm:p-6">
-        <h3 className="display text-2xl">Fallback build 0.20.5</h3>
+        <h3 className="display text-2xl">Fallback build 0.20.5 (admin)</h3>
         <p className="text-sm text-muted-foreground">
           Offered on the tester page only while no signed update is active. It stays in private storage either way.
         </p>
@@ -127,7 +127,14 @@ export function TesterBuild() {
             className={cn(outlineButton, "cursor-pointer px-4 py-3 text-xs focus-within:ring-2 focus-within:ring-ring", busy && "pointer-events-none opacity-60")}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
-            {phase === "checking" ? "Checking file…" : phase === "uploading" ? "Uploading…" : data?.fileReady ? "Replace build file" : "Upload build file"}
+            {phase === "checking"
+              ? "Checking file…"
+              : phase === "uploading"
+                ? "Uploading…"
+                : data?.fileReady
+                  ? "Replace build file"
+                  : "Upload build file"}{" "}
+            (admin)
           </label>
           <p className="text-sm text-muted-foreground">Name, size and checksum are verified before anything is sent.</p>
         </div>
@@ -175,7 +182,7 @@ function alreadyStored(error: { message: string }): boolean {
 }
 
 const fileInput =
-  "block w-full text-sm text-foreground file:mr-4 file:cursor-pointer file:border file:border-border file:bg-background file:px-4 file:py-2.5 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:text-foreground disabled:opacity-60";
+  "block w-full text-sm text-foreground file:mr-4 file:cursor-pointer file:border file:border-border file:bg-background file:px-4 file:py-2.5 file:text-xs file:rounded-md file:font-medium file:text-foreground disabled:opacity-60";
 
 function ReleasePublisher({ release, loaded }: { release: ReleaseInfo | null; loaded: boolean }) {
   const queryClient = useQueryClient();
@@ -232,7 +239,7 @@ function ReleasePublisher({ release, loaded }: { release: ReleaseInfo | null; lo
   return (
     <div className="grid gap-5 border border-border bg-card p-5 sm:p-6">
       <div>
-        <h3 className="display text-2xl">Automatic update</h3>
+        <h3 className="display text-2xl">Automatic update (admin)</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           Choose the release ZIP and its signed manifest. Both are checked here and again on the server before the
           release becomes active. Published files are kept and cannot be replaced.
@@ -304,7 +311,12 @@ function ReleasePublisher({ release, loaded }: { release: ReleaseInfo | null; lo
         className={cn(primaryButton, "justify-self-start disabled:pointer-events-none disabled:opacity-50")}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
-        {phase === "uploading" ? "Uploading…" : phase === "activating" ? "Verifying and activating…" : "Publish update"}
+        {phase === "uploading"
+          ? "Uploading…"
+          : phase === "activating"
+            ? "Verifying and activating…"
+            : "Publish update"}{" "}
+        (admin)
       </button>
     </div>
   );

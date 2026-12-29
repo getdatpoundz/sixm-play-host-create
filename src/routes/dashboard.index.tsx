@@ -42,19 +42,25 @@ function DashboardHome() {
         <div className={stat}>
           <dt className="eyebrow text-xs text-muted-foreground">Published scripts</dt>
           <dd className="display mt-2 text-3xl">{data.publishedScripts}</dd>
-          <dd className="mt-1 text-sm"><Link to="/marketplace/dashboard" className="text-primary hover:text-foreground">Creator Dashboard</Link></dd>
+          <dd className="mt-1 text-sm text-muted-foreground">Marketplace coming soon</dd>
         </div>
         <div className={stat}>
           <dt className="eyebrow text-xs text-muted-foreground">Script library</dt>
           <dd className="display mt-2 text-3xl">{data.libraryScripts}</dd>
-          <dd className="mt-1 text-sm"><Link to="/marketplace" className="text-primary hover:text-foreground">Browse scripts</Link></dd>
+          <dd className="mt-1 text-sm text-muted-foreground">Marketplace coming soon</dd>
         </div>
       </dl>
 
       <section aria-labelledby="dash-servers" className="mt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="dash-servers" className="display text-3xl">My servers</h2>
-          {canCreate ? <Link to="/servers/create" className={`${primaryButton} px-4 py-2.5`}>Create a server</Link> : null}
+          <h2 id="dash-servers" className="display text-3xl">
+            My servers (admin)
+          </h2>
+          {canCreate ? (
+            <Link to="/servers/create" className={`${primaryButton} px-4 py-2.5`}>
+              Create a server (admin)
+            </Link>
+          ) : null}
         </div>
         {data.servers.length ? (
           <ul className="mt-4 grid gap-2">
@@ -64,20 +70,30 @@ function DashboardHome() {
                   <h3 className="truncate font-semibold">{server.name}</h3>
                   <p className="mt-1 truncate font-mono text-xs text-muted-foreground">{MODES[server.mode].label} · {server.capacity} seats · {server.planName}</p>
                 </div>
-                <Link to="/dashboard/servers/$serverId" params={{ serverId: server.id }} className={`${outlineButton} px-4 py-2.5`}>Manage</Link>
+                <Link
+                  to="/dashboard/servers/$serverId"
+                  params={{ serverId: server.id }}
+                  className={`${outlineButton} px-4 py-2.5`}
+                >
+                  Manage (admin)
+                </Link>
               </li>
             ))}
           </ul>
         ) : (
           <div className="mt-4 border border-border bg-card p-6">
             <p className="text-muted-foreground">You have not set up a server yet. Register one to get its license and hosting steps.</p>
-            <Link to="/servers/create" className={`${primaryButton} mt-5`}>Create your first server</Link>
+            <Link to="/servers/create" className={`${primaryButton} mt-5`}>
+              Create your first server (admin)
+            </Link>
           </div>
         )}
       </section>
 
       <section aria-labelledby="dash-later" className="mt-10">
-        <h2 id="dash-later" className="display text-3xl">Coming to your dashboard</h2>
+        <h2 id="dash-later" className="display text-3xl">
+          Coming to your dashboard (admin)
+        </h2>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {([
             ["Live server status and players", "Unavailable", "Needs server agent support in SIXM."],
@@ -93,7 +109,13 @@ function DashboardHome() {
         </ul>
       </section>
 
-      {data.isAdmin ? <p className="mt-10 text-sm"><Link to="/admin" className="text-primary hover:text-foreground">Open the SIXM admin panel</Link></p> : null}
+      {data.isAdmin ? (
+        <p className="mt-10 text-sm">
+          <Link to="/admin" className="text-primary hover:text-foreground">
+            Open the SIXM panel (admin)
+          </Link>
+        </p>
+      ) : null}
     </>
   );
 }

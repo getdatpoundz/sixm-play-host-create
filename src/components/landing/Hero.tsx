@@ -1,64 +1,85 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
-import { DiscordButton, DownloadButton, RegistrationButton, ReleaseMeta } from "@/components/landing/Buttons";
+import { useAuth } from "@/components/account/AuthProvider";
+import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
+import { SixmSnail } from "@/components/landing/SixmSnail";
+
+const milestones = [
+  ["Built", "Windows launcher"],
+  ["In development", "Multiplayer sync improvements"],
+  ["Beta goal", "Official SIXM community server"],
+] as const;
 
 export function Hero() {
+  const { isAdmin } = useAuth();
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-hero pt-16">
-      <HeroBackdrop />
-      <div className="mx-auto grid max-w-[88rem] gap-12 px-5 py-14 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14 lg:py-24">
-        <div className="max-w-xl">
-          <p className="eyebrow text-primary">Independent GTA VI multiplayer</p>
-          <h1 id="hero-title" className="display mt-4 text-5xl sm:text-6xl xl:text-7xl">
-            GTA VI multiplayer, built around your <span className="text-primary">community</span>.
-          </h1>
-          <p className="mt-6 max-w-lg text-lg text-foreground/85">
-            SIXM is an independent GTA 6 multiplayer platform for players, server owners and
-            creators. Register now while we prepare public multiplayer access.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <RegistrationButton />
-            <DiscordButton />
+    <section aria-labelledby="hero-title" className="pt-16">
+      <div className="relative isolate bg-surface">
+        <HeroBackdrop />
+        <div className="site-width grid items-center gap-6 pt-12 pb-6 sm:pt-16 md:grid-cols-[1.1fr_1fr] md:gap-0 md:py-20 lg:min-h-[min(42rem,72svh)] lg:py-24">
+          <div className="relative z-10">
+            <p className="marker text-sm font-medium text-secondary-text">
+              SIXM · Beta signups open
+            </p>
+            <h1
+              id="hero-title"
+              className="headline mt-5 text-[clamp(2.6rem,12.8vw,4.5rem)] md:text-[5.85vw] xl:text-[5.4rem]"
+            >
+              GTA VI multiplayer
+              <br />
+              <span className="text-primary">with your crew</span>
+            </h1>
+            <p className="mt-6 max-w-md text-lg leading-7 text-secondary-text">
+              We’re building an official SIXM community server for the beta. Sign up for a chance to
+              play and join our Discord for community events.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3 max-[380px]:flex-col">
+              <RegistrationButton />
+              <DiscordButton />
+            </div>
+            <Link
+              to="/"
+              hash="beta"
+              className="mt-3 inline-flex py-2 text-sm text-secondary-text underline underline-offset-4 hover:text-primary"
+            >
+              How the beta draw works
+            </Link>
           </div>
-          <p className="mt-4 text-sm font-semibold text-foreground">Be one of the first to get early access.</p>
-
-        </div>
-        <div className="mx-auto flex w-full max-w-xl flex-col items-center lg:px-6">
-          <DownloadButton size="xl" describedBy="hero-release" className="w-full border-2 border-download-outline bg-surface text-foreground" />
-          <Link
-            to="/server-hosting"
-            className="eyebrow mt-5 inline-flex items-center justify-center gap-2 border border-foreground/30 px-6 py-4 text-base text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Create your own server
-            <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
-          </Link>
-          <ReleaseMeta id="hero-release" className="mt-5 text-center text-foreground/65" />
-          <Link
-            to="/tester"
-            className="eyebrow mt-4 text-xs text-foreground/70 underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Beta access
-          </Link>
+          <SixmSnail className="mx-auto w-[86%] max-w-sm md:w-full md:max-w-[35rem]" />
         </div>
       </div>
-      <div className="bg-surface">
-        <ul className="mx-auto grid max-w-[88rem] gap-x-8 gap-y-3 px-5 py-5 sm:grid-cols-3">
-          {[
-            ["Ready", "Windows launcher", true],
-            ["In development", "Multiplayer networking", false],
-            ["Later", "Public servers", false],
-          ].map(([status, label, done]) => (
-            <li key={String(label)} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-              <span className={done ? "h-2.5 w-2.5 rounded-full bg-primary" : "h-2.5 w-2.5 rounded-full border border-foreground/50"} aria-hidden="true" />
-              <p className="text-sm text-foreground/85">
-                <span className="eyebrow mr-2 text-xs text-primary">{status}</span>
-                {label}
-              </p>
-            </li>
-          ))}
-        </ul>
+      <div className="border-y border-border">
+        <div className="site-width flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:gap-10">
+          <dl className="grid flex-1 gap-4 sm:grid-cols-3 sm:gap-6">
+            {milestones.map(([state, item]) => (
+              <div
+                key={item}
+                className="flex items-center justify-between gap-3 sm:grid sm:justify-start sm:gap-1"
+              >
+                <dt className="text-right font-medium sm:text-left">{item}</dt>
+                <dd
+                  className={
+                    state === "In development"
+                      ? "marker order-first shrink-0 text-sm"
+                      : "order-first shrink-0 text-sm text-muted-foreground"
+                  }
+                >
+                  {state}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {isAdmin ? (
+            <Link
+              to="/server-hosting"
+              className="inline-flex items-center gap-2 border-t border-border pt-4 text-sm font-medium transition-colors hover:text-primary lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
+            >
+              Host a server (admin) <ArrowUpRight aria-hidden="true" />
+            </Link>
+          ) : null}
+        </div>
       </div>
     </section>
   );

@@ -6,8 +6,8 @@ import { ACTION_LABELS, ADMIN_ACTIONS, type AdminAction, type AdminOverview } fr
 function Figure({ label, value, note }: { label: string; value: number; note?: string }) {
   return (
     <div className="border border-border bg-card p-5">
-      <dt className="eyebrow text-xs text-muted-foreground">{label}</dt>
-      <dd className="display mt-2 text-5xl">{value.toLocaleString("en-GB")}</dd>
+      <dt className="text-sm text-secondary-text">{label}</dt>
+      <dd className="mt-2 text-3xl font-medium">{value.toLocaleString("en-GB")}</dd>
       {note ? <p className="mt-1 text-sm text-muted-foreground">{note}</p> : null}
     </div>
   );
@@ -27,9 +27,9 @@ export function Overview({ data }: { data: AdminOverview }) {
     <div className="grid gap-10">
       <section aria-labelledby="figures-heading">
         <h2 id="figures-heading" className="sr-only">
-          Signup figures
+          Signup figures (admin)
         </h2>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Figure label="Registered" value={stats.total} />
           <Figure label="Today" value={stats.today} note="Since midnight UTC" />
           <Figure label="Last 7 days" value={stats.last7} />
@@ -41,21 +41,24 @@ export function Overview({ data }: { data: AdminOverview }) {
         </dl>
         {data.testerRequests ? (
           <Link to="/admin" search={{ filter: "tester_requests" }} className="eyebrow mt-4 mr-6 inline-block text-xs text-primary hover:underline">
-            Show beta requests →
+            Show beta requests (admin) →
           </Link>
         ) : null}
         {data.pendingReviews + data.openReports ? (
           <Link to="/marketplace/review" className="eyebrow mt-4 inline-block text-xs text-primary hover:underline">
-            Open the review queue →
+            Open the review queue (admin) →
           </Link>
         ) : null}
       </section>
 
       <section aria-labelledby="chart-heading" className="border border-border bg-card p-5 sm:p-6">
         <h2 id="chart-heading" className="eyebrow text-xs text-muted-foreground">
-          Signups per day · last 30 days (UTC)
+          Signups per day · last 30 days UTC (admin)
         </h2>
-        <ol className="mt-5 flex h-36 items-end gap-1" aria-label="Signups per day">
+        <ol
+          className="mt-5 flex h-48 items-end gap-1 border-b border-border"
+          aria-label="Signups per day"
+        >
           {stats.daily.map((day) => (
             <li
               key={day.day}
@@ -72,7 +75,7 @@ export function Overview({ data }: { data: AdminOverview }) {
             </li>
           ))}
         </ol>
-        <div className="mt-2 flex justify-between font-mono text-xs text-muted-foreground">
+        <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
           <span>{formatDate(stats.daily[0]?.day ?? null)}</span>
           <span>Busiest day: {peak === 1 && !stats.last30 ? 0 : peak}</span>
           <span>{formatDate(stats.daily.at(-1)?.day ?? null)}</span>
@@ -81,7 +84,7 @@ export function Overview({ data }: { data: AdminOverview }) {
 
       <section aria-labelledby="log-heading">
         <h2 id="log-heading" className="display text-3xl">
-          Admin log
+          Activity log (admin)
         </h2>
         {data.log.length ? (
           <ul className="mt-4 divide-y divide-border border border-border bg-card">

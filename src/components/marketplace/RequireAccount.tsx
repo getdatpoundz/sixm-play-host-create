@@ -12,9 +12,9 @@ export function RequireAccount({ reason, children }: { reason: string; children:
   if (status === "loading") return <LoadingPanel label="Checking your session" />;
   if (status === "signedOut") {
     return (
-      <section className="mt-10 max-w-xl border border-border bg-surface p-6 sm:p-8">
-        <h2 className="display text-3xl">Sign in to continue</h2>
-        <p className="mt-3 text-muted-foreground">{reason}</p>
+      <section className="mt-8 max-w-xl border border-border bg-card p-5 sm:p-8">
+        <h2 className="display text-2xl">Sign in to continue</h2>
+        <p className="mt-3 text-secondary-text">{reason}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/account" className={primaryButton}>
             Sign in

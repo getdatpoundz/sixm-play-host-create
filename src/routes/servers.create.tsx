@@ -10,29 +10,23 @@ import { LicenseReveal } from "@/components/dashboard/LicenseReveal";
 import { PlanCards } from "@/components/dashboard/PlanCards";
 import { ServerForm } from "@/components/dashboard/ServerForm";
 import { usePlans } from "@/components/dashboard/usePlans";
-import { RequireAccount } from "@/components/marketplace/RequireAccount";
+import { RequireAdmin } from "@/components/account/RequireAdmin";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { createServer, getDashboard } from "@/lib/servers.functions";
 
 export const Route = createFileRoute("/servers/create")({
   staticData: { sitemap: false },
-  head: () => ({
-    meta: [
-      { title: "Create a Server — SIXM" },
-      { name: "description", content: "Register your SIXM server, get its license and see how to host it." },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
   component: CreatePage,
 });
 
 function CreatePage() {
   return (
-    <DashboardShell>
-      <RequireAccount reason="Sign in to register a SIXM server.">
+    <RequireAdmin>
+      <DashboardShell>
         <Create />
-      </RequireAccount>
-    </DashboardShell>
+      </DashboardShell>
+    </RequireAdmin>
   );
 }
 
@@ -55,7 +49,13 @@ function Create() {
         <div className="mt-8 grid max-w-3xl gap-6">
           <LicenseReveal license={creating.data.license} />
           <HostingGuide />
-          <Link to="/dashboard/servers/$serverId" params={{ serverId: creating.data.id }} className={`${primaryButton} w-fit`}>I saved it — open my server</Link>
+          <Link
+            to="/dashboard/servers/$serverId"
+            params={{ serverId: creating.data.id }}
+            className={`${primaryButton} w-fit`}
+          >
+            Open my server (admin)
+          </Link>
         </div>
       </>
     );
@@ -69,7 +69,9 @@ function Create() {
       <>
         <DashboardHeading title="Create a server">Your {dashboard.data.planName} plan includes {dashboard.data.serverLimit} server {dashboard.data.serverLimit === 1 ? "license" : "licenses"}, already in use.</DashboardHeading>
         <p className="mt-6 max-w-xl text-muted-foreground">Plans with more servers are planned and cannot be bought yet.</p>
-        <Link to="/dashboard/servers" className={`${outlineButton} mt-6`}>Open My Servers</Link>
+        <Link to="/dashboard/servers" className={`${outlineButton} mt-6`}>
+          Open my servers (admin)
+        </Link>
       </>
     );
   }
@@ -79,16 +81,20 @@ function Create() {
     <>
       <DashboardHeading title="Create a server">Register your server to get its license and hosting steps. SIXM provides the platform; you host the server yourself.</DashboardHeading>
       <section aria-labelledby="create-plan" className="mt-8">
-        <h2 id="create-plan" className="display text-2xl"><span className="font-mono text-sm text-primary">01</span> Plan</h2>
+        <h2 id="create-plan" className="display text-2xl">
+          <span className="font-mono text-sm text-primary">01</span> Plan (admin)
+        </h2>
         <div className="mt-4"><PlanCards selected={plan} onSelect={setPlan} /></div>
       </section>
       <section aria-labelledby="create-details" className="mt-10 max-w-4xl">
-        <h2 id="create-details" className="display text-2xl"><span className="font-mono text-sm text-primary">02</span> Server details</h2>
+        <h2 id="create-details" className="display text-2xl">
+          <span className="font-mono text-sm text-primary">02</span> Server details (admin)
+        </h2>
         <div className="mt-4 border border-border bg-card p-6">
           <ServerForm
             withSlug
             planSlots={planSlots}
-            submitLabel="Register server"
+            submitLabel="Register server (admin)"
             busy={creating.isPending}
             error={creating.data && !creating.data.ok ? creating.data.error : creating.isError ? "Could not register the server. Please try again." : null}
             onSubmit={(value) => creating.mutate({ data: value })}

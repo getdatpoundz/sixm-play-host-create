@@ -1,3 +1,4 @@
+import { redirectIfComingSoon } from "@/lib/upcoming";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
@@ -11,6 +12,7 @@ import { FavouriteButton, useDirectory, useFavourites } from "@/components/serve
 import { MODES, seatLine } from "@/lib/servers";
 
 export const Route = createFileRoute("/servers/$slug")({
+  beforeLoad: () => redirectIfComingSoon("/servers"),
   staticData: { sitemap: false },
   // A listing exists only while the server is online, so these pages are not for search engines.
   head: () => ({ meta: [{ title: "Server — SIXM" }, { name: "description", content: "A public SIXM server and how to connect to it." }, { name: "robots", content: "noindex" }] }),
@@ -43,20 +45,34 @@ function ServerListingPage() {
           <>
             <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b border-border pb-6">
               <div className="min-w-0">
-                <h1 className="display text-5xl break-words sm:text-6xl">{server.name}</h1>
+                <h1 className="headline text-4xl break-words sm:text-6xl">{server.name}</h1>
                 <p className="mt-2 font-mono text-sm text-muted-foreground">{[MODES[server.mode].label, server.region, server.language].filter(Boolean).join(" · ")}</p>
               </div>
               <FavouriteButton serverId={server.id} name={server.name} favourites={favourites} />
             </div>
-            <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <div className="mt-8 grid gap-8 [overflow-wrap:anywhere] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
               <div>
                 <p className="whitespace-pre-line text-foreground/85">{server.description || "This server has no description yet."}</p>
                 {server.rooms.length ? (
                   <div className="mt-8 overflow-x-auto border border-border">
                     <table className="w-full text-left text-sm">
                       <caption className="sr-only">Rooms. Each room is separate; seats are never added together.</caption>
-                      <thead className="eyebrow border-b border-border bg-card text-xs text-muted-foreground"><tr><th className="p-3 font-normal">Room</th><th className="p-3 font-normal">Players</th></tr></thead>
-                      <tbody>{server.rooms.map((room) => <tr key={room.id} className="border-b border-border last:border-0"><td className="p-3">{room.name}</td><td className="p-3 font-mono">{room.players} / {room.capacity}</td></tr>)}</tbody>
+                      <thead className="eyebrow border-b border-border bg-card text-xs text-muted-foreground">
+                        <tr>
+                          <th className="p-3 font-normal">Room</th>
+                          <th className="p-3 text-right font-normal">Players</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {server.rooms.map((room) => (
+                          <tr key={room.id} className="border-b border-border last:border-0">
+                            <td className="p-3">{room.name}</td>
+                            <td className="p-3 text-right font-mono">
+                              {room.players} / {room.capacity}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
                     </table>
                   </div>
                 ) : null}

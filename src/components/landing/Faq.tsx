@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import symbol from "@/assets/sixm-symbol-v2.png.asset.json";
+import { useAuth } from "@/components/account/AuthProvider";
+import { SectionHeading } from "@/components/landing/SectionHeading";
 
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import {
@@ -10,57 +10,79 @@ import {
 } from "@/components/ui/accordion";
 
 const faq = [
-  { q: "What is SIXM?", a: "SIXM is an independent GTA 6 (GTA VI) multiplayer platform in development for players, server owners and script creators. Free Roam with friends is the first goal, followed by tools for custom communities." },
-  { q: "Can I download or play SIXM now?", a: "Public downloads and public servers are not available yet. The Windows launcher is complete; multiplayer networking is the current focus. You will need your own compatible GTA VI installation. Game files are not included, and final supported versions will be confirmed before release. No release date is promised." },
-  { q: "What does registration give me today?", a: "Create and confirm your SIXM account to use the free script marketplace and get one ticket in the private beta draw. Registration does not unlock immediate gameplay or guarantee beta access." },
-  { q: "How does the private beta draw work?", a: "Every confirmed SIXM account has one ticket, with no invites required. Each new account created through your personal link adds one more ticket once its email and SIXM Discord membership are verified. There is no limit. Winners are picked at random: more tickets improve your chances, but never guarantee a place. The SIXM team makes the final decision on access." },
-  { q: "Can I bring my FiveM server to SIXM?", a: "A FiveM import tool is in testing. It reads server.cfg and flags resources and dependencies to review so you can plan adaptations. It does not automatically convert every resource or guarantee compatibility. Keep a backup of your existing setup; detailed steps will follow the public hosting release." },
-  { q: "Can I host a server or share scripts?", a: "Own-server hosting is planned for after public servers and launcher downloads. You can submit free scripts on the website today. Scripts and file releases are reviewed before listing; a review is not a security or compatibility guarantee. Paid scripts are planned for later." },
-  { q: "Is SIXM affiliated with Rockstar Games or FiveM?", a: "No. SIXM is an independent project, not affiliated with, endorsed by or sponsored by Rockstar Games, Take-Two Interactive or FiveM. All trademarks belong to their respective owners." },
+  {
+    q: "What is SIXM?",
+    a: "SIXM is an independent multiplayer platform for GTA VI. Our goal for the beta is an official SIXM community server where everyone can test together.",
+  },
+  {
+    q: "Can I play SIXM now?",
+    a: "Public downloads and servers are still closed. We have the multiplayer foundation in place and we’re improving how players and the world stay in sync. Testing is currently limited to approved accounts. You’ll need your own compatible GTA VI installation.",
+  },
+  {
+    q: "How does the private beta draw work?",
+    a: "Confirm your email for one ticket. Each new player who signs up through your personal link, confirms their email and verifies their SIXM Discord membership adds another ticket. There’s no limit. More tickets improve your odds, but a place isn’t guaranteed. The team reviews selections before granting access.",
+  },
+  {
+    q: "Where do I find SIXM events?",
+    a: "Join the official SIXM Discord for announcements and playtest updates. Joining the server is optional for your own beta entry.",
+  },
+  {
+    q: "Can I move my FiveM setup to SIXM?",
+    a: "The compatibility checker is in internal testing. It flags resources and dependencies that need work. It doesn’t automatically convert a FiveM server.",
+  },
+  {
+    adminOnly: true,
+    q: "Can I host a server? (admin)",
+    a: "You can register a server and get its license. Running it requires the SIXM development build.",
+  },
+  {
+    q: "When will the documentation, marketplace and server list open?",
+    a: "All three are coming soon. We’re focusing on beta testing first and will share updates in Discord.",
+  },
+  {
+    q: "Is SIXM affiliated with Rockstar Games or FiveM?",
+    a: "No. SIXM is an independent project. Rockstar Games, Take-Two Interactive and FiveM do not sponsor or endorse it. All trademarks belong to their respective owners.",
+  },
 ];
 
 export function Faq() {
+  const { isAdmin } = useAuth();
   return (
     <section id="faq" aria-labelledby="faq-title" className="bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
-        <div className="reveal">
-          <p className="eyebrow text-primary">FAQ</p>
-          <h2 id="faq-title" className="display mt-4 text-4xl sm:text-6xl">
-            Questions, answered.
-          </h2>
-          <p className="mt-5 max-w-sm text-muted-foreground">Something else on your mind? Ask in Discord.</p>
+      <div className="site-width grid items-start gap-10 py-16 sm:py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
+        <div>
+          <SectionHeading eyebrow="Support" id="faq-title" title="Frequently asked questions">
+            Have another question? Ask the team on Discord.
+          </SectionHeading>
           <DiscordButton size="sm" className="mt-5" />
-          <div
-            aria-hidden="true"
-            data-testid="faq-symbol"
-            className="pointer-events-none mt-10 h-48 w-full max-w-sm bg-primary sm:h-64 lg:mt-12 lg:h-80"
-            style={{ maskImage: `url(${symbol.url})`, maskSize: "contain", maskRepeat: "no-repeat", maskPosition: "left center" }}
-          />
         </div>
-        <Accordion type="single" collapsible className="grid gap-2">
-          {faq.map((item) => (
-            <AccordionItem key={item.q} value={item.q} className="border border-border bg-card px-5">
-              <AccordionTrigger className="py-5 text-left text-lg font-semibold hover:text-primary hover:no-underline">
-                {item.q}
-              </AccordionTrigger>
-              <AccordionContent className="text-base text-muted-foreground">
-                {item.a}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
+        <Accordion type="single" collapsible className="border-t border-border">
+          {faq
+            .filter((item) => !item.adminOnly || isAdmin)
+            .map((item) => (
+              <AccordionItem key={item.q} value={item.q} className="border-border">
+                <AccordionTrigger className="py-5 text-left gap-4 text-base font-medium hover:text-primary hover:no-underline">
+                  {item.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-base text-muted-foreground">
+                  {item.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
         </Accordion>
       </div>
-      <div id="contribute" className="bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-7xl gap-7 px-5 py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+      <div id="contribute" className="border-t border-border bg-card">
+        <div className="site-width flex flex-wrap items-center justify-between gap-6 py-12 sm:py-16">
           <div>
-            <p className="eyebrow text-xs">Early access</p>
-            <h2 className="display mt-3 text-8xl leading-none sm:text-[10rem] lg:text-[12rem]">SIXM</h2>
-            <p className="display mt-3 text-2xl sm:text-3xl">Be one of the first in.</p>
-            <p className="mt-3 max-w-xl text-primary-foreground/85">Your confirmed account gets one ticket in the private beta draw. Registration does not unlock immediate gameplay or guarantee beta access.</p>
+            <h2 className="headline text-4xl sm:text-5xl">Enter the private beta draw</h2>
+            <p className="mt-3 max-w-xl text-secondary-text">
+              Confirm your account for one ticket. Registration doesn’t guarantee access or unlock
+              gameplay.
+            </p>
           </div>
-          <div className="flex flex-col items-start gap-4">
-            <RegistrationButton tone="inverse" />
-            <Link to="/tester" className="eyebrow text-xs underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-foreground">Beta access</Link>
+          <div className="flex flex-wrap items-center gap-5">
+            <RegistrationButton />
+            <DiscordButton />
           </div>
         </div>
       </div>

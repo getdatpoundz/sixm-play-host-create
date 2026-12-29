@@ -18,7 +18,7 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
+        <h1 className="headline text-7xl text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you are looking for does not exist or has moved.
@@ -46,9 +46,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page could not load
-        </h1>
+        <h1 className="text-xl font-semibold text-foreground">This page could not load</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our side. Try again or go back to the home page.
         </p>
@@ -84,10 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "SIXM — GTA 6 Multiplayer Platform" },
-      { name: "description", content: "SIXM is an independent multiplayer platform in development for GTA VI. Register now and explore the free script marketplace." },
+      {
+        name: "description",
+        content:
+          "SIXM is an independent multiplayer platform in development for GTA VI. Sign up for the beta draw and join Discord for events.",
+      },
       { name: "author", content: "SIXM" },
       { property: "og:title", content: "SIXM — GTA 6 Multiplayer Platform" },
-      { property: "og:description", content: "SIXM is an independent multiplayer platform in development for GTA VI. Register now and explore the free script marketplace." },
+      {
+        property: "og:description",
+        content:
+          "SIXM is an independent multiplayer platform in development for GTA VI. Sign up for the beta draw and join Discord for events.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -101,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@700;900&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@600&display=swap",
       },
     ],
   }),

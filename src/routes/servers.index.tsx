@@ -1,3 +1,6 @@
+import { ComingSoon } from "@/components/landing/ComingSoon";
+import { betaSignupOnly, upcomingHead } from "@/lib/upcoming";
+import { useAuth } from "@/components/account/AuthProvider";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
@@ -15,21 +18,26 @@ import { MODES, MODE_IDS, isMode, seatLine } from "@/lib/servers";
 type Search = { q?: string; mode?: string; saved?: boolean };
 
 export const Route = createFileRoute("/servers/")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: !betaSignupOnly },
   validateSearch: (search: Record<string, unknown>): Search => ({
     ...(typeof search["q"] === "string" && search["q"] ? { q: search["q"].slice(0, 60) } : {}),
     ...(typeof search["mode"] === "string" && search["mode"] ? { mode: search["mode"] } : {}),
     ...(search["saved"] === true || search["saved"] === "true" ? { saved: true } : {}),
   }),
-  head: () => pageHead({
-    title: "SIXM Servers — Public GTA 6 Multiplayer Servers",
-    description: "Public SIXM servers for GTA 6 (GTA VI) that are online right now. Public servers are not open yet; server owners can register and prepare today.",
-    path: "/servers",
-  }),
-  component: ServersPage,
+  head: () =>
+    betaSignupOnly
+      ? upcomingHead("/servers")
+      : pageHead({
+          title: "SIXM Servers — Public GTA 6 Multiplayer Servers",
+          description:
+            "Public SIXM servers for GTA 6 (GTA VI) that are online right now. Public servers are not open yet.",
+          path: "/servers",
+        }),
+  component: betaSignupOnly ? () => <ComingSoon path="/servers" /> : ServersPage,
 });
 
 function ServersPage() {
+  const { isAdmin } = useAuth();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const directory = useDirectory();
@@ -48,23 +56,33 @@ function ServersPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="mx-auto max-w-7xl px-5 pb-24 pt-28">
-        <p className="eyebrow text-primary">SIXM / Servers</p>
-        <h1 className="display mt-3 text-5xl sm:text-6xl">Servers</h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Public SIXM servers that are online right now. A server appears here only while it is connected and reporting, and disappears when it stops.</p>
+      <main className="site-width pb-20 pt-28">
+        <p className="marker text-sm text-secondary-text">Server directory</p>
+        <h1 className="headline mt-3 text-5xl sm:text-6xl">Public servers</h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+          This directory shows SIXM servers while they’re connected and reporting their status.
+        </p>
 
-        <form role="search" onSubmit={(event) => event.preventDefault()} className="mt-10 grid gap-4 border-y border-border py-6 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end">
-          <div className="grid gap-2">
+        <form
+          role="search"
+          onSubmit={(event) => event.preventDefault()}
+          className="mt-8 flex flex-col gap-4 border-y border-border py-6 sm:flex-row sm:items-end"
+        >
+          <div className="grid min-w-0 gap-2 sm:flex-1">
             <Label htmlFor="server-search" className={labelClass}>Search</Label>
             <Input id="server-search" type="search" maxLength={60} placeholder="Name, region or language" value={search.q ?? ""} onChange={(event) => set({ q: event.target.value })} className={`${fieldClass} h-12`} />
           </div>
-          <div className="grid gap-2">
+          <div className="grid gap-2 sm:w-52">
             <Label htmlFor="server-mode-filter" className={labelClass}>Mode</Label>
             <Select value={mode ?? "all"} onValueChange={(next) => set({ mode: next === "all" ? "" : next })}>
               <SelectTrigger id="server-mode-filter" className={`${fieldClass} h-12`}><SelectValue /></SelectTrigger>
-              <SelectContent className="rounded-none">
-                <SelectItem value="all" className="rounded-none">All modes</SelectItem>
-                {MODE_IDS.map((id) => <SelectItem key={id} value={id} className="rounded-none">{MODES[id].label}</SelectItem>)}
+              <SelectContent>
+                <SelectItem value="all">All modes</SelectItem>
+                {MODE_IDS.map((id) => (
+                  <SelectItem key={id} value={id}>
+                    {MODES[id].label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -95,15 +113,22 @@ function ServersPage() {
             </ul>
           ) : null}
           {directory.data && !shown.length ? (
-            <div className="max-w-2xl border border-border bg-card p-6 sm:p-8">
+            <div className="rounded-xl border border-border bg-surface p-6 sm:p-8">
               {all.length ? (
                 <p className="text-muted-foreground">No online server matches these filters.</p>
               ) : (
                 <>
-                  <h2 className="display text-3xl">No public servers are online</h2>
-                  <p className="mt-3 text-muted-foreground">Public servers are not open yet. Server owners can already register a server and get its license; listings start when SIXM servers can connect and public plans open.</p>
+                  <h2 className="display text-3xl">No servers online</h2>
+                  <p className="mt-3 max-w-2xl text-secondary-text">
+                    Public servers haven’t opened yet. You’ll see them here when multiplayer is
+                    ready.
+                  </p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <Link to="/server-hosting" className={primaryButton}>Host a server</Link>
+                    {isAdmin ? (
+                      <Link to="/server-hosting" className={primaryButton}>
+                        Host a server (admin)
+                      </Link>
+                    ) : null}
                     <Link to="/docs" hash="join-server" className={outlineButton}>How joining will work</Link>
                   </div>
                 </>

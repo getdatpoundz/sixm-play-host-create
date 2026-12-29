@@ -8,7 +8,9 @@ export function SectionHeading({
   children,
   id,
   className,
+  as: Heading = "h2",
 }: {
+  as?: "h1" | "h2";
   eyebrow: string;
   title: string;
   children?: ReactNode;
@@ -16,14 +18,12 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("reveal max-w-3xl", className)}>
-      <p className="eyebrow text-primary">{eyebrow}</p>
-      <h2 {...(id ? { id } : {})} className="display mt-4 text-5xl sm:text-6xl lg:text-7xl">
+    <div className={cn("max-w-3xl", className)}>
+      <p className="marker text-sm text-secondary-text">{eyebrow}</p>
+      <Heading {...(id ? { id } : {})} className="headline mt-3 text-4xl sm:text-6xl">
         {title}
-      </h2>
-      {children ? (
-        <p className="mt-5 max-w-xl text-lg text-muted-foreground sm:text-xl">{children}</p>
-      ) : null}
+      </Heading>
+      {children ? <p className="mt-4 max-w-xl text-lg text-secondary-text">{children}</p> : null}
     </div>
   );
 }

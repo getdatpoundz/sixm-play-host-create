@@ -96,8 +96,12 @@ export function ServerForm({
             }}
           >
             <SelectTrigger id="server-mode" className={`${fieldClass} h-12`}><SelectValue /></SelectTrigger>
-            <SelectContent className="rounded-none">
-              {MODE_IDS.map((id) => <SelectItem key={id} value={id} className="rounded-none">{MODES[id].label}</SelectItem>)}
+            <SelectContent className="rounded-md">
+              {MODE_IDS.map((id) => (
+                <SelectItem key={id} value={id} className="rounded-md">
+                  {MODES[id].label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <p className="text-sm text-muted-foreground">{mode.note}</p>

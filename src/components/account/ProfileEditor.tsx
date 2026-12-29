@@ -165,7 +165,7 @@ export function ProfileEditor({ user }: { user: User }) {
             aria-describedby={`${nameId}-hint`}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="h-12 rounded-none border-input bg-background px-4 text-base shadow-none focus-visible:ring-2 md:text-base"
+            className="h-12 rounded-md border-input bg-background px-4 text-base shadow-none focus-visible:ring-2 md:text-base"
           />
           <button
             type="submit"

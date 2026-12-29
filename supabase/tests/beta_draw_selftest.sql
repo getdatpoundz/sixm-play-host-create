@@ -10,7 +10,7 @@ declare
   approved uuid := gen_random_uuid(); denied uuid := gen_random_uuid(); waiting uuid := gen_random_uuid(); banned uuid := gen_random_uuid(); unconfirmed uuid := gen_random_uuid();
   zero uuid; one uuid; four uuid; g uuid; code text; codes text[] := '{}'; guild text; sfx text := replace(gen_random_uuid()::text, '-', '');
   r jsonb; r2 jsonb; p record; n integer := 0; k integer; draw1 uuid := gen_random_uuid(); draw2 uuid := gen_random_uuid(); ok boolean; res text; base_access text; v_total bigint;
-  heavy uuid := gen_random_uuid(); light uuid; heavy_hits integer := 0;
+  heavy uuid := gen_random_uuid(); light uuid; heavy_hits integer := 0; first_start timestamptz; second_start timestamptz;
 begin
   create temp table t (id serial, name text, ok boolean, got text) on commit drop;
   create temp table syn (user_id uuid primary key) on commit drop;
@@ -166,7 +166,9 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', heavy, 'role', 'authenticated')::text, true);
   insert into t(name, ok, got) values ('before the start a confirmed email is enough', public.beta_tickets() ->> 'tickets' = '1' and exists (select 1 from sixm_private.beta_pool where user_id = heavy), '');
   insert into t(name, ok, got) values ('a non-admin cannot start the rules', public.beta_signup_rules_start(four) is null and public.beta_signup_rules_start(heavy) is null and not exists (select 1 from sixm_private.beta_signup_rules), '');
-  insert into t(name, ok, got) values ('an admin starts them once; the moment never moves', public.beta_signup_rules_start(admin_id) = now() and public.beta_signup_rules_start(other_admin) = now()
+  first_start := public.beta_signup_rules_start(admin_id);
+  second_start := public.beta_signup_rules_start(other_admin);
+  insert into t(name, ok, got) values ('an admin starts them once; the moment never moves', first_start = now() and second_start = first_start
     and (select count(*) = 1 from public.admin_actions where action = 'start_signup_rules' and admin_id in (fixture.admin_id, fixture.other_admin) and target_user_id = (select started_by from sixm_private.beta_signup_rules)), '');
   insert into t(name, ok, got) values ('an account from before the start keeps its ticket', (select tickets = 1 from sixm_private.beta_pool where user_id = g), '');
   r := public.beta_tickets();

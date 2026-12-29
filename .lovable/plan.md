@@ -58,6 +58,7 @@ I dag finns bara knappen **Join Discord**, som både går med i servern och kopp
 
 - Välkomststeg 2 heter *"Discord"* i stegmätaren. Rubriken *"Join the SIXM community."* och fördelarna är kvar.
 - Bonustexten gäller båda valen: *"Connect Discord and be in the SIXM server for one more ticket in the early beta draw."* Den visas bara när bonusen är på.
+- **Maybe later** fungerar som i dag: medlemmen går vidare till sista steget och behåller sin grundlott, är med i dragningen och kan bjuda in vänner. Bara bonuslotten och rollen SIXM Verified uteblir. Välkomststegen visas inte igen, men båda Discord-valen finns kvar på `/account` under *"Complete your profile"*. Bonuslotten räknas när medlemskapet är bekräftat och gäller dragningar därefter.
 - **Change Discord account** och **Disconnect** fungerar som i dag. Discord är fortfarande frivilligt och ger högst en bonuslott.
 - På startsidan är **Join Discord** fortfarande en vanlig inbjudningslänk.
 

@@ -22,7 +22,7 @@ Din prompt gäller. Den ersätter det tidigare beslutet att Discord krävs för 
 
 - Ny reglering i admin: **Discord bonus ticket (Admin)**, avstängd från början.
 - När den är avstängd visas inget löfte om +1 lott. Profilmilstolpen och Discord-kopplingen fungerar ändå.
-- **Slå inte på den innan du har läst Discords regler.** Discord räknar engagemang som "induced" som oäkta och nämner "invite rewards" som exempel på otillåten tillväxt. En lott för att gå med i servern kan falla under det. Jag kan inte avgöra det åt Discord.
+- **Min bedömning: slå inte på den utan klartecken från Discord.** Deras [regler om plattformsmanipulation](https://discord.com/safety/platform-manipulation-policy-explainer) förbjuder att locka fram serveranslutningar och nämner "invite rewards" som exempel. En extra lott för att gå med i servern ligger mycket nära det och kan i värsta fall drabba er server eller app.
 - Samma risk gäller dagens inbjudningslotter, eftersom vännen måste gå med i Discord för att räknas. Jag ändrar inte den regeln, men ta med den när du kontrollerar.
 
 ## Vad som byggs

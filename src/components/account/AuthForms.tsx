@@ -6,7 +6,7 @@ import { useAuth } from "@/components/account/AuthProvider";
 import { EmailField, Notice, PasswordField, SubmitButton } from "@/components/account/Fields";
 import { ResendConfirmation, useCooldown, type Cooldown } from "@/components/account/ResendConfirmation";
 import { supabase } from "@/integrations/supabase/client";
-import { MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase, confirmationPath } from "@/lib/account";
+import { EXISTING_ACCOUNT_MESSAGE, MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase, confirmationPath } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 export type AuthMode = "signin" | "signup" | "forgot";
@@ -164,9 +164,10 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
         password,
         options: { emailRedirectTo: redirectTo(confirmationPath(next)), ...(invite ? { data: { invite } } : {}) },
       });
-      // A known address gets the same answer as a new one, so the form never tells who has an account.
-      const known = failure?.code === "user_already_exists" || failure?.code === "email_exists";
-      if (failure && !known) setError(authErrorMessage(failure));
+      // A confirmed existing address either returns an error or an obfuscated user with no identities.
+      const known = failure?.code === "user_already_exists" || failure?.code === "email_exists" || data.user?.identities?.length === 0;
+      if (known) setError(EXISTING_ACCOUNT_MESSAGE);
+      else if (failure) setError(authErrorMessage(failure));
       // With email confirmation on there is no session yet: the visitor is not signed in.
       else if (!data.session) {
         setSentTo(address);

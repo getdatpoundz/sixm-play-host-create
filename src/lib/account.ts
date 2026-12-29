@@ -2,6 +2,7 @@
 
 export const PRODUCTION_ORIGIN = "https://joinsixm.com";
 export const MIN_PASSWORD_LENGTH = 8;
+export const EXISTING_ACCOUNT_MESSAGE = "An account with this email already exists. Sign in instead.";
 
 /**
  * Where links in account emails return to. Live hosts always return to joinsixm.com;
@@ -81,8 +82,7 @@ export function authErrorMessage(error: unknown): string {
   if (code === "invalid_credentials") return "Incorrect email or password.";
   if (code === "email_not_confirmed")
     return "Confirm your email first. Open the link we sent when you created your account.";
-  if (code === "user_already_exists" || code === "email_exists")
-    return "An account with this email already exists. Sign in instead.";
+  if (code === "user_already_exists" || code === "email_exists") return EXISTING_ACCOUNT_MESSAGE;
   if (code === "weak_password")
     return `Choose a stronger password with at least ${MIN_PASSWORD_LENGTH} characters.`;
   if (code === "same_password") return "Choose a password you are not already using.";

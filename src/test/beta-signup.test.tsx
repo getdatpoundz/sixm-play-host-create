@@ -188,11 +188,28 @@ describe("confirmation emails", () => {
     expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { invite: "ABCD2345" } });
   });
 
-  it("answers a known email like a new one", async () => {
+  it("tells a known email to sign in instead of offering another confirmation", async () => {
     m.auth.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: "user_already_exists", status: 422 } });
-    const tab = await signUp("/account?mode=signup");
-    expect(tab.screen.queryByText(/already exists/)).toBeNull();
-    expect(tab.screen.queryByText(/We sent a confirmation link/)).toBeNull();
+    const tab = await openTab("/account?mode=signup");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "long-enough-1");
+    tab.press("Create account");
+    expect(await tab.screen.findByRole("alert")).toHaveTextContent("An account with this email already exists. Sign in instead.");
+    expect(tab.screen.queryByRole("heading", { name: "Check your email" })).toBeNull();
+    expect(tab.screen.queryByRole("form", { name: "Resend confirmation email" })).toBeNull();
+    expect(m.auth.resend).not.toHaveBeenCalled();
+  });
+
+  it("recognises the obfuscated response for an already-confirmed account", async () => {
+    m.auth.signUp.mockResolvedValue({ data: { user: { ...user, identities: [] }, session: null }, error: null });
+    const tab = await openTab("/account?mode=signup&next=tester");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "long-enough-1");
+    tab.press("Create account");
+    expect(await tab.screen.findByRole("alert")).toHaveTextContent("An account with this email already exists. Sign in instead.");
+    expect(tab.screen.queryByRole("heading", { name: "Check your email" })).toBeNull();
+    expect(tab.screen.queryByRole("form", { name: "Resend confirmation email" })).toBeNull();
+    expect(m.auth.resend).not.toHaveBeenCalled();
   });
 
   it("offers a resend by email beside an expired link, without a password", async () => {

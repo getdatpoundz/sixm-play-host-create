@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ImageUp, Loader2, Trash2, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
+import { EmailPreferences } from "@/components/account/EmailPreferences";
 import { Notice } from "@/components/account/Fields";
 import { profileKey, useAvatarUrl, useProfile } from "@/components/account/useProfile";
 import { Input } from "@/components/ui/input";
@@ -227,6 +228,7 @@ export function ProfileEditor({ user }: { user: User }) {
       </div>
 
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
+      {user.email_confirmed_at ? <EmailPreferences key={user.id} userId={user.id} /> : null}
     </div>
   );
 }

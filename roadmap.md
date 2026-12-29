@@ -35,3 +35,6 @@ Approved plan: Early beta access, two SIXM emails and two Discord choices (2026-
 
 - [x] Early beta access wording everywhere, separate Connect Discord and Join Discord, snail verification email and one-time welcome email (247 app tests, 10 welcome email database checks, six simulated account states on desktop and mobile)
 - [ ] After publishing: owner signs up once with a real address and checks that both emails arrive
+
+- [x] Admin: live visits and activity log at /admin/activity (255 app tests, 12 database checks)
+- [ ] After publishing: owner opens "Live and activity (Admin)" with an admin account and sees real visits and countries

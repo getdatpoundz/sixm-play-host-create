@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { AuthProvider } from "../components/account/AuthProvider";
+import { VisitReporter } from "../components/VisitReporter";
 import { loadFeatures } from "../components/features/useFeatures";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -140,6 +141,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <VisitReporter />
       <AuthProvider>
         <Outlet />
       </AuthProvider>

@@ -1,4 +1,5 @@
 // Shared admin-panel rules and types. Safe for the browser: no secrets, no database access.
+import { FEATURES, type FeatureId } from "./features";
 import type { TesterStatus } from "./tester";
 
 export const ACCOUNT_PAGE_SIZE = 50;
@@ -72,6 +73,20 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   revoke_tester: "Removed beta access from",
   deny_tester: "Denied beta access for",
 };
+
+/** Feature changes store the feature's id where other changes store an account. */
+export function adminTargetLabel(action: string, target: string): string {
+  return action.endsWith("_feature") && target in FEATURES ? FEATURES[target as FeatureId].name : target;
+}
+
+export function adminActionLabel(action: string): string {
+  if (action === "start_signup_rules") return "Started new signup rules:";
+  if (action === "enable_discord_bonus") return "Turned on:";
+  if (action === "disable_discord_bonus") return "Turned off:";
+  if (action === "open_feature") return "Opened to everyone:";
+  if (action === "close_feature") return "Closed to the public:";
+  return (ADMIN_ACTIONS as readonly string[]).includes(action) ? ACTION_LABELS[action as AdminAction] : action;
+}
 
 export type AdminLogItem = { id: string; adminEmail: string; action: string; targetEmail: string; createdAt: string };
 

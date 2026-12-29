@@ -3,9 +3,8 @@ import { getRequest } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { sendTemplateEmail } from "./email-templates/send-email";
+import { PUBLISHED_ORIGINS } from "./site";
 
-/** Previews share the live accounts, so only the published site may send. */
-const PUBLISHED = ["https://joinsixm.com", "https://www.joinsixm.com", "https://sixm-play-host-create.lovable.app"];
 /** The page waits at most this long. The reservation runs out later, so an unanswered send is tried again. */
 const WAIT_MS = 5000;
 
@@ -15,7 +14,8 @@ const WAIT_MS = 5000;
  */
 export async function sendWelcomeEmail(userId: string): Promise<void> {
   try {
-    if (!PUBLISHED.includes(new URL(getRequest().url).origin)) return;
+    // Previews share the live accounts, so only the published site may send.
+    if (!PUBLISHED_ORIGINS.includes(new URL(getRequest().url).origin)) return;
     const claim: { data: string | null; error: unknown } = await supabaseAdmin.rpc("welcome_email_claim", { _user: userId });
     if (claim.error || !claim.data) return;
     const send = async (address: string) => {

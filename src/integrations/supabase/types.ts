@@ -1168,6 +1168,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_activity: {
+        Args: { _category: string; _limit: number; _offset: number }
+        Returns: {
+          at: string
+          category: string
+          detail: string
+          id: string
+          kind: string
+          who: string
+        }[]
+      }
       admin_beta_tickets: {
         Args: { _ids: string[] }
         Returns: {
@@ -1204,6 +1215,7 @@ export type Database = {
           total_count: number
         }[]
       }
+      admin_live_visits: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_qualified_invites: {
         Args: { _ids: string[] }
         Returns: {
@@ -1440,6 +1452,16 @@ export type Database = {
           _username: string
         }
         Returns: Json
+      }
+      site_visit_ping: {
+        Args: {
+          _country: string
+          _device: string
+          _id: string
+          _leave: boolean
+          _path: string
+        }
+        Returns: undefined
       }
       sixm_admin_issue: { Args: { p_binding: string }; Returns: string }
       sixm_admin_redeem: {

@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
-import { FEATURES, type FeatureId } from "@/lib/features";
 import { formatDate } from "@/lib/marketplace";
-import { ACTION_LABELS, ADMIN_ACTIONS, type AdminAction, type AdminOverview } from "@/lib/admin";
+import { adminActionLabel, adminTargetLabel, type AdminOverview } from "@/lib/admin";
 
 function Figure({ label, value, note }: { label: string; value: number; note?: string }) {
   return (
@@ -12,19 +11,6 @@ function Figure({ label, value, note }: { label: string; value: number; note?: s
       {note ? <p className="mt-1 text-sm text-muted-foreground">{note}</p> : null}
     </div>
   );
-}
-
-function targetLabel(action: string, target: string): string {
-  return action.endsWith("_feature") && target in FEATURES ? FEATURES[target as FeatureId].name : target;
-}
-
-function actionLabel(action: string): string {
-  if (action === "start_signup_rules") return "Started new signup rules:";
-  if (action === "enable_discord_bonus") return "Turned on:";
-  if (action === "disable_discord_bonus") return "Turned off:";
-  if (action === "open_feature") return "Opened to everyone:";
-  if (action === "close_feature") return "Closed to the public:";
-  return (ADMIN_ACTIONS as readonly string[]).includes(action) ? ACTION_LABELS[action as AdminAction] : action;
 }
 
 export function Overview({ data }: { data: AdminOverview }) {
@@ -94,15 +80,15 @@ export function Overview({ data }: { data: AdminOverview }) {
 
       <section aria-labelledby="log-heading">
         <h2 id="log-heading" className="display text-3xl">
-          Activity log (Admin)
+          Admin changes (Admin)
         </h2>
         {data.log.length ? (
           <ul className="mt-4 divide-y divide-border border border-border bg-card">
             {data.log.map((item) => (
               <li key={item.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3 text-sm">
                 <span className="min-w-0 break-all">
-                  <span className="text-muted-foreground">{item.adminEmail}</span> · {actionLabel(item.action)}{" "}
-                  <span className="font-medium">{targetLabel(item.action, item.targetEmail)}</span>
+                  <span className="text-muted-foreground">{item.adminEmail}</span> · {adminActionLabel(item.action)}{" "}
+                  <span className="font-medium">{adminTargetLabel(item.action, item.targetEmail)}</span>
                 </span>
                 <span className="font-mono text-xs text-muted-foreground">{formatDate(item.createdAt)}</span>
               </li>

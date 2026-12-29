@@ -21,6 +21,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
           >
             Signups (Admin)
           </Link>
+          <Link to="/admin/activity" className={tabClass}>
+            Live and activity (Admin)
+          </Link>
           <Link to="/admin/partners" className={tabClass}>
             Partnerships (Admin)
           </Link>

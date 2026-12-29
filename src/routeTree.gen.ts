@@ -23,7 +23,9 @@ import { Route as ServerHostingRouteImport } from './routes/server-hosting'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TesterRouteImport } from './routes/tester'
 import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as AdminActivityRouteImport } from './routes/admin_.activity'
 import { Route as AdminPartnersRouteImport } from './routes/admin_.partners'
+import { Route as ApiVisitRouteImport } from './routes/api/visit'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
@@ -114,9 +116,19 @@ const WelcomeRoute = WelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/admin_/activity',
+  path: '/admin/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPartnersRoute = AdminPartnersRouteImport.update({
   id: '/admin_/partners',
   path: '/admin/partners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVisitRoute = ApiVisitRouteImport.update({
+  id: '/api/visit',
+  path: '/api/visit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -234,7 +246,9 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/activity': typeof AdminActivityRoute
   '/admin/partners': typeof AdminPartnersRoute
+  '/api/visit': typeof ApiVisitRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -269,7 +283,9 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/activity': typeof AdminActivityRoute
   '/admin/partners': typeof AdminPartnersRoute
+  '/api/visit': typeof ApiVisitRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -306,7 +322,9 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
   '/welcome': typeof WelcomeRoute
+  '/admin_/activity': typeof AdminActivityRoute
   '/admin_/partners': typeof AdminPartnersRoute
+  '/api/visit': typeof ApiVisitRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -344,7 +362,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tester'
     | '/welcome'
+    | '/admin/activity'
     | '/admin/partners'
+    | '/api/visit'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -379,7 +399,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tester'
     | '/welcome'
+    | '/admin/activity'
     | '/admin/partners'
+    | '/api/visit'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -415,7 +437,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tester'
     | '/welcome'
+    | '/admin_/activity'
     | '/admin_/partners'
+    | '/api/visit'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -452,7 +476,9 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TesterRoute: typeof TesterRoute
   WelcomeRoute: typeof WelcomeRoute
+  AdminActivityRoute: typeof AdminActivityRoute
   AdminPartnersRoute: typeof AdminPartnersRoute
+  ApiVisitRoute: typeof ApiVisitRoute
   MarketplaceSlugRoute: typeof MarketplaceSlugRoute
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
   MarketplacePublishRoute: typeof MarketplacePublishRoute
@@ -571,11 +597,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/activity': {
+      id: '/admin_/activity'
+      path: '/admin/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/partners': {
       id: '/admin_/partners'
       path: '/admin/partners'
       fullPath: '/admin/partners'
       preLoaderRoute: typeof AdminPartnersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/visit': {
+      id: '/api/visit'
+      path: '/api/visit'
+      fullPath: '/api/visit'
+      preLoaderRoute: typeof ApiVisitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -745,7 +785,9 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TesterRoute: TesterRoute,
   WelcomeRoute: WelcomeRoute,
+  AdminActivityRoute: AdminActivityRoute,
   AdminPartnersRoute: AdminPartnersRoute,
+  ApiVisitRoute: ApiVisitRoute,
   MarketplaceSlugRoute: MarketplaceSlugRoute,
   MarketplaceDashboardRoute: MarketplaceDashboardRoute,
   MarketplacePublishRoute: MarketplacePublishRoute,

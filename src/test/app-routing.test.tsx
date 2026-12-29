@@ -27,6 +27,7 @@ describe("App routing", () => {
       "/admin",
       "/marketplace/review",
       "/admin/partners",
+      "/admin/activity",
       "/welcome",
     ]) {
       const match = router.matchRoutes(url).at(-1);

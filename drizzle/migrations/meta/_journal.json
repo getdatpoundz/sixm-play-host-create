@@ -211,6 +211,20 @@
       "when": 1798568322917,
       "tag": "0029_welcome_email_once",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798569168170,
+      "tag": "0030_live_visits_and_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798569241688,
+      "tag": "0031_visit_unknown_country",
+      "breakpoints": true
     }
   ]
 }

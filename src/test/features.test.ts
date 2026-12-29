@@ -6,6 +6,7 @@ vi.mock("@/lib/marketplace.server", () => ({ isAdmin: m.isAdmin }));
 vi.mock("@lovable.dev/email-js", () => ({ notifyOwner: m.notify }));
 
 import { visibleDocumentation } from "@/lib/documentation.server";
+import { requireFeature } from "@/lib/feature-middleware";
 import { ALL_CLOSED, FEATURE_IDS, featureHead, parseFeatureAccess } from "@/lib/features";
 import { featureAllowed, setFeatureAccess } from "@/lib/features.server";
 import type { Caller } from "@/lib/marketplace.server";
@@ -48,6 +49,19 @@ describe("feature access", () => {
     expect(await ask(false)).toBe(false);
     expect(await ask(null)).toBe(false);
     expect(await ask(true, { message: "down" })).toBe(false);
+  });
+
+  it("stops a direct call to a closed feature before the handler runs", async () => {
+    const run = async (data: boolean) => {
+      const next = vi.fn().mockResolvedValue("handled");
+      const guard = requireFeature("server_hosting").options.server as unknown as (input: unknown) => Promise<unknown>;
+      const rpc = vi.fn().mockResolvedValue({ data, error: null });
+      const result = await guard({ next, context: { supabase: { rpc } } }).catch(() => "refused");
+      expect(rpc).toHaveBeenCalledWith("feature_allowed", { _feature: "server_hosting" });
+      return { result, called: next.mock.calls.length };
+    };
+    expect(await run(false)).toEqual({ result: "refused", called: 0 });
+    expect(await run(true)).toEqual({ result: "handled", called: 1 });
   });
 
   it("reports a refused change instead of success", async () => {

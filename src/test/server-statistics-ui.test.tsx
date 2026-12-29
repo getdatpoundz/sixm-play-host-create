@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ data: null as null | { samples: { at: string; reports: number; averagePlayers: number; peakPlayers: number; averageReserved: number; averageTick: number | null }[] } }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: state.data, isPending: false, isError: false }) }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/components/features/AdminTag", () => ({ AdminTag: () => null }));
 vi.mock("@/lib/servers.functions", () => ({ getMetrics: vi.fn() }));
 
 import { AnalyticsPanel } from "@/components/dashboard/AnalyticsPanel";

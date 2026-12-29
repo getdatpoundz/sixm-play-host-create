@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Growth focus: Partnerships page and enquiries, six individually openable features with server and database checks, "(Admin)" labels (188+ app tests, 40 feature database checks)
+- [ ] Growth focus follow-up: owner checks a real admin sign-in in the preview; choose a public launcher file before Public Download can open
 - [x] #101 draft refresh: preserve beta signup/confirmation/resend fixes alongside updated menus and styling. All 178 tests across 19 files, platform typecheck and production build pass. No live changes or emails.
 
 Approved plan: .lovable/plan/sixm-ecosystem-expansion-2026-12-25.md. Owner publishes; no live payments; business country unset and configurable.

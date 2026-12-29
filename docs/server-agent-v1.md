@@ -84,7 +84,7 @@ The cloud consumes the exact unexpired ticket once and rechecks the active accou
 
 ## Error responses
 
-`{"ok":false,"error":"<code>"}`: 400 `invalid` or `unsupported_protocol`; 401 `unauthorized`; 403 `forbidden` (browser origin); 404 `not_found`; 405 `method_not_allowed`; 410 `expired`; 429 `rate_limit`; 503 `unavailable`.
+`{"ok":false,"error":"<code>"}`: 400 `invalid` or `unsupported_protocol`; 401 `unauthorized`; 403 `forbidden` (browser origin, or hosting is not open for the server's owner); 404 `not_found`; 405 `method_not_allowed`; 410 `expired`; 429 `rate_limit`; 503 `unavailable`.
 
 Retry temporary failures with backoff. Do not re-register on every heartbeat. Do not mark an action done on a network timeout or on receipt of a command: acknowledge only after the agent actually attempts it. Resolve a player target against the locally verified account mapping, never display name alone.
 

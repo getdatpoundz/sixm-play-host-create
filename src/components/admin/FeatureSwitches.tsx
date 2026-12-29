@@ -25,8 +25,9 @@ export function FeatureSwitches() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [asking, setAsking] = useState<FeatureId | null>(null);
+  const save = useServerFn(setFeatureAccess);
   const change = useMutation({
-    mutationFn: useServerFn(setFeatureAccess),
+    mutationFn: save,
     onSuccess: async (result) => {
       if (!result.ok) return;
       await queryClient.invalidateQueries({ queryKey: featuresKey });

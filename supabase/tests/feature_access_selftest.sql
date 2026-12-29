@@ -19,7 +19,7 @@ begin
   insert into public.tester_access (user_id, status) values (tst, 'approved');
   insert into public.creators (user_id, display_name) values (mem, 'c' || sfx);
   insert into public.scripts (id, creator_id, slug, title, summary, description, category, status)
-  values (scr, mem, 'fa-' || sfx, 'Fixture', 'Fixture', 'Fixture', 'Utilities', 'approved');
+  values (scr, mem, 'fa-' || sfx, 'Fixture', 'Synthetic summary', 'Synthetic description', 'Utilities', 'approved');
   insert into public.servers (id, owner_id, slug, name, mode, seats, plan_id) values
     (srv, mem, 'fa-' || sfx, 'Fixture', 'rp', 16, 'starter'), (srv2, adm, 'fb-' || sfx, 'Fixture', 'rp', 16, 'starter');
   insert into public.server_licenses (server_id, verifier) values (srv, va), (srv2, vb);

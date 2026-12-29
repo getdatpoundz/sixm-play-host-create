@@ -64,7 +64,7 @@ function Panel() {
       <PageHeading eyebrow="Site management" title="Signups and accounts (Admin)">
         Everyone who has registered for early access, and the tools to manage their accounts.
       </PageHeading>
-      <div className="mt-12 grid gap-14">
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-14">
         <Overview data={data} />
         <FeatureSwitches />
         <BetaDraw />

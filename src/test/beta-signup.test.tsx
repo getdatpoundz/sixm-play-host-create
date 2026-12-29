@@ -347,11 +347,11 @@ describe("confirmation emails", () => {
     expect(m.auth.resend).toHaveBeenCalledOnce();
   });
 
-  it("continues to the beta page when a signed-in visitor reopens a used link", async () => {
+  it("shows the beta ticket when a signed-in visitor reopens a used link", async () => {
     m.session = { user, access_token: "mock-session" };
     const tab = await openTab(`/account?next=tester${EXPIRED}`);
     expect(await tab.screen.findByText("You're in the draw")).toBeInTheDocument();
-    expect(tab.app.state.location.pathname).toBe("/tester");
+    expect(tab.main().getByTestId("ticket-total")).toHaveTextContent("1");
     expect(m.auth.resend).not.toHaveBeenCalled();
   });
 

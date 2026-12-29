@@ -43,6 +43,13 @@ export const runBetaDraw = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => drawInput.parse(data))
   .handler(({ data, context }) => draw.runDraw(context, data));
 
-export const startSignupRules = createServerFn({ method: "POST" })
+export const setDiscordBonus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(({ context }) => draw.startSignupRules(context));
+  .inputValidator((data: unknown) => z.strictObject({ enabled: z.boolean() }).parse(data))
+  .handler(({ data, context }) => draw.setDiscordBonus(context, data.enabled));
+
+export const saveOnboarding = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.strictObject({ step: z.union([z.literal(1), z.literal(2), z.literal(3)]), skipped: z.boolean(), done: z.boolean() }).parse(data))
+  .handler(({ data, context }) => tester.saveOnboarding(context, data));

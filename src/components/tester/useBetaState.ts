@@ -10,6 +10,8 @@ export function useBetaState(userId: string) {
   const load = useServerFn(getTesterState);
   return useQuery({
     queryKey: ["tester", "state", userId],
+    // Several parts of the page read this. After a failure only "Try again" asks again, never a part that appears.
+    retryOnMount: false,
     queryFn: async () => {
       const state = await load();
       const profile = client.getQueryData<{ displayName: string | null }>(profileKey(userId));

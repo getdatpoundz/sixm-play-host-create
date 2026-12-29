@@ -1,27 +1,36 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authorizationUrl, discordOrigin } from "@/lib/discord";
+import { authorizationUrl, discordOrigin, discordOutcome } from "@/lib/discord";
 import { decrypt, digest, encrypt, pkceChallenge } from "@/lib/discord-crypto.server";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), cookie: vi.fn(), setCookie: vi.fn() }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc, from: mocks.from } }));
 vi.mock("@tanstack/react-start/server", () => ({ getCookie: mocks.cookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequest: vi.fn() }));
-import { checkDiscord, disconnectDiscord, discordCallback, recheckForDraw, recheckInvitedMembers, verifyDiscordMember } from "@/lib/discord.server";
+import { checkDiscord, disconnectDiscord, discordCallback, getDiscordState, recheckForDraw, recheckInvitedMembers, syncDiscord, verifyDiscordMember } from "@/lib/discord.server";
 import type { Caller } from "@/lib/marketplace.server";
 
 beforeEach(() => {
   vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); mocks.rpc.mockReset(); mocks.from.mockReset(); mocks.cookie.mockReset();
-  for (const name of ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_GUILD_ID", "DISCORD_TOKEN_ENCRYPTION_KEY"]) vi.stubEnv(name, "");
+  for (const name of ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_GUILD_ID", "DISCORD_TOKEN_ENCRYPTION_KEY", "DISCORD_BOT_TOKEN", "DISCORD_VERIFIED_ROLE_ID"]) vi.stubEnv(name, "");
 });
 
 describe("Discord consent and encryption", () => {
   it("requests only identity and the consenting member's server membership with PKCE", () => {
-    const url = new URL(authorizationUrl("999999999999999999", "https://joinsixm.com/api/public/discord/callback", "fixture-state", "fixture-challenge"));
+    const url = new URL(authorizationUrl("999999999999999999", "https://joinsixm.com/api/public/discord/callback", "fixture-state", "fixture-challenge", false));
     expect(url.origin).toBe("https://discord.com");
     expect(url.searchParams.get("scope")).toBe("identify guilds.members.read");
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("state")).toBe("fixture-state");
+  });
+  it("adds joining the server only when the bot can use it", () => {
+    const url = new URL(authorizationUrl("999999999999999999", "https://joinsixm.com/api/public/discord/callback", "s", "c", true));
+    expect(url.searchParams.get("scope")).toBe("identify guilds.members.read guilds.join");
+    expect(url.searchParams.get("prompt")).toBe("consent");
+  });
+  it("accepts only its own outcome codes from the address", () => {
+    expect(discordOutcome("rules")).toBe("rules");
+    expect(discordOutcome("<b>anything</b>")).toBeNull();
   });
   it("rejects arbitrary callback origins", () => {
     expect(discordOrigin("https://joinsixm.com/tester")).toBe("https://joinsixm.com");
@@ -44,12 +53,12 @@ describe("Discord consent and encryption", () => {
 describe("Discord eligibility", () => {
   it("accepts a completed member record and rejects outstanding membership screening", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ roles: [], pending: false })).mockResolvedValueOnce(Response.json({ roles: [], pending: true })));
-    expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toBe(true);
-    expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toBe(false);
+    expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toMatchObject({ state: "member" });
+    expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toMatchObject({ state: "rules" });
   });
   it("treats absence as false but never mistakes provider failure for successful verification", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(new Response(null, { status: 404 })).mockResolvedValueOnce(new Response(null, { status: 503 })));
-    expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toBe(false);
+    expect(await verifyDiscordMember("fixture-only-access", "999999999999999999")).toMatchObject({ state: "absent" });
     await expect(verifyDiscordMember("fixture-only-access", "999999999999999999")).rejects.toThrow();
   });
 });
@@ -262,5 +271,164 @@ describe("Connecting, leaving and returning", () => {
     expect((await checkDiscord(caller)).ok).toBe(false);
     expect(links).toMatchObject([{ member: true }]);
     expect(JSON.parse(await decrypt(links[0]!.tokens_cipher, `tokens:${userId}`, key))).toMatchObject({ refresh: "new-refresh" });
+  });
+
+  describe("with the SIXM bot", () => {
+    const role = "777777777777777777";
+    type Answer = () => Response;
+    let server: { joined: boolean; roles: string[]; rules: boolean };
+    let sync: Map<string, { user: string; desired: boolean; settled: boolean; error: string | null; retry: number | null }>;
+    let bot: { join: Answer | null; roles: Answer; role: Answer | null };
+    let calls: { method: string; path: string; body: unknown }[];
+
+    beforeEach(() => {
+      vi.stubEnv("DISCORD_BOT_TOKEN", "fixture-bot");
+      vi.stubEnv("DISCORD_VERIFIED_ROLE_ID", role);
+      server = { joined: false, roles: ["111111111111111111"], rules: false };
+      sync = new Map();
+      calls = [];
+      bot = { join: null, role: null, roles: () => Response.json([{ id: role, permissions: "0", managed: false }]) };
+      discord.token = () => Response.json({ ...tokens, scope: "identify guilds.members.read guilds.join" });
+      const base = mocks.rpc.getMockImplementation()!;
+      // The same rules as the database: every change of membership records the role that should follow.
+      const track = () => {
+        for (const row of links) {
+          const known = sync.get(row.discord_id);
+          if (row.member && !known?.desired) sync.set(row.discord_id, { user: row.user_id, desired: true, settled: false, error: null, retry: null });
+        }
+        for (const [id, item] of sync) if (item.desired && !links.some((row) => row.discord_id === id && row.member)) Object.assign(item, { desired: false, settled: false });
+      };
+      mocks.rpc.mockImplementation(async (name: string, args: Record<string, unknown>) => {
+        track();
+        if (name === "discord_role_seen") { for (const item of sync.values()) if (item.desired) item.settled = args["_present"] === true; return { data: null, error: null }; }
+        if (name === "discord_role_claim") return { data: [...sync].filter(([, item]) => !item.settled).map(([discord_id, item]) => ({ discord_id, desired: item.desired })), error: null };
+        if (name === "discord_role_settle") { Object.assign(sync.get(String(args["_discord"]))!, { settled: args["_error"] === null, error: args["_error"], retry: args["_retry_seconds"] }); return { data: true, error: null }; }
+        if (name === "discord_role_state") return { data: [...sync.values()].some((item) => item.desired && item.settled) ? "verified" : "pending", error: null };
+        if (name === "discord_sync_claim") return { data: links.filter((row) => row.member), error: null };
+        return base(name, args);
+      });
+      vi.stubGlobal("fetch", vi.fn(async (url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}) => {
+        if (url.endsWith("/revoke")) return new Response(null);
+        if (url.endsWith("/token")) return discord.token();
+        if (url.endsWith("/users/@me")) return discord.me();
+        if (url.endsWith("/member")) return server.joined ? Response.json({ roles: server.roles, pending: server.rules }) : new Response(null, { status: 404 });
+        expect(init.headers?.["Authorization"]).toBe("Bot fixture-bot");
+        const path = url.split(`/guilds/${guild}`)[1]!;
+        calls.push({ method: init.method!, path, body: init.body ? JSON.parse(init.body) : null });
+        if (path === "/roles") return bot.roles();
+        if (path === `/members/${discordId}/roles/${role}`) {
+          if (bot.role) return bot.role();
+          server.roles = server.roles.filter((id) => id !== role).concat(init.method === "PUT" ? [role] : []);
+          return new Response(null, { status: 204 });
+        }
+        if (bot.join) return bot.join();
+        server.joined = true;
+        return Response.json({}, { status: 201 });
+      }));
+    });
+    const methods = () => calls.map((call) => `${call.method} ${call.path}`);
+    const ROLE = `/members/${discordId}/roles/${role}`;
+
+    it("joins without giving roles, verifies, and only then gives the one role", async () => {
+      expect(await callback("code=ok")).toContain("discord=connected");
+      expect(calls[0]).toEqual({ method: "PUT", path: `/members/${discordId}`, body: { access_token: "new-access" } });
+      expect(methods()).toEqual([`PUT /members/${discordId}`, "GET /roles", `PUT ${ROLE}`]);
+      expect(links).toMatchObject([{ member: true }]);
+      expect(server.roles).toEqual(["111111111111111111", role]);
+      expect(await getDiscordState(caller)).toMatchObject({ joins: true, member: true, role: "verified" });
+    });
+    it("skips joining for someone who is already a member and never gives the role twice", async () => {
+      server.joined = true;
+      await callback("code=ok");
+      expect(methods()).toEqual(["GET /roles", `PUT ${ROLE}`]);
+      expect(await checkDiscord(caller)).toEqual({ ok: true });
+      expect(calls).toHaveLength(2);
+    });
+    it("waits for the server rules before anything counts", async () => {
+      server.rules = true;
+      expect(await callback("code=ok")).toContain("discord=rules");
+      expect(links).toMatchObject([{ member: false }]);
+      expect(methods()).toEqual([`PUT /members/${discordId}`]);
+      expect(await checkDiscord(caller)).toMatchObject({ ok: false, error: expect.stringContaining("Accept its rules") });
+      server.rules = false;
+      expect(await checkDiscord(caller)).toEqual({ ok: true });
+      expect(server.roles).toContain(role);
+    });
+    it.each([
+      ["banned", () => Response.json({ code: 40007 }, { status: 403 })],
+      ["server-limit", () => Response.json({ code: 30001 }, { status: 400 })],
+      ["not-joined", () => Response.json({ code: 50013 }, { status: 403 })],
+      ["not-joined", () => Response.json({ retry_after: 3 }, { status: 429 })],
+    ])("keeps the connection without a reward when joining ends in %s", async (outcome, answer) => {
+      bot.join = answer;
+      expect(await callback("code=ok")).toContain(`discord=${outcome}`);
+      expect(links).toMatchObject([{ user_id: userId, member: false }]);
+      expect(sync.size).toBe(0);
+    });
+    it("never adds a Discord account that belongs to another SIXM account", async () => {
+      const other = "00000000-0000-4000-8000-000000000031";
+      links = [{ user_id: other, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(other), member: false }];
+      expect(await callback("code=ok")).toContain("discord=already-linked");
+      expect(calls).toEqual([]);
+    });
+    it.each([
+      ["role_unsafe", () => Response.json([{ id: role, permissions: "8", managed: false }])],
+      ["role_missing", () => Response.json([])],
+    ])("refuses a role that is not safe to give (%s)", async (error, answer) => {
+      bot.roles = answer;
+      expect(await callback("code=ok")).toContain("discord=connected");
+      expect(methods()).not.toContain(`PUT ${ROLE}`);
+      expect(sync.get(discordId)).toMatchObject({ settled: false, error });
+      expect(await getDiscordState(caller)).toMatchObject({ member: true, role: "pending" });
+    });
+    it("shows a limited role change as waiting, and the hourly check finishes it", async () => {
+      bot.role = () => Response.json({ retry_after: 12.4 }, { status: 429 });
+      await callback("code=ok");
+      expect(sync.get(discordId)).toMatchObject({ settled: false, error: "rate_limited", retry: 13 });
+      bot.role = null;
+      expect(await syncDiscord()).toMatchObject({ checked: 1, unanswered: 0 });
+      expect(await getDiscordState(caller)).toMatchObject({ role: "verified" });
+    });
+    it("takes back only its own role on disconnect, and later when Discord does not answer", async () => {
+      await callback("code=ok");
+      bot.role = () => new Response(null, { status: 503 });
+      expect(await disconnectDiscord(caller)).toEqual({ ok: true });
+      expect(sync.get(discordId)).toMatchObject({ desired: false, settled: false });
+      bot.role = null;
+      await syncDiscord();
+      expect(server.roles).toEqual(["111111111111111111"]);
+      expect(sync.get(discordId)).toMatchObject({ settled: true });
+    });
+    it("gives the role again to someone who left and returned between two checks", async () => {
+      await callback("code=ok");
+      server.roles = [];
+      expect(await checkDiscord(caller)).toEqual({ ok: true });
+      expect(server.roles).toEqual([role]);
+    });
+    it("joins without the role until the role is set up", async () => {
+      vi.stubEnv("DISCORD_VERIFIED_ROLE_ID", "");
+      await callback("code=ok");
+      expect(methods()).toEqual([`PUT /members/${discordId}`]);
+      expect(await getDiscordState(caller)).toMatchObject({ joins: true, member: true, role: "unavailable" });
+    });
+    it("renews a connection from before automatic joining with its original permissions", async () => {
+      server.joined = true;
+      links = [{ user_id: userId, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(userId, 0), member: true }];
+      discord.token = () => Response.json(tokens);
+      expect(await checkDiscord(caller)).toEqual({ ok: true });
+      expect(links).toMatchObject([{ member: true }]);
+    });
+  });
+});
+
+describe("the hourly check", () => {
+  it("answers only the scheduler", async () => {
+    vi.stubEnv("LOVABLE_CRON_SECRET", "fixture-cron");
+    const { Route } = await import("@/routes/api/public/discord/sync");
+    const post = (Route.options.server as unknown as { handlers: { POST: (input: { request: Request }) => Promise<Response> } }).handlers.POST;
+    const call = (authorization?: string) => post({ request: new Request("https://joinsixm.com/api/public/discord/sync", { method: "POST", headers: authorization ? { authorization } : {} }) });
+    expect((await call()).status).toBe(401);
+    expect((await call("Bearer wrong")).status).toBe(401);
+    expect(await (await call("Bearer fixture-cron")).json()).toEqual({ checked: 0, unanswered: 0, roles: 0 });
   });
 });

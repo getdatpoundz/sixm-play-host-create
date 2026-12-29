@@ -20,3 +20,10 @@ Approved plan: .lovable/plan/sixm-ecosystem-expansion-2026-12-25.md. Owner publi
 - [ ] Beta draw follow-up: check /tester and /admin visually on desktop and mobile; after publishing, remove the deprecated `invite_progress` and `discord_invite_progress` functions
 
 - [x] Unified /account: two cards, milestone display and legacy redirects; 194 app tests, desktop/mobile simulated-account browser checks and 86 rollback-only beta database checks passed. Real account sign-in and email/Discord round trip remain owner checks.
+
+Approved plan: Discord-steg, profilmilstolpe och bonuslott (2026-12-29). Built in its draft.
+
+- [x] Discord optional again; one ticket calculation for page, draw and admin; bonus switch (Admin), on; /welcome steps; profile milestone on /account (234 app tests, 101 draw + 45 Discord database checks, 23 simulated account states on desktop and mobile)
+- [ ] Waits on the owner: ask Discord about rewarding joins; create the bot and the SIXM Verified role, then add DISCORD_BOT_TOKEN and DISCORD_VERIFIED_ROLE_ID
+- [ ] After publishing: create the hourly schedule `sixm-discord-sync` (POST /api/public/discord/sync, empty body); no draw before publishing
+- [ ] Owner check: a real confirmation email and a real Discord connection from start to finish

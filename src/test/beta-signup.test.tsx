@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
     onAuthStateChange: vi.fn(),
   },
   checkName: vi.fn(),
+  saveSteps: vi.fn(),
+  onboarding: null as null | { step: 1 | 2 | 3; skipped: boolean },
   session: null as null | { user: { id: string; email: string }; access_token: string },
   emit: (() => {}) as (event: string, session: unknown) => void,
 }));
@@ -19,16 +21,18 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: m.auth, fro
 vi.mock("@/lib/profile.functions", () => ({ checkSignupName: m.checkName, saveProfileName: vi.fn() }));
 vi.mock("@/components/account/useProfile", () => ({ profileKey: (id: string) => ["profile", id], useProfile: () => ({ data: null }), useAvatarUrl: () => null }));
 vi.mock("@/components/account/AccountPanel", () => ({ AccountPanel: () => <p>Profile page</p> }));
-vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => null }));
-vi.mock("@/components/account/useDiscordState", () => ({ useDiscordState: () => ({ isPending: false, data: { configured: true, linked: true, member: true, checkedAt: null } }) }));
+vi.mock("@/components/account/DiscordJoin", () => ({ DiscordJoin: () => null }));
+vi.mock("@/components/account/useDiscordState", () => ({ useDiscordState: () => ({ isPending: false, data: { configured: true, joins: true, linked: false, member: false, role: "none", checkedAt: null } }) }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (call: unknown) => call }));
 vi.mock("@/lib/tester.functions", () => ({
   getTesterDownload: vi.fn(),
+  saveOnboarding: m.saveSteps,
   getTesterState: async () => ({
+    onboarding: m.onboarding,
     access: "none",
     fileReady: false,
     release: null,
-    tickets: { code: "ABCD2345", tickets: 1, qualified: 0, awaitingDiscord: 0, awaitingEmail: 0, complete: true, needsName: false, needsDiscord: false, entered: true, selected: false },
+    tickets: { code: "ABCD2345", tickets: 1, qualified: 0, awaitingDiscord: 0, awaitingEmail: 0, bonus: 0, bonusEnabled: true, needsName: false, linked: false, member: false, entered: true, selected: false },
   }),
 }));
 
@@ -51,6 +55,7 @@ async function openTab(address: string) {
   const { AuthProvider } = await import("@/components/account/AuthProvider");
   const { Route: account } = await import("@/routes/account");
   const { Route: tester } = await import("@/routes/tester");
+  const { Route: welcome } = await import("@/routes/welcome");
   const { Route: reset } = await import("@/routes/reset-password");
   const client = new query.QueryClient();
   const root = router.createRootRoute({
@@ -65,7 +70,7 @@ async function openTab(address: string) {
     (route as { update: (o: object) => typeof home }).update({ id: path, path, getParentRoute: () => root });
   const home = router.createRoute({ getParentRoute: () => root, path: "/", staticData: { sitemap: false }, component: () => <p>Home</p> });
   const app = router.createRouter({
-    routeTree: root.addChildren([home, attach(account, "/account"), attach(tester, "/tester"), attach(reset, "/reset-password")]),
+    routeTree: root.addChildren([home, attach(account, "/account"), attach(tester, "/tester"), attach(welcome, "/welcome"), attach(reset, "/reset-password")]),
   });
   rtl.render(<router.RouterProvider router={app as never} />);
   await rtl.waitFor(() => expect(m.auth.onAuthStateChange).toHaveBeenCalled());
@@ -97,6 +102,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   m.session = null;
+  m.onboarding = null;
+  m.saveSteps.mockResolvedValue({ ok: true });
   m.auth.onAuthStateChange.mockImplementation((listener: typeof m.emit) => {
     m.emit = listener;
     setTimeout(() => listener("INITIAL_SESSION", m.session), 0);
@@ -135,7 +142,7 @@ describe("returning to the beta page", () => {
     expect(tab.main().getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/account?mode=signup");
     tab.cleanup();
     await signUp("/account?mode=signup&next=https://evil.example");
-    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account`, data: { display_name: "Player_1" } });
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/welcome`, data: { display_name: "Player_1" } });
   });
 
   it("shows beta and profile together after every sign-in", async () => {
@@ -154,21 +161,79 @@ describe("returning to the beta page", () => {
     }
   });
 
-  it("opens the beta page from a confirmation link in a fresh tab", async () => {
+  it("passes an earlier account from its confirmation link straight on to the account page", async () => {
     m.auth.setSession.mockImplementation(async () => {
       m.emit("SIGNED_IN", { user });
       return { error: null };
     });
-    const tab = await openTab("/account?next=tester#access_token=a&refresh_token=b&type=signup");
+    const tab = await openTab("/welcome#access_token=a&refresh_token=b&type=signup");
     expect(await tab.screen.findByText("You're in the draw")).toBeInTheDocument();
     expect(tab.app.state.location.pathname).toBe("/account");
   });
 });
 
+describe("welcome steps for a new account", () => {
+  beforeEach(() => {
+    m.session = { user, access_token: "fake" };
+    m.onboarding = { step: 1, skipped: false };
+  });
+
+  it("walks through all three steps once when Discord is skipped", async () => {
+    const tab = await openTab("/account");
+    expect(await tab.screen.findByRole("heading", { name: "Email confirmed." })).toBeInTheDocument();
+    expect(tab.app.state.location.pathname).toBe("/welcome");
+    expect(tab.screen.getByText("You have 1 ticket in the beta draw.")).toBeInTheDocument();
+    tab.press("Continue");
+    expect(await tab.screen.findByRole("heading", { name: "Join the SIXM community." })).toHaveFocus();
+    expect(tab.screen.getByTestId("bonus-card")).toHaveTextContent("+1 BONUS TICKET");
+    tab.press("Back");
+    await tab.screen.findByRole("heading", { name: "Email confirmed." });
+    tab.press("Continue");
+    await tab.screen.findByRole("button", { name: "Maybe later" });
+    tab.press("Maybe later");
+    expect(await tab.screen.findByRole("heading", { name: "You’re in the draw." })).toBeInTheDocument();
+    expect(tab.screen.getByTestId("ticket-total")).toHaveTextContent(/^1$/);
+    expect(tab.screen.queryByRole("list", { name: "Completed" })).toBeNull();
+    tab.press("Go to my account");
+    expect(await tab.screen.findByText("Profile page")).toBeInTheDocument();
+    expect(m.saveSteps.mock.calls.map(([input]) => input.data)).toEqual([
+      { step: 2, skipped: false, done: false }, { step: 1, skipped: false, done: false }, { step: 2, skipped: false, done: false },
+      { step: 3, skipped: true, done: false }, { step: 3, skipped: true, done: true },
+    ]);
+  });
+
+  it("continues at the saved step, and the last one never interrupts the account page", async () => {
+    m.onboarding = { step: 2, skipped: false };
+    const tab = await openTab("/account?discord=cancelled");
+    expect(await tab.screen.findByRole("heading", { name: "Join the SIXM community." })).toBeInTheDocument();
+    expect(tab.app.state.location.search).toEqual({ discord: "cancelled" });
+    tab.cleanup();
+    m.onboarding = { step: 3, skipped: true };
+    const later = await openTab("/account");
+    expect(await later.screen.findByText("Profile page")).toBeInTheDocument();
+    expect(later.app.state.location.pathname).toBe("/account");
+  });
+
+  it("stays on the step and says so when it cannot be saved", async () => {
+    m.saveSteps.mockResolvedValue({ ok: false, error: "Your progress could not be saved. Try again." });
+    const tab = await openTab("/welcome");
+    await tab.screen.findByRole("button", { name: "Continue" });
+    tab.press("Continue");
+    expect(await tab.screen.findByRole("alert")).toHaveTextContent("could not be saved");
+    expect(tab.screen.getByRole("heading", { name: "Email confirmed." })).toBeInTheDocument();
+  });
+
+  it("sends a signed-out visitor to sign in", async () => {
+    m.session = null;
+    const tab = await openTab("/welcome");
+    await tab.waitFor(() => expect(tab.app.state.location.pathname).toBe("/account"));
+  });
+});
+
 describe("confirmation emails", () => {
   it.each([
-    ["/account?mode=signup&next=tester", "/account"],
-    ["/account?mode=signup", "/account"],
+    ["/account?mode=signup&next=tester", "/welcome"],
+    ["/account?mode=signup", "/welcome"],
   ])("signup from %s returns to %s, and so does the resend", async (address, target) => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const tab = await signUp(address);
@@ -188,7 +253,7 @@ describe("confirmation emails", () => {
 
   it("keeps the invite with the signup", async () => {
     await signUp("/account?mode=signup&next=tester&invite=ABCD2345");
-    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account`, data: { display_name: "Player_1", invite: "ABCD2345" } });
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/welcome`, data: { display_name: "Player_1", invite: "ABCD2345" } });
   });
 
   it("stops at a missing, disallowed or taken display name before creating an account", async () => {
@@ -254,7 +319,7 @@ describe("confirmation emails", () => {
     await tab.act(async () => finish({ error: null }));
     expect(tab.screen.getByRole("status")).toHaveTextContent(NEUTRAL);
     expect(tab.screen.queryByRole("alert")).toBeNull();
-    expect(m.auth.resend).toHaveBeenCalledExactlyOnceWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account` } });
+    expect(m.auth.resend).toHaveBeenCalledExactlyOnceWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/welcome` } });
     expect(m.auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
@@ -293,7 +358,7 @@ describe("confirmation emails", () => {
     tab.type("Email", "other@example.com");
     tab.press("Resend confirmation email");
     expect(await tab.screen.findByText(NEUTRAL)).toBeInTheDocument();
-    expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account` } });
+    expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/welcome` } });
     expect(m.auth.signInWithPassword).toHaveBeenCalledOnce();
   });
 });

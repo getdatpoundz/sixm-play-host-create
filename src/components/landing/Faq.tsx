@@ -22,11 +22,11 @@ const faq = [
   },
   {
     q: "How does the private beta draw work?",
-    a: "Create an account, confirm your email and connect a Discord account that’s in the SIXM server. That gives you one ticket. Each new player who does the same through your personal link adds another. There’s no limit. More tickets improve your odds, but a place isn’t guaranteed. The team reviews selections before granting access.",
+    a: "Create an account and confirm your email. That gives you one ticket; connecting Discord is optional. Each new player who signs up through your personal link, confirms their email and joins the SIXM Discord adds another. There’s no limit. More tickets improve your odds, but a place isn’t guaranteed. The team reviews selections before granting access.",
   },
   {
     q: "Where do I find SIXM events?",
-    a: "Join the official SIXM Discord for announcements and playtest updates. New signups join the server to enter the beta draw.",
+    a: "Join the official SIXM Discord for announcements and playtest updates. Joining is optional and not needed to enter the beta draw.",
   },
   {
     q: "Can I move my FiveM setup to SIXM?",
@@ -92,8 +92,8 @@ export function Faq() {
           <div>
             <h2 className="headline text-4xl sm:text-5xl">Enter the private beta draw</h2>
             <p className="mt-3 max-w-xl text-secondary-text">
-              Create your account and connect Discord for one ticket. Registration doesn’t guarantee
-              access or unlock gameplay.
+              Create your account and confirm your email for one ticket. Discord is optional.
+              Registration doesn’t guarantee access or unlock gameplay.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">

@@ -84,6 +84,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
   // Invite figures for the accounts on this page only; the export does not carry them.
   const counts = new Map<string, number>();
   const qualifiedCounts = new Map<string, number>();
+  const ticketCounts = new Map<string, number>();
   const selected = new Set<string>();
   if (withInvites && rows.length) {
     const invites = await supabaseAdmin.rpc("admin_invite_counts", { _ids: rows.map((row) => row.account_id) });
@@ -95,6 +96,9 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
     const qualified = await supabaseAdmin.rpc("admin_qualified_invites", { _ids: rows.map((row) => row.account_id) });
     if (qualified.error) throw new Error("Could not load qualified invites");
     for (const row of qualified.data ?? []) qualifiedCounts.set(row.account_id, row.qualified);
+    const tickets = await supabaseAdmin.rpc("admin_beta_tickets", { _ids: rows.map((row) => row.account_id) });
+    if (tickets.error) throw new Error("Could not load beta tickets");
+    for (const row of tickets.data ?? []) ticketCounts.set(row.account_id, row.tickets);
     const winners = await supabaseAdmin.from("beta_draw_winners").select("user_id").in("user_id", rows.map((row) => row.account_id));
     if (winners.error) throw new Error("Could not load beta selections");
     for (const row of winners.data) selected.add(row.user_id);
@@ -113,6 +117,7 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
       tester: isTesterStatus(row.tester_status) ? row.tester_status : null,
       invites: counts.get(row.account_id) ?? 0,
       qualifiedInvites: qualifiedCounts.get(row.account_id) ?? 0,
+      tickets: ticketCounts.get(row.account_id) ?? null,
       selected: selected.has(row.account_id),
     })),
   };

@@ -246,7 +246,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
                         Beta denied
                       </span>
                     ) : null}
-                    {row.invites || row.tester === "pending" ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.confirmed ? `${1 + row.qualifiedInvites} ${row.qualifiedInvites ? "tickets" : "ticket"} · ` : ""}{row.qualifiedInvites} qualified of {row.invites} email-confirmed referrals</span> : null}
+                    {row.invites || row.tester === "pending" ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.tickets ? `${row.tickets} ${row.tickets === 1 ? "ticket" : "tickets"} · ` : ""}{row.qualifiedInvites} qualified of {row.invites} email-confirmed referrals</span> : null}
                     {row.scripts ? <span className="ml-2 font-mono text-xs text-muted-foreground">{row.scripts} scripts</span> : null}
                   </th>
                   <td className="px-4 py-3 whitespace-nowrap text-foreground/85">{formatDate(row.registeredAt)}</td>

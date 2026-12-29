@@ -3,7 +3,7 @@ import { canDownloadBuild, type TesterAccess } from "@/lib/tester";
 import { cn } from "@/lib/utils";
 
 /** Where the account stands. Draw entry and granted access are separate facts, so access has its own row. */
-export function BetaStatus({ userId, access }: { userId: string; access: TesterAccess }) {
+export function BetaStatus({ userId, access, entered }: { userId: string; access: TesterAccess; entered: boolean }) {
   const { data, isPending } = useDiscordState(userId);
   const granted = canDownloadBuild(access);
   const discord = isPending
@@ -19,6 +19,7 @@ export function BetaStatus({ userId, access }: { userId: string; access: TesterA
     // The beta card only opens for a signed-in account, and signing in requires a confirmed email.
     { label: "Email", value: "Confirmed", done: true },
     { label: "Discord", value: discord, done: Boolean(data?.member) },
+    { label: "Draw", value: entered ? "Entered" : "Not in the draw", done: entered },
     { label: "Access", value: granted ? "Granted" : access === "revoked" ? "Not approved" : "Not granted", done: granted },
   ];
   return (

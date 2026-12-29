@@ -52,6 +52,8 @@ export type AccountRow = {
   invites: number;
   /** Invites with both confirmed email and verified Discord membership; each is one extra ticket. */
   qualifiedInvites: number;
+  /** The same total the draw uses, Discord bonus included. Null for an unconfirmed or suspended account. */
+  tickets: number | null;
   /** Picked in a beta draw. */
   selected: boolean;
 };

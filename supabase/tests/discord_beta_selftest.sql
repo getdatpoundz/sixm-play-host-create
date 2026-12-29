@@ -3,7 +3,7 @@
 do $test$
 declare
   inviter uuid := gen_random_uuid(); ids uuid[] := '{}'; uid uuid; guild text; code text; i integer; n integer; claimed uuid[]; r jsonb; valid boolean;
-  sfx text := replace(gen_random_uuid()::text,'-',''); result text;
+  sfx text := replace(gen_random_uuid()::text,'-',''); result text; dc text;
 begin
   create temp table discord_test(name text,ok boolean) on commit drop;
   insert into auth.users(id,instance_id,aud,role,email,email_confirmed_at) values
@@ -67,6 +67,49 @@ begin
   insert into public.discord_oauth_states(state_hash,browser_hash,user_id,verifier_cipher,redirect_uri,return_path,expires_at)
   values(repeat('d',64),repeat('b',64),inviter,repeat('fixture',5),'https://joinsixm.com/api/public/discord/callback','/tester',now()-interval '1 minute');
   insert into discord_test values('expired state rejected',public.discord_oauth_take(repeat('d',64),repeat('b',64)) is null);
+  insert into public.discord_oauth_states(state_hash,browser_hash,user_id,verifier_cipher,redirect_uri,return_path)
+  values(repeat('e',64),repeat('b',64),inviter,repeat('fixture',5),'https://joinsixm.com/api/public/discord/callback','/welcome');
+  insert into discord_test values('welcome page can be returned to',public.discord_oauth_take(repeat('e',64),repeat('b',64))->>'return_path'='/welcome');
+  valid := false;
+  begin
+    insert into public.discord_oauth_states(state_hash,browser_hash,user_id,verifier_cipher,redirect_uri,return_path)
+    values(repeat('f',64),repeat('b',64),inviter,repeat('fixture',5),'https://joinsixm.com/api/public/discord/callback','https://evil.example');
+  exception when check_violation then valid:=true;
+  end;
+  insert into discord_test values('no other return address',valid);
+
+  -- SIXM Verified role: what Discord should do, and only what it confirmed.
+  uid := ids[3]; dc := '99999'||lpad('3',13,'0');
+  insert into discord_test values('a verified member waits for the role, not verified yet',public.discord_role_state(uid)='pending');
+  insert into discord_test values('a member without membership waits for nothing',public.discord_role_state(ids[5])='none' and not exists(select 1 from sixm_private.discord_role_sync where user_id=ids[5]));
+  insert into discord_test values('the change is handed out once',(select count(*)=1 and bool_and(c.desired and c.discord_id=dc) from public.discord_role_claim(10,uid) c) and (select count(*)=0 from public.discord_role_claim(10,uid)));
+  perform public.discord_role_settle(dc,true,'rate_limited',30);
+  insert into discord_test values('a failure stays pending and waits before the next try',public.discord_role_state(uid)='pending' and (select count(*)=0 from public.discord_role_claim(10,uid)) and (select next_attempt_at>now()+interval '29 seconds' from sixm_private.discord_role_sync where discord_id=dc));
+  update sixm_private.discord_role_sync set next_attempt_at=now()-interval '1 minute' where discord_id=dc;
+  perform public.discord_role_claim(10,uid);
+  perform public.discord_role_settle(dc,true,null,null);
+  insert into discord_test values('confirmed by Discord: verified',public.discord_role_state(uid)='verified');
+  perform public.discord_link_check(uid,repeat('fixture',5),repeat('fixture',5),true);
+  insert into discord_test values('checking again asks for no second role',public.discord_role_state(uid)='verified' and (select count(*)=0 from public.discord_role_claim(10,uid)));
+  perform public.discord_role_seen(uid,false);
+  insert into discord_test values('left and returned between checks: given again',public.discord_role_state(uid)='pending' and (select count(*)=1 from public.discord_role_claim(10,uid)));
+  perform public.discord_role_settle(dc,true,null,null);
+  delete from public.discord_links where user_id=uid;
+  insert into discord_test values('disconnecting asks for removal after the connection is gone',public.discord_role_state(uid)='none' and (select bool_and(not c.desired) and count(*)=1 from public.discord_role_claim(10,uid) c));
+  perform public.discord_link_save(uid,dc,guild,repeat('fixture',5),true);
+  perform public.discord_role_settle(dc,false,null,null);
+  insert into discord_test values('a late removal answer never counts as the new role',public.discord_role_state(uid)='pending');
+  delete from public.discord_links where user_id=uid;
+  perform public.discord_role_claim(10,uid);
+  perform public.discord_role_settle(dc,false,null,null);
+  insert into discord_test values('a confirmed removal leaves no record',not exists(select 1 from sixm_private.discord_role_sync where discord_id=dc));
+  perform public.discord_link_save(uid,dc,guild,repeat('fixture',5),true);
+  delete from public.discord_links where user_id=uid;
+  insert into discord_test values('a role that was never tried needs no removal',not exists(select 1 from sixm_private.discord_role_sync where discord_id=dc));
+  update public.discord_links set checked_at=now()-interval '2 days',recheck_attempt_at=null where user_id=ids[4];
+  insert into discord_test values('the hourly check takes older members once',exists(select 1 from public.discord_sync_claim(20) c where c.user_id=ids[4]) and not exists(select 1 from public.discord_sync_claim(20) c where c.user_id=ids[4]));
+  insert into discord_test values('role and check functions are server-only',(select bool_and(not has_function_privilege('anon',f,'execute') and not has_function_privilege('authenticated',f,'execute') and has_function_privilege('service_role',f,'execute'))
+    from unnest(array['public.discord_role_claim(integer,uuid)','public.discord_role_settle(text,boolean,text,integer)','public.discord_role_seen(uuid,boolean)','public.discord_role_state(uuid)','public.discord_sync_claim(integer)']) f));
   delete from auth.users where id=inviter;
   insert into discord_test values('account deletion clears OAuth state',not exists(select 1 from public.discord_oauth_states where user_id=inviter));
   delete from auth.users where id=ids[2];

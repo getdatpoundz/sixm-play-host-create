@@ -3,42 +3,78 @@ import { useState } from "react";
 
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { REFERRAL_MILESTONES, inviteLink, milestoneProgress, type TicketProgress } from "@/lib/tester";
+import { TicketIcon } from "@/components/tester/TicketIcon";
 import { cn } from "@/lib/utils";
 
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("en-GB")} ${count === 1 ? one : many}`;
 
-/** Ticket total, personal link, next goal and signups that do not count yet. */
-export function BetaTickets({ progress }: { progress: TicketProgress }) {
+/** The total and where each ticket comes from. */
+export function TicketTotal({ progress }: { progress: TicketProgress }) {
+  const rows = [
+    ["Your signup", 1],
+    ...(progress.bonusEnabled ? [["Profile completion", progress.bonus] as const] : []),
+    ["Qualified referrals", progress.qualified],
+  ] as const;
   return (
-    <div className="grid gap-6">
-      <div className="flex items-center gap-5 rounded-md border border-border bg-surface p-5">
-        <span className="display text-6xl leading-none text-primary" data-testid="ticket-total">{progress.tickets.toLocaleString("en-GB")}</span>
-        <div>
-          <p className="font-semibold">{progress.tickets === 1 ? "ticket" : "tickets"} in the draw</p>
-          <p className="mt-1 text-sm text-muted-foreground" data-testid="ticket-breakdown">
-            {progress.complete
-              ? `1 for your signup + ${progress.qualified.toLocaleString("en-GB")} from invites`
-              : `Your tickets count once your signup is complete.${progress.qualified ? ` ${plural(progress.qualified, "invite is", "invites are")} saved.` : ""}`}
-          </p>
+    <section aria-labelledby="tickets-title" className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
+      <div>
+        <h2 id="tickets-title" className="font-semibold">Your tickets</h2>
+        <p className="mt-2 flex items-center gap-3">
+          <TicketIcon className="h-8 w-auto text-primary" />
+          <span className="display text-6xl leading-none text-primary" data-testid="ticket-total">{progress.tickets.toLocaleString("en-GB")}</span>
+        </p>
+      </div>
+      <dl data-testid="ticket-breakdown" className="text-sm">
+        {rows.map(([label, count]) => (
+          <div key={label} className="flex justify-between gap-4 py-1.5">
+            <dt className="text-secondary-text">{label}</dt>
+            <dd className={count ? "font-semibold" : "text-muted-foreground"}>{count ? `+${count.toLocaleString("en-GB")}` : "0"}</dd>
+          </div>
+        ))}
+        <div className="mt-1 flex justify-between gap-4 border-t border-border pt-2.5 font-semibold">
+          <dt>Total</dt>
+          <dd>{progress.tickets.toLocaleString("en-GB")}</dd>
         </div>
+      </dl>
+    </section>
+  );
+}
+
+/** Personal link, who counts, who does not yet, and the next goal. */
+export function Referrals({ progress }: { progress: TicketProgress }) {
+  const waiting = progress.awaitingDiscord + progress.awaitingEmail;
+  return (
+    <section aria-labelledby="invite-title" className="grid gap-6">
+      <div>
+        <h2 id="invite-title" className="font-semibold">Invite friends</h2>
+        <p className="mt-1 text-sm text-secondary-text">Each friend who confirms their email and joins the SIXM Discord adds one ticket.</p>
       </div>
       <InviteLink code={progress.code} />
-      {progress.complete ? <Milestones qualified={progress.qualified} /> : null}
+      <dl className="grid grid-cols-3 gap-3 text-sm">
+        {([["Qualified", progress.qualified], ["Waiting", waiting], ["Tickets earned", progress.qualified]] as const).map(([label, count]) => (
+          <div key={label}>
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="mt-1 text-2xl font-semibold">{count.toLocaleString("en-GB")}</dd>
+          </div>
+        ))}
+      </dl>
       <Pending progress={progress} />
-    </div>
+      <Milestones qualified={progress.qualified} />
+    </section>
   );
 }
 
 /** The draw rules, closed until someone wants them. */
-export function DrawRules() {
+export function DrawRules({ bonus }: { bonus: boolean }) {
   return (
     <details className="border-t border-border pt-5">
       <summary className="cursor-pointer font-medium hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
         How the draw works
       </summary>
       <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm text-secondary-text marker:text-primary">
-        <li>A completed signup is one ticket: confirmed email, display name and Discord membership.</li>
-        <li>Each person who completes these steps through your link adds one ticket. There is no limit.</li>
+        <li>Every account with a confirmed email has one ticket. Discord is optional.</li>
+        {bonus ? <li>Connecting Discord and being in the SIXM server adds one bonus ticket, once per account.</li> : null}
+        <li>Each person who signs up through your link, confirms their email and joins the SIXM Discord adds one ticket. There is no limit.</li>
         <li>Winners are picked at random. More tickets mean better chances, never a guaranteed place.</li>
         <li>The SIXM team makes the final decision. Approved testers receive an alpha build.</li>
       </ul>
@@ -46,7 +82,8 @@ export function DrawRules() {
   );
 }
 
-function InviteLink({ code }: { code: string }) {
+/** quiet: another button on the page is the main action. */
+export function InviteLink({ code, quiet = false }: { code: string; quiet?: boolean }) {
   const link = inviteLink(code);
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -70,7 +107,7 @@ function InviteLink({ code }: { code: string }) {
 
   return (
     <div className="grid gap-3">
-      <label htmlFor="invite-link" className="font-semibold">
+      <label htmlFor="invite-link" className="text-sm text-secondary-text">
         Your invite link
       </label>
       <input
@@ -81,7 +118,7 @@ function InviteLink({ code }: { code: string }) {
         className="h-12 min-w-0 border border-input bg-background px-4 font-mono text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => void copy()} className={cn(primaryButton, "flex-1")}>
+        <button type="button" onClick={() => void copy()} className={cn(quiet ? outlineButton : primaryButton, "flex-1")}>
           {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
           {copied ? "Copied" : "Copy link"}
         </button>
@@ -118,9 +155,8 @@ function Milestones({ qualified }: { qualified: number }) {
 function Pending({ progress }: { progress: TicketProgress }) {
   if (!progress.awaitingDiscord && !progress.awaitingEmail) return null;
   return (
-    <div className="border-t border-border pt-5 text-sm" data-testid="pending-referrals">
-      <h3 className="font-semibold">Not counted yet</h3>
-      <ul className="mt-2 grid gap-1 text-muted-foreground">
+    <div className="text-sm" data-testid="pending-referrals">
+      <ul className="grid gap-1 text-muted-foreground">
         {progress.awaitingEmail ? <li>{plural(progress.awaitingEmail, "signup needs", "signups need")} to confirm their email.</li> : null}
         {progress.awaitingDiscord ? <li>{plural(progress.awaitingDiscord, "signup needs", "signups need")} to connect Discord and join the SIXM server.</li> : null}
       </ul>

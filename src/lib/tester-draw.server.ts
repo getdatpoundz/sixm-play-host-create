@@ -26,15 +26,15 @@ export async function refreshDraw(caller: Caller): Promise<ActionResult<{ checke
   return recheckForDraw(caller.userId);
 }
 
-/** Starts the new signup rules once. Pressing again returns the original start. */
-export async function startSignupRules(caller: Caller): Promise<ActionResult<{ startedAt: string }>> {
+/** Switches the Discord bonus ticket for everyone at once. Connections, membership and the role stay as they are. */
+export async function setDiscordBonus(caller: Caller, enabled: boolean): Promise<ActionResult> {
   if (!(await isAdmin(caller))) return fail(NOT_ADMIN);
-  const { data, error } = await supabaseAdmin.rpc("beta_signup_rules_start", { _admin: caller.userId });
+  const { data, error } = await supabaseAdmin.rpc("beta_bonus_set", { _admin: caller.userId, _enabled: enabled });
   if (error || !data) {
-    console.error("beta_signup_rules_start", error?.message ?? "refused");
-    return fail("The new signup rules could not be started. Try again.");
+    console.error("beta_bonus_set", error?.message ?? "refused");
+    return fail("The change could not be saved. Try again.");
   }
-  return { ok: true, startedAt: data };
+  return { ok: true };
 }
 
 const DRAW_ERRORS: Record<string, string> = {

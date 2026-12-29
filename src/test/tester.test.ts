@@ -12,6 +12,7 @@ import {
   inviteLink,
   milestoneProgress,
   parseTicketProgress,
+  profileMilestone,
   testerAccess,
   toHex,
 } from "@/lib/tester";
@@ -59,24 +60,25 @@ describe("tester build file check", () => {
 });
 
 describe("beta tickets", () => {
-  const answer = (qualified: number) => ({ code: "ABCDEFGH", base: 1, qualified, tickets: 1 + qualified, awaiting_discord: 0, awaiting_email: 0, complete: true, needs_name: false, needs_discord: false, entered: true, selected: false });
+  const answer = (qualified: number, bonus = 0) => ({ code: "ABCDEFGH", base: 1, bonus, bonus_enabled: true, qualified, tickets: 1 + bonus + qualified,
+    awaiting_discord: 0, awaiting_email: 0, needs_name: false, linked: bonus === 1, member: bonus === 1, entered: true, selected: false });
 
-  it("gives one ticket for the signup and one per qualified referral, without a cap", () => {
-    for (const [qualified, tickets] of [[0, 1], [1, 2], [4, 5], [5, 6], [6, 7], [50, 51], [250, 251]] as const) {
-      expect(parseTicketProgress(answer(qualified))?.tickets).toBe(tickets);
+  it("gives 1 for the account, 1 for Discord and 1 per qualified referral, without a cap", () => {
+    for (const [qualified, bonus, tickets] of [[0, 0, 1], [0, 1, 2], [5, 1, 7], [5, 0, 6], [250, 1, 252]] as const) {
+      expect(parseTicketProgress(answer(qualified, bonus))?.tickets).toBe(tickets);
     }
   });
 
-  it("keeps the base ticket while referrals wait for email or Discord", () => {
-    expect(parseTicketProgress({ ...answer(0), awaiting_discord: 3, awaiting_email: 2 })).toEqual({
-      code: "ABCDEFGH", tickets: 1, qualified: 0, awaitingDiscord: 3, awaitingEmail: 2, complete: true, needsName: false, needsDiscord: false, entered: true, selected: false,
-    });
+  it("never shows a bonus that is off, unverified or counted twice", () => {
+    expect(parseTicketProgress({ ...answer(0, 1), bonus_enabled: false })).toBeNull();
+    expect(parseTicketProgress({ ...answer(0, 1), member: false })).toBeNull();
+    expect(parseTicketProgress({ ...answer(0, 1), bonus: 2, tickets: 3 })).toBeNull();
   });
 
-  it("gives an unfinished new signup no ticket, whatever it has invited", () => {
-    const unfinished = { ...answer(2), base: 0, tickets: 0, complete: false, needs_discord: true };
-    expect(parseTicketProgress(unfinished)).toMatchObject({ tickets: 0, complete: false, needsDiscord: true });
-    expect(parseTicketProgress({ ...unfinished, tickets: 3 })).toBeNull();
+  it("measures the profile at 50, 75 and 100 percent and points to the next step", () => {
+    expect(profileMilestone({ linked: false, member: false })).toMatchObject({ percent: 50, next: "discord" });
+    expect(profileMilestone({ linked: true, member: false })).toMatchObject({ percent: 75, next: "server" });
+    expect(profileMilestone({ linked: true, member: true })).toMatchObject({ percent: 100, next: null });
   });
 
   it("shows no total when the answer is missing, malformed or does not add up", () => {

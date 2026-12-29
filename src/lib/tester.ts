@@ -24,23 +24,32 @@ export type TesterState = {
   tickets: TicketProgress | null;
   /** The name chosen at signup when it could not be saved, with the reason. */
   nameIssue?: { name: string; error: string } | null;
+  /** The one-time welcome steps still ahead; null for earlier accounts and once finished. */
+  onboarding?: OnboardingState | null;
 };
 
+export type OnboardingStep = 1 | 2 | 3;
+export type OnboardingState = { step: OnboardingStep; skipped: boolean };
+
 // ---- Beta tickets ---------------------------------------------------------------------------------
-// Counted by the database: 1 for the account's own signup plus 1 per qualified referral, without a cap.
-// An account under the new signup rules has none until its name and Discord membership are in place.
+// Counted by the database, with the same calculation as the draw: 1 for the account, at most 1 for a verified
+// Discord membership while that bonus is on, and 1 per qualified referral, without a cap.
 // Tickets only weight the draw; access is always an admin's decision.
 
 export type TicketProgress = {
   code: string;
   tickets: number;
+  bonus: 0 | 1;
+  /** While off, nothing on the site may promise the bonus. */
+  bonusEnabled: boolean;
   qualified: number;
   awaitingDiscord: number;
   awaitingEmail: number;
-  /** The signup meets the rules that apply to this account. Accounts from before the rules always do. */
-  complete: boolean;
   needsName: boolean;
-  needsDiscord: boolean;
+  /** A Discord account is connected. */
+  linked: boolean;
+  /** That account is a verified member of the SIXM server. */
+  member: boolean;
   /** In the pool for the next draw. */
   entered: boolean;
   /** Picked in a draw. */
@@ -71,12 +80,30 @@ export function parseTicketProgress(value: unknown): TicketProgress | null {
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
   const code = cleanInviteCode(record["code"]);
-  const { tickets, qualified, awaiting_discord: awaitingDiscord, awaiting_email: awaitingEmail } = record;
+  const { base, bonus, tickets, qualified, awaiting_discord: awaitingDiscord, awaiting_email: awaitingEmail } = record;
   if (!code || !COUNT(tickets) || !COUNT(qualified) || !COUNT(awaitingDiscord) || !COUNT(awaitingEmail)) return null;
-  const { complete, needs_name: needsName, needs_discord: needsDiscord } = record;
-  if (typeof complete !== "boolean" || typeof needsName !== "boolean" || typeof needsDiscord !== "boolean") return null;
-  if (tickets !== (complete ? 1 + qualified : 0)) return null;
-  return { code, tickets, qualified, awaitingDiscord, awaitingEmail, complete, needsName, needsDiscord, entered: record["entered"] === true, selected: record["selected"] === true };
+  const { bonus_enabled: bonusEnabled, needs_name: needsName, linked, member } = record;
+  if (typeof bonusEnabled !== "boolean" || typeof needsName !== "boolean" || typeof linked !== "boolean" || typeof member !== "boolean") return null;
+  if (base !== 1 || (bonus !== 0 && bonus !== 1) || (bonus === 1 && !(bonusEnabled && member)) || tickets !== base + bonus + qualified) return null;
+  return { code, tickets, bonus, bonusEnabled, qualified, awaitingDiscord, awaitingEmail, needsName, linked, member,
+    entered: record["entered"] === true, selected: record["selected"] === true };
+}
+
+export function parseOnboarding(value: unknown): OnboardingState | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { step, skipped } = value as Record<string, unknown>;
+  return step === 1 || step === 2 || step === 3 ? { step, skipped: skipped === true } : null;
+}
+
+/** The profile milestone. Signed in means the account exists and its email is confirmed. */
+export function profileMilestone({ linked, member }: { linked: boolean; member: boolean }) {
+  const steps = [
+    { id: "account", label: "Create SIXM account", done: true },
+    { id: "email", label: "Verify email", done: true },
+    { id: "discord", label: "Connect Discord", done: linked || member },
+    { id: "server", label: "Join SIXM Discord", done: member },
+  ] as const;
+  return { steps, percent: steps.filter((step) => step.done).length * 25, next: steps.find((step) => !step.done)?.id ?? null };
 }
 
 /** Always the public site address, so a link copied in a preview still works for the invited person. */

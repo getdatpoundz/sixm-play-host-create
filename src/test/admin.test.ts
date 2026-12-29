@@ -48,6 +48,7 @@ describe("signup export", () => {
     tester: null,
     invites: 0,
     qualifiedInvites: 0,
+    tickets: 1,
     selected: false,
   };
 

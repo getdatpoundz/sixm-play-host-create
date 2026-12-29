@@ -87,7 +87,8 @@ export function BetaDraw() {
           Beta draw (Admin)
         </h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Selects accounts at random, weighted by tickets: one for a completed signup plus one per qualified referral.
+          Selects accounts at random, weighted by tickets: one per confirmed account, one per qualified referral
+          {data?.bonus_enabled ? " and one for a verified Discord membership" : ""}.
           Being selected gives no access. You still approve or deny each account.
         </p>
       </div>

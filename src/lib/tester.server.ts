@@ -11,11 +11,13 @@ import {
   TESTER_FILE_BYTES,
   canDownloadBuild,
   parseManifest,
+  parseOnboarding,
   parseTicketProgress,
   releaseFileName,
   releasePath,
   testerAccess,
   verifyManifestSignature,
+  type OnboardingState,
   type ReleaseInfo,
   type TesterAccess,
   type TesterState,
@@ -63,28 +65,36 @@ async function activeRelease(caller: Caller): Promise<ReleaseInfo | null> {
   return { version, bytes, sha256 };
 }
 
-/** The caller's own invite link and tickets, answered by the database for the session account only. */
-async function ticketProgress(caller: Caller): Promise<TicketProgress | null> {
-  const { data, error } = await caller.supabase.rpc("beta_tickets");
+/** The caller's own link, tickets and welcome steps, answered by the database for the session account only. */
+async function betaAccount(caller: Caller): Promise<{ tickets: TicketProgress | null; onboarding: OnboardingState | null }> {
+  const { data, error } = await caller.supabase.rpc("beta_account");
   if (error) {
-    console.error("tester ticketProgress", error.message);
+    console.error("tester betaAccount", error.message);
     throw new Error("Could not load beta tickets");
   }
-  return parseTicketProgress(data);
+  const record = data && typeof data === "object" && !Array.isArray(data) ? data : null;
+  return { tickets: parseTicketProgress(record), onboarding: parseOnboarding(record?.["onboarding"]) };
+}
+
+/** Moves the caller's own welcome steps. The database ignores accounts without them. */
+export async function saveOnboarding(caller: Caller, input: OnboardingState & { done: boolean }): Promise<ActionResult> {
+  const { data, error } = await caller.supabase.rpc("beta_onboarding_save", { _step: input.step, _skipped: input.skipped, _done: input.done });
+  if (error) console.error("tester saveOnboarding", error.message);
+  return !error && data ? { ok: true } : fail("Your progress could not be saved. Try again.");
 }
 
 export async function getState(caller: Caller): Promise<TesterState> {
   // A few older referrals are refreshed on the way (bounded, with cooldowns); they count either way.
   await recheckInvitedMembers(caller.userId);
-  const [first, access] = await Promise.all([ticketProgress(caller), accessOf(caller)]);
+  const [first, access] = await Promise.all([betaAccount(caller), accessOf(caller)]);
   // The name chosen at signup is saved on the first signed-in visit, so unconfirmed accounts never hold names.
-  const claim = first?.needsName ? await claimSignupName(caller) : null;
-  const tickets = claim?.saved ? await ticketProgress(caller) : first;
+  const claim = first.tickets?.needsName ? await claimSignupName(caller) : null;
+  const { tickets, onboarding } = claim?.saved ? await betaAccount(caller) : first;
   const nameIssue = claim?.issue ?? null;
-  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, tickets, nameIssue };
+  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, tickets, nameIssue, onboarding };
   const release = await activeRelease(caller);
   // A release is only ever activated after its stored file was verified; 0.20.5 is the fallback.
-  return { access, fileReady: release ? true : await buildReady(caller), release, tickets, nameIssue };
+  return { access, fileReady: release ? true : await buildReady(caller), release, tickets, nameIssue, onboarding };
 }
 
 /** A link that works for one minute, issued only after access is checked again for this caller. */

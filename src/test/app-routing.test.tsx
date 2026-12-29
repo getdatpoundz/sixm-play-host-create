@@ -27,6 +27,7 @@ describe("App routing", () => {
       "/admin",
       "/marketplace/review",
       "/admin/partners",
+      "/welcome",
     ]) {
       const match = router.matchRoutes(url).at(-1);
       expect(match?.routeId).not.toBe(rootRouteId);
@@ -63,6 +64,7 @@ describe("App routing", () => {
     "/marketplace/review",
     "/admin",
     "/tester",
+    "/welcome",
     "/servers/create",
     "/fivem-import",
   ])("matches a page for %s", (path) => {

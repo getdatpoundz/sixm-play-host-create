@@ -20,6 +20,8 @@ function targetLabel(action: string, target: string): string {
 
 function actionLabel(action: string): string {
   if (action === "start_signup_rules") return "Started new signup rules:";
+  if (action === "enable_discord_bonus") return "Turned on:";
+  if (action === "disable_discord_bonus") return "Turned off:";
   if (action === "open_feature") return "Opened to everyone:";
   if (action === "close_feature") return "Closed to the public:";
   return (ADMIN_ACTIONS as readonly string[]).includes(action) ? ACTION_LABELS[action as AdminAction] : action;

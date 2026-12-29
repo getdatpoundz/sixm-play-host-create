@@ -4,13 +4,12 @@ import { ChevronRight, Loader2, LogOut } from "lucide-react";
 import { useState } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
-import { DiscordConnection } from "@/components/account/DiscordConnection";
+import { DiscordPanel } from "@/components/account/DiscordPanel";
 import { Notice } from "@/components/account/Fields";
 import { ProfileEditor } from "@/components/account/ProfileEditor";
 import { outlineButton } from "@/components/marketplace/styles";
 import { useBetaState } from "@/components/tester/useBetaState";
 import { authErrorMessage } from "@/lib/account";
-import { canDownloadBuild } from "@/lib/tester";
 import { cn } from "@/lib/utils";
 
 const row =
@@ -20,7 +19,6 @@ export function AccountPanel({ user }: { user: User }) {
   const { signOut, isAdmin } = useAuth();
   const beta = useBetaState(user.id);
   const tickets = beta.data?.tickets;
-  const discordInSteps = Boolean(beta.data && !canDownloadBuild(beta.data.access) && beta.data.access !== "revoked" && tickets && !tickets.selected && !tickets.complete && !tickets.needsName && tickets.needsDiscord);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,13 +35,14 @@ export function AccountPanel({ user }: { user: User }) {
 
   return (
     <div className="grid gap-6">
-      <section aria-label="Profile">
+      <section aria-label="Profile" className="grid gap-5">
+        {tickets?.needsName ? <Notice tone="success">Choose a display name.{beta.data?.nameIssue ? ` ${beta.data.nameIssue.error}` : ""}</Notice> : null}
         <ProfileEditor user={user} />
       </section>
-      {!discordInSteps ? <section aria-labelledby="account-discord" className="grid gap-3 border-t border-border pt-6">
-        <h2 id="account-discord" className="font-semibold">Discord</h2>
-        <DiscordConnection userId={user.id} returnPath="/account" />
-      </section> : null}
+      <section aria-labelledby="account-discord" className="grid gap-3 border-t border-border pt-6">
+        <h3 id="account-discord" className="font-semibold">Discord</h3>
+        <DiscordPanel userId={user.id} hasBonus={tickets?.bonus === 1} />
+      </section>
       <div>
         {isAdmin ? (
           <Link to="/admin" className={cn(row, "font-semibold")}>

@@ -183,6 +183,20 @@
       "when": 1798548959906,
       "tag": "0025_beta_signup_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798561548571,
+      "tag": "0026_discord_bonus_and_onboarding",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798561648413,
+      "tag": "0027_admin_beta_tickets",
+      "breakpoints": true
     }
   ]
 }

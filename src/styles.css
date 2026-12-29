@@ -62,6 +62,8 @@
   --color-surface: var(--surface);
   --color-hero-symbol: var(--hero-symbol);
   --color-secondary-text: var(--secondary-text);
+  --color-discord: var(--discord);
+  --color-discord-foreground: var(--discord-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -130,6 +132,9 @@
   --muted: var(--card);
   --accent: oklch(0.3 0.006 190);
   --accent-foreground: var(--foreground);
+  /* Discord's own blue: only for buttons that open Discord's sign-in. */
+  --discord: oklch(0.5774 0.2091 273.85);
+  --discord-foreground: oklch(1 0 0);
   --destructive: oklch(0.65 0.18 25);
   --destructive-foreground: var(--background);
   --border: oklch(1 0 0 / 10%);
@@ -231,6 +236,11 @@
 
 @utility eyebrow {
   font-weight: 500;
+}
+
+/* The one soft highlight on the site: an available or earned bonus ticket. */
+@utility ticket-glow {
+  box-shadow: 0 0 1.5rem -0.5rem color-mix(in oklch, var(--primary) 55%, transparent);
 }
 
 /* Slanted like the leading stroke of the SIXM symbol. */

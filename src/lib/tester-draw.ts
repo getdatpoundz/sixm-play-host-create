@@ -26,8 +26,10 @@ export const drawOverviewSchema = z.object({
   entrants: z.number(),
   tickets: z.number(),
   checks_due: z.number(),
-  /** When the name and Discord requirement began for new accounts; null until an admin starts it. */
-  rules_started_at: z.string().nullable(),
+  bonus_enabled: z.boolean(),
+  /** SIXM Verified role changes Discord has not confirmed yet, and the latest reason. */
+  roles_pending: z.number(),
+  role_error: z.string().nullable(),
   draws: z.array(drawSchema),
 });
 export type BetaDrawOverview = z.infer<typeof drawOverviewSchema>;

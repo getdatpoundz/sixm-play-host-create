@@ -22,6 +22,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServerHostingRouteImport } from './routes/server-hosting'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TesterRouteImport } from './routes/tester'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminPartnersRouteImport } from './routes/admin_.partners'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
@@ -37,6 +38,7 @@ import { Route as DashboardServersIndexRouteImport } from './routes/dashboard.se
 import { Route as DashboardServersServerIdRouteImport } from './routes/dashboard.servers.$serverId'
 import { Route as MarketplaceEditScriptIdRouteImport } from './routes/marketplace.edit.$scriptId'
 import { Route as ApiPublicDiscordCallbackRouteImport } from './routes/api/public/discord/callback'
+import { Route as ApiPublicDiscordSyncRouteImport } from './routes/api/public/discord/sync'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as ApiPublicSixmAgentV1ActionRouteImport } from './routes/api/public/sixm-agent/v1/$action'
@@ -104,6 +106,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TesterRoute = TesterRouteImport.update({
   id: '/tester',
   path: '/tester',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminPartnersRoute = AdminPartnersRouteImport.update({
@@ -183,6 +190,11 @@ const ApiPublicDiscordCallbackRoute =
     path: '/api/public/discord/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDiscordSyncRoute = ApiPublicDiscordSyncRouteImport.update({
+  id: '/api/public/discord/sync',
+  path: '/api/public/discord/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -214,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/partners': typeof AdminPartnersRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -229,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
   '/dashboard/servers/': typeof DashboardServersIndexRoute
   '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
+  '/api/public/discord/sync': typeof ApiPublicDiscordSyncRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/api/public/sixm-agent/v1/$action': typeof ApiPublicSixmAgentV1ActionRoute
@@ -246,6 +260,7 @@ export interface FileRoutesByTo {
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/partners': typeof AdminPartnersRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -261,6 +276,7 @@ export interface FileRoutesByTo {
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
   '/dashboard/servers': typeof DashboardServersIndexRoute
   '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
+  '/api/public/discord/sync': typeof ApiPublicDiscordSyncRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/api/public/sixm-agent/v1/$action': typeof ApiPublicSixmAgentV1ActionRoute
@@ -280,6 +296,7 @@ export interface FileRoutesById {
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
+  '/welcome': typeof WelcomeRoute
   '/admin_/partners': typeof AdminPartnersRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -295,6 +312,7 @@ export interface FileRoutesById {
   '/marketplace/edit/$scriptId': typeof MarketplaceEditScriptIdRoute
   '/dashboard/servers/': typeof DashboardServersIndexRoute
   '/api/public/discord/callback': typeof ApiPublicDiscordCallbackRoute
+  '/api/public/discord/sync': typeof ApiPublicDiscordSyncRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/api/public/sixm-agent/v1/$action': typeof ApiPublicSixmAgentV1ActionRoute
@@ -315,6 +333,7 @@ export interface FileRouteTypes {
     | '/server-hosting'
     | '/sitemap.xml'
     | '/tester'
+    | '/welcome'
     | '/admin/partners'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
@@ -330,6 +349,7 @@ export interface FileRouteTypes {
     | '/marketplace/edit/$scriptId'
     | '/dashboard/servers/'
     | '/api/public/discord/callback'
+    | '/api/public/discord/sync'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/api/public/sixm-agent/v1/$action'
@@ -347,6 +367,7 @@ export interface FileRouteTypes {
     | '/server-hosting'
     | '/sitemap.xml'
     | '/tester'
+    | '/welcome'
     | '/admin/partners'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
@@ -362,6 +383,7 @@ export interface FileRouteTypes {
     | '/marketplace/edit/$scriptId'
     | '/dashboard/servers'
     | '/api/public/discord/callback'
+    | '/api/public/discord/sync'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/api/public/sixm-agent/v1/$action'
@@ -380,6 +402,7 @@ export interface FileRouteTypes {
     | '/server-hosting'
     | '/sitemap.xml'
     | '/tester'
+    | '/welcome'
     | '/admin_/partners'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
@@ -395,6 +418,7 @@ export interface FileRouteTypes {
     | '/marketplace/edit/$scriptId'
     | '/dashboard/servers/'
     | '/api/public/discord/callback'
+    | '/api/public/discord/sync'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/api/public/sixm-agent/v1/$action'
@@ -414,6 +438,7 @@ export interface RootRouteChildren {
   ServerHostingRoute: typeof ServerHostingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TesterRoute: typeof TesterRoute
+  WelcomeRoute: typeof WelcomeRoute
   AdminPartnersRoute: typeof AdminPartnersRoute
   MarketplaceSlugRoute: typeof MarketplaceSlugRoute
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
@@ -426,6 +451,7 @@ export interface RootRouteChildren {
   ApiPublicSixmTurnRoute: typeof ApiPublicSixmTurnRoute
   MarketplaceEditScriptIdRoute: typeof MarketplaceEditScriptIdRoute
   ApiPublicDiscordCallbackRoute: typeof ApiPublicDiscordCallbackRoute
+  ApiPublicDiscordSyncRoute: typeof ApiPublicDiscordSyncRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   ApiPublicSixmAgentV1ActionRoute: typeof ApiPublicSixmAgentV1ActionRoute
@@ -522,6 +548,13 @@ declare module '@tanstack/react-router' {
       path: '/tester'
       fullPath: '/tester'
       preLoaderRoute: typeof TesterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/partners': {
@@ -629,6 +662,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDiscordCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/discord/sync': {
+      id: '/api/public/discord/sync'
+      path: '/api/public/discord/sync'
+      fullPath: '/api/public/discord/sync'
+      preLoaderRoute: typeof ApiPublicDiscordSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -683,6 +723,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServerHostingRoute: ServerHostingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TesterRoute: TesterRoute,
+  WelcomeRoute: WelcomeRoute,
   AdminPartnersRoute: AdminPartnersRoute,
   MarketplaceSlugRoute: MarketplaceSlugRoute,
   MarketplaceDashboardRoute: MarketplaceDashboardRoute,
@@ -695,6 +736,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSixmTurnRoute: ApiPublicSixmTurnRoute,
   MarketplaceEditScriptIdRoute: MarketplaceEditScriptIdRoute,
   ApiPublicDiscordCallbackRoute: ApiPublicDiscordCallbackRoute,
+  ApiPublicDiscordSyncRoute: ApiPublicDiscordSyncRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   ApiPublicSixmAgentV1ActionRoute: ApiPublicSixmAgentV1ActionRoute,

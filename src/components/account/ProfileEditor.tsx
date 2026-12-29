@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ImageUp, Loader2, Trash2, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
+import { EmailPreferences } from "@/components/account/EmailPreferences";
 import { Notice } from "@/components/account/Fields";
 import { profileKey, useAvatarUrl, useProfile } from "@/components/account/useProfile";
 import { Input } from "@/components/ui/input";
@@ -49,7 +50,7 @@ async function toAvatarBlob(file: File): Promise<Blob> {
   return blob;
 }
 
-export function ProfileEditor({ user }: { user: User }) {
+export function ProfileEditor({ user, editName = true }: { user: User; editName?: boolean }) {
   const queryClient = useQueryClient();
   const profile = useProfile(user.id);
   const avatarUrl = useAvatarUrl(profile.data?.avatarPath ?? null);
@@ -73,7 +74,10 @@ export function ProfileEditor({ user }: { user: User }) {
     mutationFn: (value: string) => saveName({ data: { name: value } }),
     onSuccess: async (result) => {
       if (!result.ok) return setMessage({ tone: "error", text: result.error });
-      await refresh();
+      await Promise.all([
+        refresh(),
+        queryClient.invalidateQueries({ queryKey: ["tester", "state", user.id] }),
+      ]);
       setMessage({ tone: "success", text: `Your name is now ${result.displayName}.` });
     },
     onError: failed,
@@ -151,7 +155,7 @@ export function ProfileEditor({ user }: { user: User }) {
 
       {profile.isError ? <Notice tone="error">Your profile could not be loaded. Reload the page to try again.</Notice> : null}
 
-      <form onSubmit={handleSubmit} className="grid gap-2" noValidate>
+      {editName ? <form onSubmit={handleSubmit} className="grid gap-2" noValidate>
         <Label htmlFor={nameId} className="eyebrow text-xs text-foreground/80">
           Display name
         </Label>
@@ -179,7 +183,7 @@ export function ProfileEditor({ user }: { user: User }) {
         <p id={`${nameId}-hint`} className="text-sm text-muted-foreground">
           {NAME_HINT} This is the name friends will see in the SIXM launcher instead of your email.
         </p>
-      </form>
+      </form> : null}
 
       <div className="grid gap-2">
         <p className="eyebrow text-xs text-foreground/80">Profile picture</p>
@@ -227,6 +231,7 @@ export function ProfileEditor({ user }: { user: User }) {
       </div>
 
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
+      {user.email_confirmed_at ? <EmailPreferences key={user.id} userId={user.id} /> : null}
     </div>
   );
 }

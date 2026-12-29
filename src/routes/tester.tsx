@@ -1,29 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { AccountShell } from "@/components/account/AccountShell";
-import { TesterPanel } from "@/components/tester/TesterPanel";
-import { pageHead } from "@/lib/seo";
+import { cleanInviteCode } from "@/lib/tester";
 
-const title = "SIXM Private Beta Draw — Tickets and Access";
-const description =
-  "Complete your SIXM signup to get one ticket in the private beta draw. Invites add more. A ticket never guarantees access.";
-
+// Bookmarks and Discord connections started before the two pages were combined.
 export const Route = createFileRoute("/tester")({
   staticData: { sitemap: false },
-  head: () => {
-    const head = pageHead({ title, description, path: "/tester" });
-    return { ...head, meta: [...head.meta, { name: "robots", content: "noindex" }] };
+  beforeLoad: ({ location }) => {
+    const params = new URLSearchParams(location.searchStr);
+    const invite = cleanInviteCode(params.get("invite"));
+    const discord = params.get("discord");
+    const outcome = discord && ["connected", "already-linked", "failed", "cancelled"].includes(discord);
+    throw redirect({
+      to: "/account",
+      search: {
+        ...(invite ? { mode: "signup" as const, invite } : {}),
+        ...(outcome ? { discord } : {}),
+        ...(params.has("error") || params.has("error_code") ? { error_code: "otp_expired" } : {}),
+      },
+      replace: true,
+    });
   },
-  component: TesterPage,
 });
-
-function TesterPage() {
-  return (
-    <AccountShell
-      title="SIXM private beta"
-      intro="Get a ticket for a chance to test SIXM early. A ticket does not guarantee access."
-    >
-      <TesterPanel />
-    </AccountShell>
-  );
-}

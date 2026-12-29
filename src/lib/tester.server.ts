@@ -87,6 +87,31 @@ export async function getState(caller: Caller): Promise<TesterState> {
   return { access, fileReady: release ? true : await buildReady(caller), release, tickets, nameIssue };
 }
 
+/** Read-only snapshot for a confirmation receipt. No profile writes, invitations or downloads. */
+export async function welcomeStatus(userId: string, session?: Caller["supabase"]) {
+  const caller = { userId, supabase: session ?? supabaseAdmin };
+  const access = await accessOf(caller);
+  if (canDownloadBuild(access)) return "Your tester access is approved.";
+  if (access === "revoked") return "Your tester access is no longer active.";
+
+  // The ticket RPC is scoped to the signed-in user. A background confirmation
+  // has no user session, so only check whether this account has been selected.
+  const tickets = session ? await ticketProgress(caller) : null;
+  let selected = tickets?.selected;
+  if (!session) {
+    const winner = await supabaseAdmin.from("beta_draw_winners").select("user_id").eq("user_id", userId).limit(1);
+    if (winner.error) throw new Error("Could not check beta selection.");
+    selected = Boolean(winner.data.length);
+  }
+  if (selected) return "You were selected in the beta draw. Tester access is awaiting approval.";
+  if (access === "pending") return "Your tester request is awaiting review.";
+  if (tickets?.entered) return "You’re in the beta draw. A ticket does not guarantee access.";
+  if (tickets?.needsName && tickets.needsDiscord) return "Check your display name and connect Discord in your account to enter the beta draw.";
+  if (tickets?.needsDiscord) return "Connect Discord in your account to finish your beta signup.";
+  if (tickets?.needsName) return "Choose a display name in your account to finish your beta signup.";
+  return "Tester access has not been granted yet. Check your account for your draw entry and next steps.";
+}
+
 /** A link that works for one minute, issued only after access is checked again for this caller. */
 export async function getDownload(caller: Caller): Promise<ActionResult<{ url: string }>> {
   if (!canDownloadBuild(await accessOf(caller))) return fail("This account does not have tester access.");

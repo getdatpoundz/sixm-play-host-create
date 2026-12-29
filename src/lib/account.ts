@@ -4,6 +4,13 @@ export const PRODUCTION_ORIGIN = "https://joinsixm.com";
 export const MIN_PASSWORD_LENGTH = 8;
 export const EXISTING_ACCOUNT_MESSAGE = "An account with this email already exists. Sign in instead.";
 
+/** Limit the browser fallback to new confirmations, never ordinary later logins. */
+export function recentlyConfirmed(confirmedAt: string | undefined) {
+  if (!confirmedAt) return false;
+  const age = Date.now() - Date.parse(confirmedAt);
+  return age >= -60_000 && age < 15 * 60_000;
+}
+
 /**
  * Where links in account emails return to. Live hosts always return to joinsixm.com;
  * previews and local development return to themselves so the flow can be tried there.
@@ -17,7 +24,7 @@ export function authRedirectBase(hostname: string, origin: string): string {
   return local || preview ? origin : PRODUCTION_ORIGIN;
 }
 
-/** Every confirmation email continues on the beta page, where the remaining signup steps are. */
+/** Beta links, including previously sent emails, finish signup on the account page. */
 export const CONFIRMATION_PATH = "/account?next=tester";
 
 export type AuthLanding = {
@@ -48,25 +55,37 @@ export function readAuthLanding(hash: string, search = ""): AuthLanding {
 }
 
 export const LINK_ERROR_MESSAGE =
-  "That email link is no longer valid. Links can be used once and expire after a while — request a new one.";
+  "This link has expired or was already used.";
 
-/** Shown after every accepted resend, so it never tells whether the email has an account. */
-export const RESEND_SENT_MESSAGE =
-  "If this email has an account waiting to be confirmed, a new link is on its way. Open the newest email, and check your spam folder.";
-/** The auth service accepts one email per address per minute. */
+/** A neutral response is not proof of delivery or even of an account. */
+export const RESEND_MESSAGE =
+  "Only unconfirmed accounts get a new link. Check your inbox and spam folder.";
+/** Minimum wait between attempts in this tab. The service may enforce longer limits. */
 export const RESEND_COOLDOWN_SECONDS = 60;
 
-/** What to tell the visitor after a resend; answers about the account itself read as a normal send. */
-export function resendResult(error: unknown): { sent: true } | { sent: false; message: string; wait: boolean } {
-  if (!error) return { sent: true };
+/** Keep account-specific responses indistinguishable without claiming an email was sent. */
+export function resendResult(error: unknown): { neutral: true } | { neutral: false; message: string; wait: boolean } {
+  if (!error) return { neutral: true };
   const info = error as { code?: unknown; status?: unknown; name?: unknown };
   const code = typeof info.code === "string" ? info.code : "";
-  if (["user_not_found", "user_already_exists", "email_exists", "user_banned"].includes(code)) return { sent: true };
+  if (["user_not_found", "user_already_exists", "email_exists", "user_banned"].includes(code)) return { neutral: true };
   if (code.startsWith("over_") || info.status === 429)
-    return { sent: false, message: "Please wait before requesting another email, then try again.", wait: true };
+    return { neutral: false, message: "Too many requests. Wait a few minutes before trying again.", wait: true };
   if (code === "email_address_invalid" || code === "validation_failed" || info.name === "AuthRetryableFetchError" || info.status === 0)
-    return { sent: false, message: authErrorMessage(error), wait: false };
-  return { sent: false, message: "The email could not be sent. Please try again.", wait: false };
+    return { neutral: false, message: authErrorMessage(error), wait: false };
+  return { neutral: false, message: "The email could not be sent. Please try again.", wait: false };
+}
+
+/** Only an explicit sign-in response can tell us that the account is missing. */
+export function signInError(error: unknown) {
+  const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+  if (code === "user_not_found") {
+    return { message: "No account found with this email address.", offerSignup: true };
+  }
+  if (code === "invalid_credentials") {
+    return { message: "This email may not be registered, or the password may be wrong.", offerSignup: true };
+  }
+  return { message: authErrorMessage(error), offerSignup: false };
 }
 
 /** Turns an auth error into a sentence for the visitor, without echoing server internals. */

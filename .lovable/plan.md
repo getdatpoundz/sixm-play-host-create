@@ -1,6 +1,6 @@
-# Klargör att lottdragningen gäller tidig betaåtkomst
+# Tydlig text om early beta access och två nya SIXM-mejl
 
-Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen nämns att **lotterna bara gäller tidig betaåtkomst (early beta access)** och att **alla kommer att få tillgång till betan framöver** när den öppnar bredare. Inga funktioner, lottregler eller vyer ändras – enbart texterna, som fortsätter vara på engelska enligt sidans stil.
+Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen nämns att **lotterna bara gäller tidig betaåtkomst (early beta access)** och att **alla kommer att få tillgång till betan framöver** när den öppnar bredare. Lottreglerna och sidornas utseende ändras inte. Dessutom får **verifieringsmejlet** ny design med snigeln, och ett nytt **välkomstmejl** skickas när mejladressen är bekräftad. Alla texter för besökare är på engelska.
 
 ## Var texten förtydligas
 
@@ -31,9 +31,54 @@ Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen n
 - **Regellistan ("How the draw works"):** Får en inledande punkt som slår fast att dragningen gäller tidig betaåtkomst och att betan öppnar för alla senare.
 - **Delningstexten för inbjudningslänken:** Uppdateras till *"early beta draw"*.
 
-### 5. Verifieringsmejlet och sidbeskrivningar
-- **Verifieringsmejlet:** Sidfoten förtydligar att bekräftad mejl ger en lott i *the early beta draw* och att alla får tillgång till betan framöver (utan att nämna Discord-bonusen eller lova datum).
-- **Sidtitlar och sökmotorbeskrivningar:** Där *"beta draw"* nämns uppdateras texten till *"early beta draw"* för att ge samma bild i delningar och sökresultat.
+### 5. Sidbeskrivningar
+- Där *"beta draw"* nämns i sidtitlar och beskrivningar för sökresultat och delningar ändras det till *"early beta draw"*.
+
+## De två mejlen
+
+Båda följer din bild: SIXM-loggan och joinsixm.com överst, snigeln till höger om rubriken, mörk grafit, limegrön knapp i full bredd och kort text. På mobil anpassas snigeln och rubriken till skärmens bredd.
+
+```text
++--------------------------------+   +--------------------------------+
+| SIXM              joinsixm.com |   | SIXM              joinsixm.com |
++--------------------------------+   +--------------------------------+
+| / Account setup                |   | / Email verified               |
+| Verify               [snigel]  |   | Welcome              [snigel]  |
+| your email                     |   | to SIXM                        |
++--------------------------------+   +--------------------------------+
+| Confirm alex@example.com to    |   | You're in the early beta draw  |
+| finish setting up your account |   | kort text om early access      |
+| [ Verify email address ↗ ]     |   | [ View beta status ↗ ]         |
+| Copy the verification link     |   | Join the SIXM Discord          |
++--------------------------------+   +--------------------------------+
+| Didn't sign up? Ignore this    |   | Your account is ready.         |
++--------------------------------+   +--------------------------------+
+```
+
+### Verifieringsmejlet (ersätter dagens)
+- Skickas vid registrering och när någon väljer att skicka mejlet igen, precis som i dag.
+- Texten följer bilden, plus en rad: *"Verifying your email enters you in the early beta draw. Everyone will get access to the beta later on."*
+- Längst ner: *"Didn't sign up? Ignore this email and keep the link private."*
+
+### Välkomstmejlet (nytt)
+- Skickas **en gång per konto**, när en ny medlem har bekräftat sin mejl och kommer in på sidan första gången. Bekräftelselänken leder dit direkt.
+- Konton som bekräftades innan funktionen slås på får inget mejl i efterhand.
+- Text: *"Your email is verified and you have a ticket in the early beta draw. A ticket doesn't guarantee an early spot, but everyone will get access to the beta later on."*
+- **View beta status** leder till `/account`.
+- Discord är frivilligt: *"Want to meet the community? Join the SIXM Discord."*
+- Om mejlet inte kan skickas fungerar välkomststegen ändå, och utskicket provas igen vid nästa besök.
+
+### Två avvikelser från bilden
+- Bildens text *"Connect Discord in your account to finish your beta signup"* tas bort, eftersom Discord nu är frivilligt.
+- Länken *"Manage email preferences"* tas bort. Lovable lägger automatiskt till en avregistreringslänk längst ner i välkomstmejlet.
+
+En del mejlprogram, till exempel Gmail, visar inte SIXM:s egna typsnitt. Där används ett liknande standardtypsnitt.
+
+## Kontroll före leverans
+- Båda mejlen granskas som bilder i mobil- och datorbredd, även med blockerade bilder.
+- Tester visar att välkomstmejlet bara skickas en gång, aldrig till obekräftade eller äldre konton, och att ett misslyckat utskick inte stoppar sidan.
+- Inga testkonton skapas och inga riktiga mejl skickas. Leveransen till en riktig inkorg behöver du därför prova själv efter publicering.
+- Mejlen används på joinsixm.com först när du har publicerat.
 
 ## Tekniska detaljer
 - Filer som uppdateras:
@@ -47,6 +92,11 @@ Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen n
   - `src/components/tester/BetaTickets.tsx`
   - `src/lib/email-templates/signup.tsx`
   - `src/routes/index.tsx`, `src/routes/tester.tsx`, `src/routes/welcome.tsx`, `src/routes/__root.tsx`
-- Inga ändringar i databas, serverfunktioner, lottberäkning eller design.
+- Lottberäkningen och befintliga databasfunktioner ändras inte.
+- Mejldomänen `joinsixm.com` är aktiv. Mallsystemet för appmejl saknas och skapas med `email_domain--scaffold_transactional_email_templates`; auth-mejlens sex typer och webhook behålls.
+- Gemensamt mejlskal (sidhuvud, snigel, knapp, sidfot) för `signup.tsx` och nya `welcome.tsx`. Snigeln och bakgrundsmönstret renderas från `SixmSnail.tsx` till PNG i dubbel upplösning och läggs som Lovable-asset, eftersom mejlprogram inte stöder SVG. `Body` förblir `#ffffff` runt det mörka kortet.
+- En migration: privat tabell i `sixm_private` med en rad per konto (försvinner med kontot) och en starttid, plus funktioner som bara servern får anropa för att reservera, slutföra eller släppa utskicket. Reservationen kräver bekräftad mejl efter starttiden; en avbruten reservation löper ut.
+- `getState` i `src/lib/tester.server.ts` startar utskicket för den verifierade sessionens konto. Adressen läses på servern. Fel loggas utan mejladress. `idempotencyKey` byggs av konto-id och mallnamn; `recipient_suppressed` räknas som slutfört.
+- Nytt rollback-only databastest för engångsregeln och ett apptest för utskicket.
 - Reglerna om att aldrig nämna den valbara Discord-bonusen på publika sidor eller i mejl, och att inte hitta på datum, bibehålls.
 - Befintliga tester (`src/test/landing.test.tsx`, `src/test/beta-signup.test.tsx`) uppdateras så att textkontrollerna speglar de nya formuleringarna, och testsviten körs för att verifiera ändringarna.

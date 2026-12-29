@@ -75,10 +75,9 @@ describe("beta tickets", () => {
     expect(parseTicketProgress({ ...answer(0, 1), bonus: 2, tickets: 3 })).toBeNull();
   });
 
-  it("measures the profile at 50, 75 and 100 percent and points to the next step", () => {
-    expect(profileMilestone({ linked: false, member: false })).toMatchObject({ percent: 50, next: "discord" });
-    expect(profileMilestone({ linked: true, member: false })).toMatchObject({ percent: 75, next: "server" });
-    expect(profileMilestone({ linked: true, member: true })).toMatchObject({ percent: 100, next: null });
+  it("measures the profile at 50 and 100 percent and points to the next step", () => {
+    expect(profileMilestone({ member: false })).toMatchObject({ percent: 50, next: "discord" });
+    expect(profileMilestone({ member: true })).toMatchObject({ percent: 100, next: null });
   });
 
   it("shows no total when the answer is missing, malformed or does not add up", () => {

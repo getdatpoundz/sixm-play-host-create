@@ -1,4 +1,4 @@
-import { BadgeCheck, Check, ChevronDown, Lock, Mail, UserRound, UsersRound } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Lock, Mail, UserRound } from "lucide-react";
 import type { ComponentType } from "react";
 
 import { DiscordJoin } from "@/components/account/DiscordJoin";
@@ -8,15 +8,15 @@ import { TicketIcon } from "@/components/tester/TicketIcon";
 import { profileMilestone, type TicketProgress } from "@/lib/tester";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, ComponentType<{ className?: string }>> = { account: UserRound, email: Mail, discord: DiscordIcon, server: UsersRound };
+const ICONS: Record<string, ComponentType<{ className?: string }>> = { account: UserRound, email: Mail, discord: DiscordIcon };
 
-/** The four profile steps. The ticket at the end shows only while the bonus is on and still means something. */
+/** The profile steps. The ticket at the end shows only while the bonus is on and still means something. */
 export function ProfileMilestone({ userId, tickets, reward }: { userId: string; tickets: TicketProgress; reward: boolean }) {
   const { steps, percent, next } = profileMilestone(tickets);
   const { data: discord } = useDiscordState(userId);
   const bonus = reward && tickets.bonusEnabled;
   const list = (
-    <ol aria-label="Profile steps" className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+    <ol aria-label="Profile steps" className="grid gap-3 sm:grid-cols-3 sm:gap-4">
       {steps.map(({ id, label, done }) => {
         const Icon = ICONS[id]!;
         return (

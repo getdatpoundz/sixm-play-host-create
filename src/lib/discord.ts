@@ -11,10 +11,10 @@ export type DiscordReturn = z.infer<typeof discordReturn>;
 /** "unavailable": the role is not set up yet. "verified" only after Discord confirmed it. */
 export type DiscordRole = "unavailable" | "none" | "pending" | "verified";
 /** joins: connecting also joins the server. Without it the member uses the invite link. */
-export type DiscordState = { configured: boolean; joins: boolean; linked: boolean; member: boolean; role: DiscordRole; checkedAt: string | null };
+export type DiscordState = { configured: boolean; joins: boolean; linked: boolean; name: string | null; member: boolean; role: DiscordRole; checkedAt: string | null };
 
 /** How a trip to Discord ended. Fixed codes, so the address can never put its own text on the page. */
-export const DISCORD_OUTCOMES = ["connected", "cancelled", "failed", "already-linked", "rules", "banned", "server-limit", "not-joined", "unverified"] as const;
+export const DISCORD_OUTCOMES = ["connected", "unchanged", "cancelled", "failed", "already-linked", "rules", "banned", "server-limit", "not-joined", "unverified"] as const;
 export type DiscordOutcome = (typeof DISCORD_OUTCOMES)[number];
 export function discordOutcome(value: unknown): DiscordOutcome | null {
   return DISCORD_OUTCOMES.find((outcome) => outcome === value) ?? null;

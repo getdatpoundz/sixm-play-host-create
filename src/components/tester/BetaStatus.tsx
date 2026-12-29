@@ -13,8 +13,8 @@ export function BetaStatus({ userId, access, entered }: { userId: string; access
       : data.member
         ? "In the SIXM server"
         : data.linked
-          ? "Connected, not in the server"
-          : "Not connected";
+          ? "Not in the server yet"
+          : "Not joined yet";
   const rows = [
     // The beta card only opens for a signed-in account, and signing in requires a confirmed email.
     { label: "Email", value: "Confirmed", done: true },

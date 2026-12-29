@@ -73,7 +73,7 @@ export function DrawRules({ bonus }: { bonus: boolean }) {
       </summary>
       <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm text-secondary-text marker:text-primary">
         <li>Every account with a confirmed email has one ticket. Discord is optional.</li>
-        {bonus ? <li>Connecting Discord and being in the SIXM server adds one bonus ticket, once per account.</li> : null}
+        {bonus ? <li>Joining the SIXM Discord with the button on this page adds one bonus ticket, once per account.</li> : null}
         <li>Each person who signs up through your link, confirms their email and joins the SIXM Discord adds one ticket. There is no limit.</li>
         <li>Winners are picked at random. More tickets mean better chances, never a guaranteed place.</li>
         <li>The SIXM team makes the final decision. Approved testers receive an alpha build.</li>
@@ -158,7 +158,7 @@ function Pending({ progress }: { progress: TicketProgress }) {
     <div className="text-sm" data-testid="pending-referrals">
       <ul className="grid gap-1 text-muted-foreground">
         {progress.awaitingEmail ? <li>{plural(progress.awaitingEmail, "signup needs", "signups need")} to confirm their email.</li> : null}
-        {progress.awaitingDiscord ? <li>{plural(progress.awaitingDiscord, "signup needs", "signups need")} to connect Discord and join the SIXM server.</li> : null}
+        {progress.awaitingDiscord ? <li>{plural(progress.awaitingDiscord, "signup needs", "signups need")} to join the SIXM Discord.</li> : null}
       </ul>
     </div>
   );

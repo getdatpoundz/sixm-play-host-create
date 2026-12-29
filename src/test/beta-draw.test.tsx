@@ -132,7 +132,7 @@ describe("what an account sees", () => {
   });
   it("shows the locked reward and the next step until the profile is complete, then folds it away", () => {
     show("none", 0, { linked: true });
-    expect(screen.getByRole("progressbar", { name: "Profile completion" })).toHaveAttribute("aria-valuenow", "75");
+    expect(screen.getByRole("progressbar", { name: "Profile completion" })).toHaveAttribute("aria-valuenow", "50");
     expect(screen.getByTestId("milestone-reward")).toHaveTextContent("+1 TICKET");
     expect(screen.getByRole("list", { name: "Profile steps" }).querySelector("[aria-current=step]")).toHaveTextContent("Join SIXM Discord");
     expect(screen.getByText("Discord step")).toBeInTheDocument();
@@ -163,7 +163,7 @@ describe("what an account sees", () => {
     show("none", 0, { awaitingDiscord: 2 });
     expect(screen.getByRole("heading", { name: "You're in the draw" })).toBeInTheDocument();
     expect(screen.getByLabelText("Your invite link")).toHaveValue("https://joinsixm.com/account?mode=signup&invite=ABCDEFGH");
-    expect(screen.getByTestId("pending-referrals")).toHaveTextContent("2 signups need to connect Discord");
+    expect(screen.getByTestId("pending-referrals")).toHaveTextContent("2 signups need to join the SIXM Discord");
     expect(screen.getByTestId("milestone-status")).toHaveTextContent("Next goal: 1 invite. 1 to go.");
   });
   it("keeps the link for pending and selected accounts without offering the build", () => {

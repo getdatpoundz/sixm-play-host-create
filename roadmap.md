@@ -28,3 +28,5 @@ Approved plan: Discord-steg, profilmilstolpe och bonuslott (2026-12-29). Built i
 - [ ] Owner checks: bot role hierarchy and permissions, ask Discord about rewarding joins before publishing
 - [ ] After publishing: create the hourly schedule `sixm-discord-sync` (hourly at minute 51 UTC; POST /api/public/discord/sync, empty body); no draw before publishing
 - [ ] Owner check: a real confirmation email and a real Discord connection from start to finish
+- [x] One "Join Discord" step that also links the account, automatic re-check on return, and "Change Discord account" (239 app tests, 49 Discord database checks, 28 simulated account states on desktop and mobile)
+- [ ] Owner check: change between two real Discord accounts and see the SIXM Verified role move

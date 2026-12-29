@@ -177,6 +177,7 @@ export type Database = {
         Row: {
           checked_at: string | null
           discord_id: string
+          discord_name: string | null
           guild_id: string
           member: boolean
           recheck_attempt_at: string | null
@@ -187,6 +188,7 @@ export type Database = {
         Insert: {
           checked_at?: string | null
           discord_id: string
+          discord_name?: string | null
           guild_id: string
           member?: boolean
           recheck_attempt_at?: string | null
@@ -197,6 +199,7 @@ export type Database = {
         Update: {
           checked_at?: string | null
           discord_id?: string
+          discord_name?: string | null
           guild_id?: string
           member?: boolean
           recheck_attempt_at?: string | null

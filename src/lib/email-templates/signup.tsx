@@ -37,7 +37,7 @@ export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl }: S
         <Section style={styles.footer}>
           <Text style={styles.footerText}>SIXM · Play. Host. Create.</Text>
           <Link href={siteUrl} style={styles.footerLink}>joinsixm.com</Link>
-          <Text style={styles.small}>This is an account verification email, not a newsletter. SIXM is under development; verifying your email gives you one ticket in the private beta draw. Connecting Discord is optional. A ticket does not guarantee beta access or open public servers.</Text>
+          <Text style={styles.small}>This is an account verification email, not a newsletter. SIXM is under development; verifying your email gives you one ticket in the private beta draw. Joining Discord is optional. A ticket does not guarantee beta access or open public servers.</Text>
         </Section>
       </Container>
     </Body>

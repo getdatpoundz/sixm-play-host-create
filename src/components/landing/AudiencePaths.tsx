@@ -12,7 +12,7 @@ const steps = [
   ],
   [
     "Join the community (optional)",
-    "Connect Discord for news and events, and invite friends for more tickets. Your ticket is yours either way.",
+    "Join Discord for news and events, and invite friends for more tickets. Your ticket is yours either way.",
   ],
 ] as const;
 

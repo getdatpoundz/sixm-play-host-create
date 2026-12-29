@@ -175,7 +175,7 @@ describe("Connecting, leaving and returning", () => {
   const key = "fixture-only".repeat(6);
   const discordId = "888888888888888888";
   const tokens = { access_token: "new-access", refresh_token: "new-refresh", expires_in: 3600, token_type: "Bearer", scope: "identify guilds.members.read" };
-  type Row = { user_id: string; discord_id: string; guild_id: string; tokens_cipher: string; member: boolean };
+  type Row = { user_id: string; discord_id: string; guild_id: string; tokens_cipher: string; member: boolean; discord_name?: string };
   let links: Row[];
   let discord: Record<"token" | "member" | "me", () => Response>;
   const requests = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url));
@@ -237,7 +237,7 @@ describe("Connecting, leaving and returning", () => {
     expect(links).toMatchObject([{ member: false }]);
     discord.member = () => Response.json({ roles: [], pending: false });
     expect(await checkDiscord(caller)).toEqual({ ok: true });
-    expect(await callback("code=again")).toContain("discord=connected");
+    expect(await callback("code=again")).toContain("discord=unchanged");
     expect(links).toMatchObject([{ user_id: userId, member: true }]);
     expect(revoked()).toBe(0);
     expect(await disconnectDiscord(caller)).toEqual({ ok: true });
@@ -258,11 +258,34 @@ describe("Connecting, leaving and returning", () => {
     expect(links).toMatchObject([{ user_id: other, member: true }]);
     expect(revoked()).toBe(0);
   });
+  const own = async () => [{ user_id: userId, discord_id: "666666666666666666", guild_id: guild, tokens_cipher: await cipherFor(userId), member: true }];
+  it("changes to another Discord account in one step and shows whose it is", async () => {
+    links = await own();
+    discord.me = () => Response.json({ id: discordId, username: "right_one" });
+    expect(await callback("code=ok")).toContain("discord=connected");
+    expect(links).toMatchObject([{ user_id: userId, discord_id: discordId, member: true, discord_name: "right_one" }]);
+    const ended = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/revoke"));
+    expect(ended.map(([, init]) => (init?.body as URLSearchParams).get("token"))).toEqual(["old-access"]);
+  });
+  it("keeps the current account when a change is cancelled, fails or picks a taken account", async () => {
+    links = await own();
+    const before = structuredClone(links[0]);
+    expect(await callback("error=access_denied")).toContain("discord=cancelled");
+    discord.member = () => new Response(null, { status: 503 });
+    expect(await callback("code=ok")).toContain("discord=failed");
+    discord.member = () => Response.json({ roles: [], pending: false });
+    const other = "00000000-0000-4000-8000-000000000031";
+    links.push({ user_id: other, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(other), member: true });
+    expect(await callback("code=ok")).toContain("discord=already-linked");
+    expect(links[0]).toEqual(before);
+    expect(links).toHaveLength(2);
+    expect(revoked()).toBe(0);
+  });
   it("asks for a new connection when the member removed SIXM in Discord", async () => {
     links = [{ user_id: userId, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(userId), member: true }];
     discord.member = () => new Response(null, { status: 401 });
     discord.token = () => Response.json({ error: "invalid_grant" }, { status: 400 });
-    expect(await checkDiscord(caller)).toMatchObject({ ok: false, error: expect.stringContaining("Connect it again") });
+    expect(await checkDiscord(caller)).toMatchObject({ ok: false, error: expect.stringContaining("Join Discord again") });
     expect(links).toMatchObject([{ member: false }]);
   });
   it("keeps the verified result through a temporary failure and saves the renewed token", async () => {
@@ -321,6 +344,7 @@ describe("Connecting, leaving and returning", () => {
           server.roles = server.roles.filter((id) => id !== role).concat(init.method === "PUT" ? [role] : []);
           return new Response(null, { status: 204 });
         }
+        if (init.method === "DELETE") return new Response(null, { status: 204 });
         if (bot.join) return bot.join();
         server.joined = true;
         return Response.json({}, { status: 201 });
@@ -336,6 +360,16 @@ describe("Connecting, leaving and returning", () => {
       expect(links).toMatchObject([{ member: true }]);
       expect(server.roles).toEqual(["111111111111111111", role]);
       expect(await getDiscordState(caller)).toMatchObject({ joins: true, member: true, role: "verified" });
+    });
+    it("moves the role when the member changes Discord account", async () => {
+      const wrong = "666666666666666666";
+      links = [{ user_id: userId, discord_id: wrong, guild_id: guild, tokens_cipher: await cipherFor(userId), member: true }];
+      sync.set(wrong, { user: userId, desired: true, settled: true, error: null, retry: null });
+      expect(await callback("code=ok")).toContain("discord=connected");
+      expect(links).toMatchObject([{ discord_id: discordId, member: true }]);
+      expect(methods()).toContain(`DELETE /members/${wrong}/roles/${role}`);
+      expect(methods()).toContain(`PUT ${ROLE}`);
+      expect(sync.get(wrong)).toMatchObject({ desired: false, settled: true });
     });
     it("skips joining for someone who is already a member and never gives the role twice", async () => {
       server.joined = true;

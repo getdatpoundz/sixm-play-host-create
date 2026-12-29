@@ -96,14 +96,13 @@ export function parseOnboarding(value: unknown): OnboardingState | null {
 }
 
 /** The profile milestone. Signed in means the account exists and its email is confirmed. */
-export function profileMilestone({ linked, member }: { linked: boolean; member: boolean }) {
+export function profileMilestone({ member }: { member: boolean }) {
   const steps = [
     { id: "account", label: "Create SIXM account", done: true },
     { id: "email", label: "Verify email", done: true },
-    { id: "discord", label: "Connect Discord", done: linked || member },
-    { id: "server", label: "Join SIXM Discord", done: member },
+    { id: "discord", label: "Join SIXM Discord", done: member },
   ] as const;
-  return { steps, percent: steps.filter((step) => step.done).length * 25, next: steps.find((step) => !step.done)?.id ?? null };
+  return { steps, percent: member ? 100 : 50, next: steps.find((step) => !step.done)?.id ?? null };
 }
 
 /** Always the public site address, so a link copied in a preview still works for the invited person. */

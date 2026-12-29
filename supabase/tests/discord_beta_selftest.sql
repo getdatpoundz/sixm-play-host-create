@@ -106,6 +106,18 @@ begin
   perform public.discord_link_save(uid,dc,guild,repeat('fixture',5),true);
   delete from public.discord_links where user_id=uid;
   insert into discord_test values('a role that was never tried needs no removal',not exists(select 1 from sixm_private.discord_role_sync where discord_id=dc));
+  -- Changing Discord account: one connection, at most one bonus, and the role follows.
+  perform public.discord_link_save(uid,dc,guild,repeat('fixture',5),true);
+  update public.discord_links set discord_name='wrong_one' where user_id=uid;
+  perform public.discord_role_claim(10,uid);
+  perform public.discord_role_settle(dc,true,null,null);
+  perform public.discord_link_save(uid,dc,guild,repeat('fixture',5),true);
+  insert into discord_test values('the same account keeps its name',(select discord_name='wrong_one' from public.discord_links where user_id=uid));
+  perform public.discord_link_save(uid,'99999'||lpad('77',13,'0'),guild,repeat('fixture',5),true);
+  insert into discord_test values('a change replaces the account and clears its name',(select count(*)=1 and bool_and(discord_name is null and discord_id='99999'||lpad('77',13,'0')) from public.discord_links where user_id=uid));
+  insert into discord_test values('a change gives at most one bonus',(select count(*)=1 and max(bonus)<=1 from sixm_private.beta_ticket_parts where user_id=uid));
+  insert into discord_test values('the role moves from the old account to the new',(select count(*)=2 and bool_and(c.desired=(c.discord_id<>dc)) from public.discord_role_claim(10,uid) c));
+  delete from public.discord_links where user_id=uid;
   update public.discord_links set checked_at=now()-interval '2 days',recheck_attempt_at=null where user_id=ids[4];
   insert into discord_test values('the hourly check takes older members once',exists(select 1 from public.discord_sync_claim(20) c where c.user_id=ids[4]) and not exists(select 1 from public.discord_sync_claim(20) c where c.user_id=ids[4]));
   insert into discord_test values('role and check functions are server-only',(select bool_and(not has_function_privilege('anon',f,'execute') and not has_function_privilege('authenticated',f,'execute') and has_function_privilege('service_role',f,'execute'))

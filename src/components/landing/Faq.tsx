@@ -22,7 +22,7 @@ const faq = [
   },
   {
     q: "How does the private beta draw work?",
-    a: "Create an account and confirm your email. That gives you one ticket; connecting Discord is optional. Each new player who signs up through your personal link, confirms their email and joins the SIXM Discord adds another. There’s no limit. More tickets improve your odds, but a place isn’t guaranteed. The team reviews selections before granting access.",
+    a: "Create an account and confirm your email. That gives you one ticket; joining Discord is optional. Each new player who signs up through your personal link, confirms their email and joins the SIXM Discord adds another. There’s no limit. More tickets improve your odds, but a place isn’t guaranteed. The team reviews selections before granting access.",
   },
   {
     q: "Where do I find SIXM events?",

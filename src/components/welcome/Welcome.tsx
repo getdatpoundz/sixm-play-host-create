@@ -4,8 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, BadgeCheck, CalendarDays, Check, Clock, Eye, MessagesSquare, Newspaper, ShieldCheck, UserPlus, Vote, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { DiscordJoin } from "@/components/account/DiscordJoin";
+import { ChangeDiscord, DiscordJoin, DiscordOutcomeNotice, OwnTabNotice } from "@/components/account/DiscordJoin";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
+import { useDiscordActions } from "@/components/account/useDiscordActions";
 import { useDiscordState } from "@/components/account/useDiscordState";
 import { DiscordIcon } from "@/components/landing/Buttons";
 import { SixmMark } from "@/components/landing/HeroBackdrop";
@@ -193,7 +194,7 @@ function HowItWorks({ userId, state, tickets, title, busy, onContinue }: {
         </div>
       ) : null}
       <ul className="mt-6 divide-y divide-border">
-        <Row icon={DiscordIcon} title="Join Discord">{tickets.bonusEnabled ? "Optional. Connect your account for one bonus ticket." : "Optional. Get news and take part in events."}</Row>
+        <Row icon={DiscordIcon} title="Join Discord">{tickets.bonusEnabled ? "Optional. Join for one bonus ticket." : "Optional. Get news and take part in events."}</Row>
         <Row icon={UserPlus} title="Invite friends">Each friend who confirms their email and joins the SIXM Discord adds one ticket.</Row>
         <Row icon={ShieldCheck} title="Winners are drawn">Picked at random, then approved by SIXM. A ticket never guarantees access.</Row>
       </ul>
@@ -228,7 +229,7 @@ function JoinDiscord({ userId, tickets, title, busy, onSkip }: { userId: string;
           <TicketIcon className="h-10 w-auto text-primary" />
           <div>
             <h2 className="display text-2xl text-primary">+1 BONUS TICKET</h2>
-            <p className="mt-1 text-sm text-secondary-text">Connect your Discord account and join the official SIXM community for one more ticket in the beta draw.</p>
+            <p className="mt-1 text-sm text-secondary-text">Join the official SIXM Discord for one more ticket in the beta draw.</p>
           </div>
         </div>
       ) : null}
@@ -245,6 +246,7 @@ function JoinDiscord({ userId, tickets, title, busy, onSkip }: { userId: string;
 
 function Finished({ userId, tickets, title, celebrating, onFinish }: { userId: string; tickets: TicketProgress; title: TitleRef; celebrating: boolean; onFinish: () => void }) {
   const { data: discord } = useDiscordState(userId);
+  const { outcome, ownTab, busy, error, run } = useDiscordActions(userId, "/welcome");
   const done = [
     ...(tickets.linked ? ["Discord connected"] : []),
     ...(tickets.member ? ["Server membership verified"] : []),
@@ -257,7 +259,7 @@ function Finished({ userId, tickets, title, celebrating, onFinish }: { userId: s
         {celebrating ? "You’re connected." : tickets.entered ? "You’re in the draw." : "You’re all set."}
       </h1>
       <p className="mt-4 text-lg text-secondary-text">
-        {celebrating ? "Welcome to the SIXM community." : tickets.member ? "We’ll show any selection on your account page." : "You can connect Discord later from your account page."}
+        {celebrating ? "Welcome to the SIXM community." : tickets.member ? "We’ll show any selection on your account page." : "You can join Discord later from your account page."}
       </p>
       {tickets.entered ? (
         <p className="mt-6 flex items-center gap-4">
@@ -277,6 +279,16 @@ function Finished({ userId, tickets, title, celebrating, onFinish }: { userId: s
             <li className="flex items-center gap-3 text-muted-foreground"><Clock className="mx-1" aria-hidden="true" />SIXM Verified role is on its way</li>
           ) : null}
         </ul>
+      ) : null}
+      {tickets.member && discord ? (
+        <div className="mt-6 grid gap-3">
+          {outcome && outcome !== "connected" ? <DiscordOutcomeNotice outcome={outcome} member /> : null}
+          <ChangeDiscord name={discord.name} busy={busy} onChange={() => run("connect")} />
+          {ownTab ? <OwnTabNotice path="/welcome" /> : null}
+          {error ? <Notice tone="error">{error}</Notice> : null}
+        </div>
+      ) : tickets.linked ? (
+        <div className="mt-6"><DiscordJoin userId={userId} returnPath="/welcome" /></div>
       ) : null}
       <div className="mt-8 rounded-md border border-border bg-card p-5"><InviteLink code={tickets.code} quiet /></div>
       <Actions><button type="button" onClick={onFinish} className={big}>Go to my account</button></Actions>

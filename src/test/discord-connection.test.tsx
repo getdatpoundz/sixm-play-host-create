@@ -6,13 +6,13 @@ const m = vi.hoisted(() => ({ state: vi.fn(), start: vi.fn(), check: vi.fn(), di
 vi.mock("@/lib/discord.functions", () => ({ getDiscordState: m.state, startDiscord: m.start, checkDiscord: m.check, disconnectDiscord: m.disconnect }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ useLocation: () => ({ searchStr: m.search }), useNavigate: () => m.navigate }));
-vi.mock("@/components/landing/Buttons", () => ({ DiscordButton: () => <a href="#discord">Join Discord</a>, DiscordIcon: () => null }));
+vi.mock("@/components/landing/Buttons", () => ({ DiscordIcon: () => null }));
 
 import { DiscordJoin } from "@/components/account/DiscordJoin";
 import { DiscordPanel } from "@/components/account/DiscordPanel";
 import { DISCORD_OUTCOMES } from "@/lib/discord";
 
-const state = (linked: boolean, member: boolean, extra = {}) => ({ configured: true, joins: true, linked, member, role: "none", checkedAt: null, ...extra });
+const state = (linked: boolean, member: boolean, extra = {}) => ({ configured: true, joins: true, linked, name: linked ? "arya" : null, member, role: "none", checkedAt: null, ...extra });
 const wrap = (node: React.ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>);
 const join = () => wrap(<DiscordJoin userId="u1" returnPath="/welcome" />);
 const panel = (hasBonus = true) => wrap(<DiscordPanel userId="u1" hasBonus={hasBonus} />);
@@ -30,26 +30,39 @@ describe("connecting Discord", () => {
     m.state.mockResolvedValue(state(false, false));
     m.start.mockResolvedValue({ ok: false, error: "Try again." });
     join();
-    fireEvent.click(await button("Connect & Join Discord"));
+    fireEvent.click(await button("Join Discord"));
     expect(await screen.findByRole("alert")).toHaveTextContent("Try again.");
     expect(m.start).toHaveBeenCalledWith({ data: "/welcome" });
   });
-  it("asks a connected account only to join", async () => {
+  it("keeps the same button, names the account and lets a connected member change it", async () => {
     m.state.mockResolvedValue(state(true, false));
     join();
-    expect(await button("Join SIXM Discord")).toBeEnabled();
+    expect(await button("Join Discord")).toBeEnabled();
     expect(await button("Check again")).toBeEnabled();
-    expect(screen.queryByRole("button", { name: /Connect/ })).not.toBeInTheDocument();
+    expect(screen.getByText("arya")).toBeInTheDocument();
+    m.start.mockResolvedValue({ ok: false, error: "Try again." });
+    fireEvent.click(await button("Change Discord account"));
+    await waitFor(() => expect(m.start).toHaveBeenCalledWith({ data: "/welcome" }));
+    expect(m.disconnect).not.toHaveBeenCalled();
   });
-  it("falls back to the invite link and a separate connection without the bot", async () => {
+  it("checks membership when the member comes back from Discord, but not over and over", async () => {
+    m.state.mockResolvedValue(state(true, false));
+    m.check.mockResolvedValue({ ok: false, error: "Not in the server yet." });
+    join();
+    await button("Check again");
+    fireEvent(document, new Event("visibilitychange"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not in the server yet.");
+    fireEvent(document, new Event("visibilitychange"));
+    expect(m.check).toHaveBeenCalledOnce();
+  });
+  it("links first and then opens the server without the bot", async () => {
     m.state.mockResolvedValue(state(false, false, { joins: false, role: "unavailable" }));
     join();
-    expect(await button("Connect Discord")).toBeEnabled();
-    expect(screen.getByRole("link", { name: "Join Discord" })).toBeInTheDocument();
+    expect(await button("Join Discord")).toBeEnabled();
     cleanup();
     m.state.mockResolvedValue(state(true, false, { joins: false, role: "unavailable" }));
     join();
-    expect(await screen.findByRole("link", { name: "Join SIXM Discord" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Join Discord" })).toBeInTheDocument();
     expect(await button("Check again")).toBeEnabled();
   });
   it("gives every outcome its own message and clears it on the next action", async () => {
@@ -82,7 +95,7 @@ describe("the connection on the account page", () => {
     expect(m.disconnect).not.toHaveBeenCalled();
     fireEvent.click(await button("Disconnect"));
     fireEvent.click(await button("Disconnect Discord"));
-    expect(await screen.findByText("Not connected")).toBeInTheDocument();
+    expect(await screen.findByText("Not joined yet")).toBeInTheDocument();
     expect(m.disconnect).toHaveBeenCalledOnce();
   });
   it("updates when a check finds that the member left", async () => {
@@ -91,7 +104,16 @@ describe("the connection on the account page", () => {
     panel();
     fireEvent.click(await button("Check again"));
     expect(await screen.findByRole("alert")).toHaveTextContent("Not in the server yet.");
-    expect(screen.queryByText("Connected and in the SIXM server")).not.toBeInTheDocument();
+    expect(screen.queryByText("In the SIXM server")).not.toBeInTheDocument();
+  });
+  it("shows which account is connected and changes it without disconnecting", async () => {
+    m.state.mockResolvedValue(state(true, true));
+    m.start.mockResolvedValue({ ok: false, error: "Try again." });
+    panel();
+    expect(await screen.findByText("arya")).toBeInTheDocument();
+    fireEvent.click(await button("Change Discord account"));
+    await waitFor(() => expect(m.start).toHaveBeenCalledWith({ data: "/account" }));
+    expect(m.disconnect).not.toHaveBeenCalled();
   });
   it("tells a confirmed role from a waiting one", async () => {
     m.state.mockResolvedValue(state(true, true, { role: "pending" }));

@@ -65,10 +65,7 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
               Partnerships
             </Link>
             <Link to="/account" className={item}>
-              Your account
-            </Link>
-            <Link to="/tester" className={item}>
-              Beta access
+              Your account & beta
             </Link>
           </div>
         </nav>

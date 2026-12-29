@@ -44,7 +44,7 @@ describe("SIXM landing actions", () => {
     await renderLanding("signedOut");
     expect(screen.getByRole("link", { name: "Sign up for beta" })).toHaveAttribute(
       "href",
-      "/account?mode=signup&next=tester",
+      "/account?mode=signup",
     );
     expect(screen.getByRole("link", { name: "Join Discord" })).toHaveAttribute("href", DISCORD_URL);
     expect(screen.getByRole("link", { name: "How the beta draw works" })).toHaveAttribute(
@@ -60,7 +60,7 @@ describe("SIXM landing actions", () => {
   it("takes existing members to their beta access", async () => {
     await renderLanding("signedIn");
     expect(screen.queryByRole("link", { name: /host a server/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "My beta access" })).toHaveAttribute("href", "/tester");
+    expect(screen.getByRole("link", { name: "My beta access" })).toHaveAttribute("href", "/account");
   });
 
   it("labels the hosting link for administrators", async () => {
@@ -117,7 +117,7 @@ describe("SIXM landing actions", () => {
     const main = screen.getByRole("main");
     expect(main).toHaveTextContent(name);
     expect(screen.getByRole("heading", { name: "Coming soon", level: 1 })).toBeVisible();
-    expect(main.querySelector('a[href="/account?mode=signup&next=tester"]')).not.toBeNull();
+    expect(main.querySelector('a[href="/account?mode=signup"]')).not.toBeNull();
     expect(main.querySelector('a[href="' + DISCORD_URL + '"]')).not.toBeNull();
   });
 

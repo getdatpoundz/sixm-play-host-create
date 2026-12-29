@@ -111,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void router.navigate({ to: "/reset-password", replace: true });
     } else if (linkError && landing.error && path !== "/reset-password" && path !== "/account") {
       landing.error = null;
-      void router.navigate({ to: "/account", search: path === "/tester" ? { next: "tester" } : {}, replace: true });
+      void router.navigate({ to: "/account", search: {}, replace: true });
     }
   }, [ready, recovery, linkError, router]);
 

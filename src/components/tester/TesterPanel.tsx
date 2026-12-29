@@ -31,7 +31,7 @@ function State({ title, children }: { title: string; children: ReactNode }) {
 
 const muted = "text-secondary-text";
 
-export function TesterPanel() {
+export function TesterPanel({ unified = false }: { unified?: boolean }) {
   const { status, user } = useAuth();
   if (status === "loading") return <LoadingPanel label="Checking your session" />;
   if (!user) {
@@ -59,10 +59,10 @@ export function TesterPanel() {
       </State>
     );
   }
-  return <SignedIn userId={user.id} />;
+  return <SignedIn userId={user.id} unified={unified} />;
 }
 
-function SignedIn({ userId }: { userId: string }) {
+function SignedIn({ userId, unified }: { userId: string; unified: boolean }) {
   const { data, isPending, isError, refetch, isFetching } = useBetaState(userId);
 
   if (isPending) return <LoadingPanel label="Checking beta access" />;
@@ -76,11 +76,11 @@ function SignedIn({ userId }: { userId: string }) {
       </div>
     );
   }
-  return <BetaAccess data={data} userId={userId} />;
+  return <BetaAccess data={data} userId={userId} unified={unified} />;
 }
 
 /** What a signed-in account sees: its download, its remaining signup steps, or its tickets. */
-export function BetaAccess({ data, userId }: { data: TesterState; userId: string }) {
+export function BetaAccess({ data, userId, unified = false }: { data: TesterState; userId: string; unified?: boolean }) {
   if (canDownloadBuild(data.access)) return <Approved state={data} />;
   if (data.access === "revoked") {
     return (
@@ -124,7 +124,7 @@ export function BetaAccess({ data, userId }: { data: TesterState; userId: string
             Reminder: {tickets.needsName && tickets.needsDiscord ? "add a display name and connect Discord" : tickets.needsName ? "add a display name" : "connect Discord"}
           </summary>
           <p className="my-3 text-sm text-muted-foreground">Your ticket is safe either way.</p>
-          <SignupSteps userId={userId} tickets={tickets} nameIssue={data.nameIssue} />
+          {unified ? <p className="mt-3 text-sm text-muted-foreground">Update your profile and Discord in Your account.</p> : <SignupSteps userId={userId} tickets={tickets} nameIssue={data.nameIssue} />}
         </details>
       ) : null}
       <DrawRules />

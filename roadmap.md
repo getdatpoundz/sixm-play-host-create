@@ -18,3 +18,5 @@ Approved plan: .lovable/plan/sixm-ecosystem-expansion-2026-12-25.md. Owner publi
 - [ ] Phase 4 rest: Studio preview; Core listings wait on genuine packages, partner links on real partners
 - [x] Beta ticket draw replaces the five-invite gate (75 draw + 26 Discord database checks, 137 app tests)
 - [ ] Beta draw follow-up: check /tester and /admin visually on desktop and mobile; after publishing, remove the deprecated `invite_progress` and `discord_invite_progress` functions
+
+- [ ] Unified /account: two cards, milestone display, legacy redirects, app/browser regression checks and rollback-only beta database selftest.

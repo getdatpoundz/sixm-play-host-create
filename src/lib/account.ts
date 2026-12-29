@@ -18,7 +18,7 @@ export function authRedirectBase(hostname: string, origin: string): string {
 }
 
 /** Every confirmation email continues on the beta page, where the remaining signup steps are. */
-export const CONFIRMATION_PATH = "/account?next=tester";
+export const CONFIRMATION_PATH = "/account";
 
 export type AuthLanding = {
   recovery: boolean;

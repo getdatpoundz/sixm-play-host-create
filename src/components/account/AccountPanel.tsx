@@ -10,24 +10,17 @@ import { ProfileEditor } from "@/components/account/ProfileEditor";
 import { outlineButton } from "@/components/marketplace/styles";
 import { useBetaState } from "@/components/tester/useBetaState";
 import { authErrorMessage } from "@/lib/account";
-import { canDownloadBuild, type TesterState } from "@/lib/tester";
+import { canDownloadBuild } from "@/lib/tester";
 import { cn } from "@/lib/utils";
 
 const row =
   "flex items-center justify-between gap-4 border-t border-border py-5 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
-function betaStatus(state: TesterState | undefined): string {
-  if (!state) return "See your status";
-  if (canDownloadBuild(state.access)) return "Your build is ready";
-  if (state.access === "revoked" || !state.tickets) return "See your status";
-  if (state.tickets.selected) return "You were selected";
-  if (!state.tickets.complete) return "Finish your signup";
-  return `${state.tickets.tickets.toLocaleString("en-GB")} ${state.tickets.tickets === 1 ? "ticket" : "tickets"} in the draw`;
-}
-
 export function AccountPanel({ user }: { user: User }) {
   const { signOut, isAdmin } = useAuth();
   const beta = useBetaState(user.id);
+  const tickets = beta.data?.tickets;
+  const discordInSteps = Boolean(beta.data && !canDownloadBuild(beta.data.access) && beta.data.access !== "revoked" && tickets && !tickets.selected && !tickets.complete && !tickets.needsName && tickets.needsDiscord);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,18 +40,11 @@ export function AccountPanel({ user }: { user: User }) {
       <section aria-label="Profile">
         <ProfileEditor user={user} />
       </section>
-      <section aria-labelledby="account-discord" className="grid gap-3 border-t border-border pt-6">
+      {!discordInSteps ? <section aria-labelledby="account-discord" className="grid gap-3 border-t border-border pt-6">
         <h2 id="account-discord" className="font-semibold">Discord</h2>
         <DiscordConnection userId={user.id} returnPath="/account" />
-      </section>
+      </section> : null}
       <div>
-        <Link to="/tester" className={row}>
-          <span>
-            <span className="block font-semibold">SIXM beta</span>
-            <span className="mt-1 block text-sm text-muted-foreground">{betaStatus(beta.data)}</span>
-          </span>
-          <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
-        </Link>
         {isAdmin ? (
           <Link to="/admin" className={cn(row, "font-semibold")}>
             Site management (Admin)

@@ -120,16 +120,12 @@ async function signUp(address: string) {
 }
 
 describe("returning to the beta page", () => {
-  it("keeps the target on the page, header and mobile menu links", async () => {
-    const tab = await openTab("/tester");
-    const main = tab.main();
-    expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account?next=tester");
-    expect(main.getByRole("link", { name: "Create an account" }).getAttribute("href")).toMatch(/^\/account\?(mode=signup&next=tester|next=tester&mode=signup)$/);
-    expect(tab.header().getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account?next=tester");
-    tab.press("Open menu");
-    const menu = tab.within(await tab.screen.findByRole("dialog"));
-    expect(menu.getByRole("link", { name: "Sign up for beta" }).getAttribute("href")).toContain("next=tester");
-    expect(menu.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/account?next=tester");
+  it("redirects the legacy tester page to the unified account, preserving Discord outcomes", async () => {
+    const tab = await openTab("/tester?discord=failed");
+    await tab.waitFor(() => expect(tab.app.state.location.pathname).toBe("/account"));
+    expect(tab.app.state.location.search).toMatchObject({ discord: "failed" });
+    expect(tab.main().getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/account?mode=signup");
+    expect(tab.header().getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account");
   });
 
   it("leaves the header link plain elsewhere and ignores any other target", async () => {
@@ -138,10 +134,10 @@ describe("returning to the beta page", () => {
     expect(tab.main().getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/account?mode=signup");
     tab.cleanup();
     await signUp("/account?mode=signup&next=https://evil.example");
-    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { display_name: "Player_1" } });
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account`, data: { display_name: "Player_1" } });
   });
 
-  it("opens the beta page after signing in, and the profile after a generic sign-in", async () => {
+  it("shows beta and profile together after every sign-in", async () => {
     for (const [address, text] of [["/account?next=tester", "You're in the draw"], ["/account", "Profile page"]] as const) {
       const tab = await openTab(address);
       tab.type("Email", EMAIL);
@@ -150,6 +146,8 @@ describe("returning to the beta page", () => {
       await tab.waitFor(() => expect(m.auth.signInWithPassword).toHaveBeenCalledWith({ email: EMAIL, password: "secret-pass" }));
       tab.act(() => m.emit("SIGNED_IN", { user }));
       expect(await tab.screen.findByText(text)).toBeInTheDocument();
+      expect(await tab.screen.findByText("You're in the draw")).toBeInTheDocument();
+      expect(await tab.screen.findByText("Profile page")).toBeInTheDocument();
       expect(m.auth.resend).not.toHaveBeenCalled();
       tab.cleanup();
     }
@@ -162,14 +160,14 @@ describe("returning to the beta page", () => {
     });
     const tab = await openTab("/account?next=tester#access_token=a&refresh_token=b&type=signup");
     expect(await tab.screen.findByText("You're in the draw")).toBeInTheDocument();
-    expect(tab.app.state.location.pathname).toBe("/tester");
+    expect(tab.app.state.location.pathname).toBe("/account");
   });
 });
 
 describe("confirmation emails", () => {
   it.each([
-    ["/account?mode=signup&next=tester", "/account?next=tester"],
-    ["/account?mode=signup", "/account?next=tester"],
+    ["/account?mode=signup&next=tester", "/account"],
+    ["/account?mode=signup", "/account"],
   ])("signup from %s returns to %s, and so does the resend", async (address, target) => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const tab = await signUp(address);
@@ -189,7 +187,7 @@ describe("confirmation emails", () => {
 
   it("keeps the invite with the signup", async () => {
     await signUp("/account?mode=signup&next=tester&invite=ABCD2345");
-    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { display_name: "Player_1", invite: "ABCD2345" } });
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account`, data: { display_name: "Player_1", invite: "ABCD2345" } });
   });
 
   it("stops at a missing, disallowed or taken display name before creating an account", async () => {
@@ -255,7 +253,7 @@ describe("confirmation emails", () => {
     await tab.act(async () => finish({ error: null }));
     expect(tab.screen.getByRole("status")).toHaveTextContent(NEUTRAL);
     expect(tab.screen.queryByRole("alert")).toBeNull();
-    expect(m.auth.resend).toHaveBeenCalledExactlyOnceWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account?next=tester` } });
+    expect(m.auth.resend).toHaveBeenCalledExactlyOnceWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account` } });
     expect(m.auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
@@ -294,7 +292,7 @@ describe("confirmation emails", () => {
     tab.type("Email", "other@example.com");
     tab.press("Resend confirmation email");
     expect(await tab.screen.findByText(NEUTRAL)).toBeInTheDocument();
-    expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account?next=tester` } });
+    expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account` } });
     expect(m.auth.signInWithPassword).toHaveBeenCalledOnce();
   });
 });
@@ -330,10 +328,12 @@ describe("password resets stay separate", () => {
 
 describe("beta wording", () => {
   it("separates the private beta draw from the alpha build and promises no access", async () => {
-    const tab = await openTab("/tester");
+    m.session = { user, access_token: "fake" };
+    const tab = await openTab("/account");
+    await tab.screen.findByText("You're in the draw");
     const text = tab.screen.getByRole("main").textContent ?? "";
-        expect(text).toMatch(/does not guarantee access/);
-    expect(text).toContain("Approved testers receive an alpha build.");
+        expect(text).toMatch(/never a guaranteed place/);
+
     expect(text).not.toContain("Selected testers");
     expect(text).not.toContain("access programme;");
     const { Route } = await import("@/routes/tester");

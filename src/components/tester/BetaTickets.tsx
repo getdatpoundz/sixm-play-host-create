@@ -2,7 +2,7 @@ import { Check, Copy, Share2 } from "lucide-react";
 import { useState } from "react";
 
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
-import { inviteLink, milestoneProgress, type TicketProgress } from "@/lib/tester";
+import { REFERRAL_MILESTONES, inviteLink, milestoneProgress, type TicketProgress } from "@/lib/tester";
 import { cn } from "@/lib/utils";
 
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("en-GB")} ${count === 1 ? one : many}`;
@@ -91,6 +91,13 @@ function InviteLink({ code, qualified }: { code: string; qualified: number }) {
         ) : null}
       </div>
       {failed ? <p role="status" className="text-sm text-muted-foreground">Copying did not work here. Select the link and copy it yourself.</p> : null}
+      <div className="mt-2 grid gap-3">
+        <h3 className="font-semibold">Invite milestones</h3>
+        <progress aria-label="Progress to next invite milestone" value={milestoneProgress(qualified).percent} max={100} className="h-2 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-surface [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" />
+        <ol aria-label="Invite milestones" className="flex justify-between gap-2 text-xs">
+          {REFERRAL_MILESTONES.map((goal) => <li key={goal} className={qualified >= goal ? "font-semibold text-primary" : "text-muted-foreground"}>{goal}<span className="sr-only"> invites{qualified >= goal ? " (reached)" : ""}</span></li>)}
+        </ol>
+      </div>
       <p className="text-sm text-muted-foreground" data-testid="milestone-status">
         {next
           ? `Next goal: ${plural(next, "invite", "invites")}. ${left.toLocaleString("en-GB")} to go.`

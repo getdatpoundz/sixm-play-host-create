@@ -1,7 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { AccountShell } from "@/components/account/AccountShell";
-import { TesterPanel } from "@/components/tester/TesterPanel";
 import { pageHead } from "@/lib/seo";
 
 const title = "SIXM Private Beta Draw — Tickets and Access";
@@ -14,16 +12,10 @@ export const Route = createFileRoute("/tester")({
     const head = pageHead({ title, description, path: "/tester" });
     return { ...head, meta: [...head.meta, { name: "robots", content: "noindex" }] };
   },
-  component: TesterPage,
+  beforeLoad: ({ location }) => {
+    const params = new URLSearchParams(location.searchStr);
+    const discord = params.get("discord");
+    const invite = params.get("invite");
+    throw redirect({ to: "/account", search: { ...(discord ? { discord } : {}), ...(invite ? { invite } : {}) }, replace: true, statusCode: 301 });
+  },
 });
-
-function TesterPage() {
-  return (
-    <AccountShell
-      title="SIXM private beta"
-      intro="Get a ticket for a chance to test SIXM early. A ticket does not guarantee access."
-    >
-      <TesterPanel />
-    </AccountShell>
-  );
-}

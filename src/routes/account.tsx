@@ -1,4 +1,4 @@
-import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { AccountPanel } from "@/components/account/AccountPanel";
 import { AccountShell } from "@/components/account/AccountShell";
@@ -6,6 +6,7 @@ import { AuthForms } from "@/components/account/AuthForms";
 import { useAuth } from "@/components/account/AuthProvider";
 import { LoadingPanel } from "@/components/account/Fields";
 import { pageHead } from "@/lib/seo";
+import { TesterPanel } from "@/components/tester/TesterPanel";
 import { cleanInviteCode } from "@/lib/tester";
 
 const title = "SIXM Account — Sign In or Register for GTA 6 Multiplayer";
@@ -15,7 +16,7 @@ const description =
 export const Route = createFileRoute("/account")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: "signup" | "forgot"; next?: "tester"; invite?: string } => {
+  ): { mode?: "signup" | "forgot"; next?: "tester"; invite?: string; discord?: string } => {
     const mode = search["mode"];
     const invite = cleanInviteCode(search["invite"]);
     // "next" only ever names a fixed page of this site, never a free address.
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/account")({
       ...(mode === "signup" || mode === "forgot" ? { mode } : {}),
       ...(search["next"] === "tester" ? { next: "tester" as const } : {}),
       ...(invite ? { invite } : {}),
+      ...(["already-linked", "failed", "cancelled"].includes(String(search["discord"])) ? { discord: String(search["discord"]) } : {}),
     };
   },
   staticData: { sitemap: false },
@@ -37,12 +39,19 @@ function AccountPage() {
   const invite = cleanInviteCode(rawInvite) ?? undefined;
   const { status, user } = useAuth();
 
-  if (user && next === "tester") return <Navigate to="/tester" replace />;
-
   if (user) {
     return (
-      <AccountShell title="Your account">
-        <AccountPanel user={user} />
+      <AccountShell title="Your SIXM account" intro="Your beta access and profile, all in one place." wide>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <section aria-label="SIXM beta" className="min-w-0 rounded-md border border-border bg-card p-5 sm:p-8">
+            <p className="eyebrow mb-5 text-sm text-muted-foreground">SIXM beta</p>
+            <TesterPanel unified />
+          </section>
+          <section aria-labelledby="account-title" className="min-w-0 rounded-md border border-border bg-card p-5 sm:p-6">
+            <h2 id="account-title" className="display mb-6 text-2xl">Your account</h2>
+            <AccountPanel user={user} />
+          </section>
+        </div>
       </AccountShell>
     );
   }

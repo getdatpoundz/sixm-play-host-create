@@ -21,7 +21,7 @@ export function SignupSteps({ userId, tickets, nameIssue }: { userId: string; ti
         {current === "name" ? <NameStep userId={userId} issue={nameIssue ?? null} /> : null}
       </Step>
       <Step number={3} title="Join and connect Discord" done={!tickets.needsDiscord}>
-        {current === "discord" ? <DiscordConnection userId={userId} returnPath="/tester" /> : null}
+        {current === "discord" ? <DiscordConnection userId={userId} returnPath="/account" /> : null}
       </Step>
     </ol>
   );

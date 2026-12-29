@@ -32,6 +32,6 @@ describe("Temporarily unavailable launcher downloads", () => {
   it("takes admins to the private build, never to a public file", () => {
     feature.allowed = feature.adminOnly = true;
     render(<DownloadButton />);
-    expect(screen.getByRole("link", { name: "Download (Admin)" })).toHaveAttribute("href", "/tester");
+    expect(screen.getByRole("link", { name: "Download (Admin)" })).toHaveAttribute("href", "/account");
   });
 });

@@ -104,13 +104,8 @@ export function AccountLink({
           </>
         ) : null}
         <DropdownMenuItem asChild className={menuItem}>
-          <Link to="/tester" {...go}>
-            My beta access
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild className={menuItem}>
           <Link to="/account" {...go}>
-            Account settings
+            Your account & beta
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

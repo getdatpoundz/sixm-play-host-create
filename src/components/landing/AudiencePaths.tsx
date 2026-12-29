@@ -28,7 +28,7 @@ export function AudiencePaths() {
           <div className="mt-7 flex flex-wrap items-center gap-5">
             <RegistrationButton />
             <Link
-              to="/tester"
+              to="/account"
               className="inline-flex items-center gap-2 py-2 text-sm font-medium hover:text-primary"
             >
               Draw details <ArrowUpRight aria-hidden="true" />

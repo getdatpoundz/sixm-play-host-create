@@ -7,10 +7,18 @@ export const MIN_PASSWORD_LENGTH = 8;
  * Where links in account emails return to. Live hosts always return to joinsixm.com;
  * previews and local development return to themselves so the flow can be tried there.
  */
+const PROJECT_PREVIEW_HOST =
+  /^id-preview(?:-[0-9]+)?--317d45da-dd15-4503-8dd5-c21a77aeb4cf\.lovable\.app$/;
+
 export function authRedirectBase(hostname: string, origin: string): string {
   const local = hostname === "localhost" || hostname === "127.0.0.1";
-  const preview = hostname.includes("preview--") || hostname.endsWith(".lovableproject.com");
+  const preview = PROJECT_PREVIEW_HOST.test(hostname) || hostname.endsWith(".lovableproject.com");
   return local || preview ? origin : PRODUCTION_ORIGIN;
+}
+
+/** Where a confirmation email returns to. "next" only ever names a fixed page, never a free address. */
+export function confirmationPath(next?: "tester"): "/account" | "/account?next=tester" {
+  return next === "tester" ? "/account?next=tester" : "/account";
 }
 
 export type AuthLanding = {
@@ -42,6 +50,25 @@ export function readAuthLanding(hash: string, search = ""): AuthLanding {
 
 export const LINK_ERROR_MESSAGE =
   "That email link is no longer valid. Links can be used once and expire after a while — request a new one.";
+
+/** Shown after every accepted resend, so it never tells whether the email has an account. */
+export const RESEND_SENT_MESSAGE =
+  "If this email has an account waiting to be confirmed, a new link is on its way. Open the newest email, and check your spam folder.";
+/** The auth service accepts one email per address per minute. */
+export const RESEND_COOLDOWN_SECONDS = 60;
+
+/** What to tell the visitor after a resend; answers about the account itself read as a normal send. */
+export function resendResult(error: unknown): { sent: true } | { sent: false; message: string; wait: boolean } {
+  if (!error) return { sent: true };
+  const info = error as { code?: unknown; status?: unknown; name?: unknown };
+  const code = typeof info.code === "string" ? info.code : "";
+  if (["user_not_found", "user_already_exists", "email_exists", "user_banned"].includes(code)) return { sent: true };
+  if (code.startsWith("over_") || info.status === 429)
+    return { sent: false, message: "Please wait before requesting another email, then try again.", wait: true };
+  if (code === "email_address_invalid" || code === "validation_failed" || info.name === "AuthRetryableFetchError" || info.status === 0)
+    return { sent: false, message: authErrorMessage(error), wait: false };
+  return { sent: false, message: "The email could not be sent. Please try again.", wait: false };
+}
 
 /** Turns an auth error into a sentence for the visitor, without echoing server internals. */
 export function authErrorMessage(error: unknown): string {

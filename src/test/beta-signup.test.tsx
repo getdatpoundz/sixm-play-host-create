@@ -1,0 +1,305 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Mocked sign-in only: nothing here reaches an auth server or sends an email.
+const m = vi.hoisted(() => ({
+  auth: {
+    signUp: vi.fn(),
+    signInWithPassword: vi.fn(),
+    resend: vi.fn(),
+    resetPasswordForEmail: vi.fn(),
+    setSession: vi.fn(),
+    onAuthStateChange: vi.fn(),
+  },
+  session: null as null | { user: { id: string; email: string }; access_token: string },
+  emit: (() => {}) as (event: string, session: unknown) => void,
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: m.auth, from: () => ({ select: () => ({ eq: () => ({ eq: async () => ({ data: [], error: null }) }) }) }) } }));
+vi.mock("@/components/account/useProfile", () => ({ useProfile: () => ({ data: null }), useAvatarUrl: () => null }));
+vi.mock("@/components/account/AccountPanel", () => ({ AccountPanel: () => <p>Profile page</p> }));
+vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => null }));
+vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (call: unknown) => call }));
+vi.mock("@/lib/tester.functions", () => ({
+  getTesterDownload: vi.fn(),
+  getTesterState: async () => ({
+    access: "none",
+    fileReady: false,
+    release: null,
+    tickets: { code: "ABCD2345", tickets: 1, qualified: 0, awaitingDiscord: 0, awaitingEmail: 0, entered: true, selected: false },
+  }),
+}));
+
+const EMAIL = "player@example.com";
+const origin = window.location.origin;
+const EXPIRED = "#error=access_denied&error_code=otp_expired";
+const user = { id: "u1", email: EMAIL };
+const NEUTRAL = /If this email has an account waiting to be confirmed/;
+const CHECK_EMAIL = `If ${EMAIL} needs confirmation, look for a link in your inbox or spam folder. Open the newest link to continue. Already confirmed? Sign in or reset your password.`;
+
+let close = () => {};
+
+/** Opens an address as a fresh browser tab: every module, React included, loads again. */
+async function openTab(address: string) {
+  window.history.replaceState(null, "", address);
+  vi.resetModules();
+  const rtl = await import("@testing-library/react");
+  const router = await import("@tanstack/react-router");
+  const query = await import("@tanstack/react-query");
+  const { AuthProvider } = await import("@/components/account/AuthProvider");
+  const { Route: account } = await import("@/routes/account");
+  const { Route: tester } = await import("@/routes/tester");
+  const { Route: reset } = await import("@/routes/reset-password");
+  const client = new query.QueryClient();
+  const root = router.createRootRoute({
+    staticData: { sitemap: false },
+    component: () => (
+      <query.QueryClientProvider client={client}>
+        <AuthProvider><router.Outlet /></AuthProvider>
+      </query.QueryClientProvider>
+    ),
+  });
+  const attach = (route: unknown, path: string) =>
+    (route as { update: (o: object) => typeof home }).update({ id: path, path, getParentRoute: () => root });
+  const home = router.createRoute({ getParentRoute: () => root, path: "/", staticData: { sitemap: false }, component: () => <p>Home</p> });
+  const app = router.createRouter({
+    routeTree: root.addChildren([home, attach(account, "/account"), attach(tester, "/tester"), attach(reset, "/reset-password")]),
+  });
+  rtl.render(<router.RouterProvider router={app as never} />);
+  await rtl.waitFor(() => expect(m.auth.onAuthStateChange).toHaveBeenCalled());
+  close = rtl.cleanup;
+  await rtl.waitFor(() => {
+    expect(document.body.textContent).not.toBe("");
+    expect(rtl.screen.queryByText(/^Checking your/)).toBeNull();
+  });
+  const { screen, fireEvent } = rtl;
+  return {
+    ...rtl,
+    app,
+    type: (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } }),
+    press: (name: string, within: HTMLElement = document.body) =>
+      fireEvent.click(rtl.within(within).getByRole("button", { name })),
+    form: () => screen.getByRole("form", { name: "Resend confirmation email" }),
+    main: () => rtl.within(screen.getByRole("main")),
+    header: () => rtl.within(screen.getByRole("banner")),
+  };
+}
+
+afterEach(() => {
+  close();
+  close = () => {};
+});
+
+beforeEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+  sessionStorage.clear();
+  m.session = null;
+  m.auth.onAuthStateChange.mockImplementation((listener: typeof m.emit) => {
+    m.emit = listener;
+    setTimeout(() => listener("INITIAL_SESSION", m.session), 0);
+    return { data: { subscription: { unsubscribe: () => {} } } };
+  });
+  m.auth.signUp.mockResolvedValue({ data: { user, session: null }, error: null });
+  m.auth.signInWithPassword.mockResolvedValue({ data: {}, error: null });
+  m.auth.resend.mockResolvedValue({ data: {}, error: null });
+  m.auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+});
+
+async function signUp(address: string) {
+  const tab = await openTab(address);
+  tab.type("Email", EMAIL);
+  tab.type("Password", "long-enough-1");
+  tab.press("Create account");
+  await tab.screen.findByRole("heading", { name: "Check your email" });
+  expect(tab.screen.getByRole("status")).toHaveTextContent(CHECK_EMAIL);
+  return tab;
+}
+
+describe("returning to the beta page", () => {
+  it("keeps the target on the page, header and mobile menu links", async () => {
+    const tab = await openTab("/tester");
+    const main = tab.main();
+    expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account?next=tester");
+    expect(main.getByRole("link", { name: "Create an account" }).getAttribute("href")).toMatch(/^\/account\?(mode=signup&next=tester|next=tester&mode=signup)$/);
+    expect(tab.header().getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account?next=tester");
+    tab.press("Open menu");
+    const menu = tab.within(await tab.screen.findByRole("dialog"));
+    expect(menu.getByRole("link", { name: "Sign up for beta" }).getAttribute("href")).toContain("next=tester");
+    expect(menu.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/account?next=tester");
+  });
+
+  it("leaves the header link plain elsewhere and ignores any other target", async () => {
+    const tab = await openTab("/account?next=https://evil.example");
+    expect(tab.header().getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account");
+    expect(tab.main().getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/account?mode=signup");
+    tab.cleanup();
+    await signUp("/account?mode=signup&next=https://evil.example");
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account` });
+  });
+
+  it("opens the beta page after signing in, and the profile after a generic sign-in", async () => {
+    for (const [address, text] of [["/account?next=tester", "You're in the draw"], ["/account", "Profile page"]] as const) {
+      const tab = await openTab(address);
+      tab.type("Email", EMAIL);
+      tab.type("Password", "secret-pass");
+      tab.press("Sign in");
+      await tab.waitFor(() => expect(m.auth.signInWithPassword).toHaveBeenCalledWith({ email: EMAIL, password: "secret-pass" }));
+      tab.act(() => m.emit("SIGNED_IN", { user }));
+      expect(await tab.screen.findByText(text)).toBeInTheDocument();
+      expect(m.auth.resend).not.toHaveBeenCalled();
+      tab.cleanup();
+    }
+  });
+
+  it("opens the beta page from a confirmation link in a fresh tab", async () => {
+    m.auth.setSession.mockImplementation(async () => {
+      m.emit("SIGNED_IN", { user });
+      return { error: null };
+    });
+    const tab = await openTab("/account?next=tester#access_token=a&refresh_token=b&type=signup");
+    expect(await tab.screen.findByText("You're in the draw")).toBeInTheDocument();
+    expect(tab.app.state.location.pathname).toBe("/tester");
+  });
+});
+
+describe("confirmation emails", () => {
+  it.each([
+    ["/account?mode=signup&next=tester", "/account?next=tester"],
+    ["/account?mode=signup", "/account"],
+  ])("signup from %s returns to %s, and so does the resend", async (address, target) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const tab = await signUp(address);
+    expect(m.auth.signUp).toHaveBeenCalledWith({ email: EMAIL, password: "long-enough-1", options: { emailRedirectTo: origin + target } });
+    // The signup email just went out: nothing is sent by itself and the button waits a minute.
+    const button = tab.screen.getByRole("button", { name: "Resend confirmation email" });
+    expect(button).toBeDisabled();
+    await tab.act(() => vi.advanceTimersByTimeAsync(61_000));
+    expect(button).toBeEnabled();
+    expect(m.auth.resend).not.toHaveBeenCalled();
+    tab.fireEvent.click(button);
+    expect(await tab.screen.findByText(NEUTRAL)).toBeInTheDocument();
+    expect(m.auth.resend).toHaveBeenCalledExactlyOnceWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: origin + target } });
+    expect(button).toBeDisabled();
+    expect(m.auth.signUp).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the invite with the signup", async () => {
+    await signUp("/account?mode=signup&next=tester&invite=ABCD2345");
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { invite: "ABCD2345" } });
+  });
+
+  it("answers a known email like a new one", async () => {
+    m.auth.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: "user_already_exists", status: 422 } });
+    const tab = await signUp("/account?mode=signup");
+    expect(tab.screen.queryByText(/already exists/)).toBeNull();
+    expect(tab.screen.queryByText(/We sent a confirmation link/)).toBeNull();
+  });
+
+  it("offers a resend by email beside an expired link, without a password", async () => {
+    const tab = await openTab(`/account?next=tester${EXPIRED}`);
+    expect(tab.screen.getByRole("alert")).toHaveTextContent("no longer valid");
+    expect(m.auth.resend).not.toHaveBeenCalled();
+    tab.press("Resend confirmation email", tab.form());
+    tab.type("Email to confirm", "not-an-email");
+    tab.press("Resend confirmation email", tab.form());
+    expect(m.auth.resend).not.toHaveBeenCalled();
+
+    let finish: (value: unknown) => void = () => {};
+    m.auth.resend.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    tab.type("Email to confirm", EMAIL);
+    tab.press("Resend confirmation email", tab.form());
+    tab.fireEvent.submit(tab.form());
+    expect(tab.within(tab.form()).getByRole("button")).toBeDisabled();
+    expect(tab.form()).toHaveAttribute("aria-busy", "true");
+    await tab.act(async () => finish({ error: null }));
+    expect(tab.screen.getByRole("status")).toHaveTextContent(NEUTRAL);
+    expect(tab.screen.queryByRole("alert")).toBeNull();
+    expect(m.auth.resend).toHaveBeenCalledExactlyOnceWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account?next=tester` } });
+    expect(m.auth.signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it("offers the resend when an expired link lands on the home page", async () => {
+    const tab = await openTab(`/${EXPIRED}`);
+    expect(await tab.screen.findByRole("form", { name: "Resend confirmation email" })).toBeInTheDocument();
+    expect(tab.app.state.location.pathname).toBe("/account");
+  });
+
+  it.each([
+    [{ code: "over_email_send_rate_limit", status: 429 }, /Please wait before requesting/, true],
+    [{ code: "unexpected_failure", status: 500 }, /could not be sent/, false],
+    [{ name: "AuthRetryableFetchError", status: 0 }, /Could not reach SIXM/, false],
+  ])("explains a failed resend %#", async (error, message, waits) => {
+    m.auth.resend.mockResolvedValue({ data: null, error });
+    const tab = await openTab(`/account${EXPIRED}`);
+    tab.type("Email to confirm", EMAIL);
+    tab.press("Resend confirmation email", tab.form());
+    expect(await tab.within(tab.form()).findByRole("alert")).toHaveTextContent(message);
+    expect(tab.within(tab.form()).getByRole("button")).toHaveProperty("disabled", waits);
+    expect(tab.screen.queryByText(NEUTRAL)).toBeNull();
+  });
+
+  it("does not reveal account state from a resend error", async () => {
+    const { resendResult } = await import("@/lib/account");
+    for (const code of ["user_not_found", "email_exists", "user_already_exists", "user_banned"]) expect(resendResult({ code })).toEqual({ sent: true });
+  });
+
+  it("still resends after an unconfirmed sign-in, to the address that was tried", async () => {
+    m.auth.signInWithPassword.mockResolvedValue({ data: {}, error: { code: "email_not_confirmed", status: 400 } });
+    const tab = await openTab("/account?next=tester");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "secret-pass");
+    tab.press("Sign in");
+    await tab.screen.findByText(/Confirm your email first/);
+    tab.type("Email", "other@example.com");
+    tab.press("Resend confirmation email");
+    expect(await tab.screen.findByText(NEUTRAL)).toBeInTheDocument();
+    expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account?next=tester` } });
+    expect(m.auth.signInWithPassword).toHaveBeenCalledOnce();
+  });
+});
+
+describe("password resets stay separate", () => {
+  it("sends the reset link to /reset-password, also from the beta journey", async () => {
+    const tab = await openTab("/account?mode=forgot&next=tester");
+    tab.type("Email", EMAIL);
+    tab.press("Send reset link");
+    await tab.screen.findByText(/reset link is on its way|If an account exists/);
+    expect(m.auth.resetPasswordForEmail).toHaveBeenCalledWith(EMAIL, { redirectTo: `${origin}/reset-password` });
+    expect(m.auth.resend).not.toHaveBeenCalled();
+  });
+
+  it("never offers a signup resend for an expired reset link", async () => {
+    const tab = await openTab(`/reset-password${EXPIRED}`);
+    tab.fireEvent.click(await tab.screen.findByRole("link", { name: "Request a new reset link" }));
+    tab.fireEvent.click(await tab.screen.findByRole("link", { name: "Back to sign in" }));
+    await tab.screen.findByLabelText("Password");
+    expect(tab.screen.queryByRole("form", { name: "Resend confirmation email" })).toBeNull();
+  });
+
+  it("continues a recovery link on the reset page", async () => {
+    m.auth.setSession.mockImplementation(async () => {
+      m.emit("SIGNED_IN", { user });
+      return { error: null };
+    });
+    const tab = await openTab("/#access_token=a&refresh_token=b&type=recovery");
+    expect(await tab.screen.findByLabelText("New password")).toBeInTheDocument();
+    expect(tab.app.state.location.pathname).toBe("/reset-password");
+  });
+});
+
+describe("beta wording", () => {
+  it("separates the private beta draw from the alpha build and promises no access", async () => {
+    const tab = await openTab("/tester");
+    const text = tab.screen.getByRole("main").textContent ?? "";
+    expect(text).toMatch(/one base ticket/);
+    expect(text).toMatch(/does not guarantee access/);
+    expect(text).toContain("Approved testers receive an alpha build.");
+    expect(text).toContain("Public launcher downloads are not open yet.");
+    expect(text).not.toContain("Selected testers");
+    expect(text).not.toContain("access programme;");
+    const { Route } = await import("@/routes/tester");
+    const head = JSON.stringify(await (Route.options.head as unknown as () => unknown)());
+    expect(head).toContain("Private Beta Draw");
+    expect(head + text).not.toMatch(/private alpha/i);
+  });
+});

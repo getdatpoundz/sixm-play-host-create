@@ -14,6 +14,20 @@ describe("account email redirects", () => {
     expect(authRedirectBase(preview, `https://${preview}`)).toBe(`https://${preview}`);
     expect(authRedirectBase("localhost", "http://localhost:8080")).toBe("http://localhost:8080");
   });
+
+  it("recognises this project's numbered draft host without trusting unrelated lookalikes", () => {
+    const draft = "id-preview-1--317d45da-dd15-4503-8dd5-c21a77aeb4cf.lovable.app";
+    expect(authRedirectBase(draft, `https://${draft}`)).toBe(`https://${draft}`);
+
+    const unrelated = [
+      "id-preview-1--00000000-0000-0000-0000-000000000000.lovable.app",
+      `${draft}.example.com`,
+      `not-${draft}`,
+    ];
+    for (const host of unrelated) {
+      expect(authRedirectBase(host, `https://${host}`)).toBe("https://joinsixm.com");
+    }
+  });
 });
 
 describe("email link landing", () => {

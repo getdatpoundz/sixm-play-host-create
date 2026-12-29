@@ -5,6 +5,7 @@ import {
   isRecoveryPending,
   landing,
   markRecovery,
+  resetLanding,
 } from "@/lib/auth-landing";
 
 import type { User } from "@supabase/supabase-js";
@@ -33,6 +34,8 @@ type AuthValue = {
   recovery: boolean;
   /** Message for an expired or already used email link. */
   linkError: string | null;
+  /** True when that link was a password reset rather than an account confirmation. */
+  resetLinkFailed: boolean;
   clearLinkError: () => void;
   finishRecovery: () => void;
   signOut: () => Promise<void>;
@@ -108,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void router.navigate({ to: "/reset-password", replace: true });
     } else if (linkError && landing.error && path !== "/reset-password" && path !== "/account") {
       landing.error = null;
-      void router.navigate({ to: "/account", replace: true });
+      void router.navigate({ to: "/account", search: path === "/tester" ? { next: "tester" } : {}, replace: true });
     }
   }, [ready, recovery, linkError, router]);
 
@@ -154,6 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       checkingRole,
       recovery,
       linkError,
+      resetLinkFailed: Boolean(linkError) && resetLanding,
       clearLinkError,
       finishRecovery,
       signOut,

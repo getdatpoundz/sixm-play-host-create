@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] #101 draft refresh: preserve beta signup/confirmation/resend fixes alongside updated menus and styling. All 178 tests across 19 files, platform typecheck and production build pass. No live changes or emails.
+
 Approved plan: .lovable/plan/sixm-ecosystem-expansion-2026-12-25.md. Owner publishes; no live payments; business country unset and configurable.
 
 - [x] Phase 1: dashboard, server setup, admin-configurable plans, server records, licenses, documentation corrections

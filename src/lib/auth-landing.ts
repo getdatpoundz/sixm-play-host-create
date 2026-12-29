@@ -11,6 +11,10 @@ export const landing: AuthLanding =
     ? empty
     : readAuthLanding(window.location.hash, window.location.search);
 
+/** True when the opened link was a password reset, also when it had expired: those return to /reset-password. */
+export const resetLanding =
+  landing.recovery || (typeof window !== "undefined" && window.location.pathname === "/reset-password");
+
 if (landing.recovery) markRecovery();
 
 export function markRecovery() {

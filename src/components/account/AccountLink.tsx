@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { UserRound } from "lucide-react";
 
 import { useAuth } from "@/components/account/AuthProvider";
+import { useBetaReturn } from "@/components/account/useBetaReturn";
 import { useAvatarUrl, useProfile } from "@/components/account/useProfile";
 import {
   DropdownMenu,
@@ -26,6 +27,7 @@ export function AccountLink({
   className?: string;
 }) {
   const { status, user, signOut, isAdmin } = useAuth();
+  const betaReturn = useBetaReturn();
   const profile = useProfile(user?.id ?? null);
   const avatarUrl = useAvatarUrl(profile.data?.avatarPath ?? null);
   const signedIn = status === "signedIn";
@@ -58,6 +60,7 @@ export function AccountLink({
     return (
       <Link
         to="/account"
+        search={betaReturn}
         {...(onNavigate ? { onClick: onNavigate } : {})}
         {...(compact ? { "aria-label": label } : {})}
         className={look}

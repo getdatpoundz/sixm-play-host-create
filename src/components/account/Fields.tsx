@@ -10,17 +10,19 @@ const inputClass =
 
 export function EmailField({
   id,
+  label = "Email",
   value,
   onChange,
 }: {
   id: string;
+  label?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
     <div className="grid gap-2">
       <Label htmlFor={id} className="text-sm font-medium text-secondary-text">
-        Email
+        {label}
       </Label>
       <Input
         id={id}

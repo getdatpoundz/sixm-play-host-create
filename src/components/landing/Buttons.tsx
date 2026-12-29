@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Download } from "lucide-react";
 
 import { useAuth } from "@/components/account/AuthProvider";
+import { useBetaReturn } from "@/components/account/useBetaReturn";
 
 import { cn } from "@/lib/utils";
 import { DISCORD_URL } from "@/lib/site";
@@ -74,11 +75,12 @@ export function RegistrationButton({
   size?: Size;
 }) {
   const { status } = useAuth();
+  const betaReturn = useBetaReturn();
   const signedIn = status === "signedIn";
   return (
     <Link
       to={signedIn ? "/tester" : "/account"}
-      search={signedIn ? {} : { mode: "signup", next: "tester" }}
+      search={signedIn ? {} : { mode: "signup", next: "tester", ...betaReturn }}
       {...(onNavigate ? { onClick: onNavigate } : {})}
       className={cn(
         base,

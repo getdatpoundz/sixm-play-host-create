@@ -38,7 +38,7 @@ export function TesterPanel() {
     return (
       <State title="Get your ticket">
         <p className={muted}>
-          Create and confirm your SIXM account to get one ticket in the beta draw. No invites needed. Your
+          Create and confirm your SIXM account to get one base ticket in the private beta draw. No invites needed, and a ticket does not guarantee access. Your
           personal link adds one more ticket for each new account that confirms its email and verifies its SIXM Discord membership.
         </p>
         <div className="flex flex-wrap gap-3">

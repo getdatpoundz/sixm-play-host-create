@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { AccountLink } from "@/components/account/AccountLink";
 import { useAuth } from "@/components/account/AuthProvider";
+import { useBetaReturn } from "@/components/account/useBetaReturn";
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -72,6 +73,7 @@ function UpcomingLinks({ close }: { close: () => void }) {
 }
 
 export function SiteHeader() {
+  const betaReturn = useBetaReturn();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const closeMenu = () => setOpen(false);
@@ -131,6 +133,14 @@ export function SiteHeader() {
                     Home
                   </Link>
                   <MainLinks close={closeMenu} />
+                  <Link
+                    to="/account"
+                    search={betaReturn}
+                    onClick={closeMenu}
+                    className="block border-b border-border py-3.5 font-medium"
+                  >
+                    Your account
+                  </Link>
                 </nav>
                 <h2 className="mt-6 mb-2 text-sm text-muted-foreground">Coming soon</h2>
                 <div className="-mx-3">

@@ -4,8 +4,9 @@ import { useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
 import { EmailField, Notice, PasswordField, SubmitButton } from "@/components/account/Fields";
+import { ResendConfirmation, useCooldown, type Cooldown } from "@/components/account/ResendConfirmation";
 import { supabase } from "@/integrations/supabase/client";
-import { MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase } from "@/lib/account";
+import { MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase, confirmationPath } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 export type AuthMode = "signin" | "signup" | "forgot";
@@ -24,8 +25,11 @@ type Invite = string | undefined;
 const keep = (next: Next, invite: Invite) => ({ ...(next ? { next } : {}), ...(invite ? { invite } : {}) });
 
 export function AuthForms({ mode, next, invite }: { mode: AuthMode; next?: Next; invite?: Invite }) {
-  const { linkError, clearLinkError } = useAuth();
+  const { linkError, resetLinkFailed, clearLinkError } = useAuth();
   const [email, setEmail] = useState("");
+  const [linkResent, setLinkResent] = useState(false);
+  const cooldown = useCooldown();
+  const form = { email, setEmail, onSubmit: clearLinkError, next, invite, cooldown };
 
   return (
     <div className="grid gap-6">
@@ -59,64 +63,51 @@ export function AuthForms({ mode, next, invite }: { mode: AuthMode; next?: Next;
           </Link>
         </nav>
       )}
-      {linkError ? <Notice tone="error">{linkError}</Notice> : null}
+      {linkError && !linkResent ? <Notice tone="error">{linkError}</Notice> : null}
+      {linkError && !resetLinkFailed && mode !== "forgot" ? (
+        <section aria-labelledby="resend-title" className="grid gap-4 border border-border p-4">
+          <div>
+            <h2 id="resend-title" className="display text-2xl">Confirming a new account?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Enter the email you signed up with to get a new link. No password needed.</p>
+          </div>
+          <ResendConfirmation email={email} setEmail={setEmail} next={next} cooldown={cooldown} onSent={() => setLinkResent(true)} />
+        </section>
+      ) : null}
       {mode === "signin" ? (
-        <SignInForm key="signin" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} invite={invite} />
+        <SignInForm key="signin" {...form} />
       ) : mode === "signup" ? (
-        <SignUpForm key="signup" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} invite={invite} />
+        <SignUpForm key="signup" {...form} />
       ) : (
-        <ForgotForm key="forgot" email={email} setEmail={setEmail} onSubmit={clearLinkError} next={next} invite={invite} />
+        <ForgotForm key="forgot" {...form} />
       )}
     </div>
   );
 }
 
-type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: () => void; next: Next; invite: Invite };
+type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: () => void; next: Next; invite: Invite; cooldown: Cooldown };
 
-function SignInForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
+function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [unconfirmed, setUnconfirmed] = useState(false);
-  const [resent, setResent] = useState(false);
+  /** The address whose password was right but whose email is not confirmed yet. */
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     onSubmit();
     setBusy(true);
     setError(null);
-    setResent(false);
-    setUnconfirmed(false);
+    setUnconfirmed(null);
     try {
+      const address = email.trim();
       const { error: failure } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: address,
         password,
       });
       if (failure) {
         setError(authErrorMessage(failure));
-        setUnconfirmed(failure.code === "email_not_confirmed");
-      }
-    } catch (failure) {
-      setError(authErrorMessage(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function resend() {
-    setBusy(true);
-    try {
-      const { error: failure } = await supabase.auth.resend({
-        type: "signup",
-        email: email.trim(),
-        options: { emailRedirectTo: redirectTo("/account") },
-      });
-      if (failure) {
-        setError(authErrorMessage(failure));
-      } else {
-        setError(null);
-        setUnconfirmed(false);
-        setResent(true);
+        if (failure.code === "email_not_confirmed") setUnconfirmed(address);
       }
     } catch (failure) {
       setError(authErrorMessage(failure));
@@ -126,48 +117,32 @@ function SignInForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-5" noValidate={false}>
-      <EmailField id="signin-email" value={email} onChange={setEmail} />
-      <PasswordField
-        id="signin-password"
-        label="Password"
-        value={password}
-        onChange={setPassword}
-        autoComplete="current-password"
-      />
-      {error ? (
-        <Notice tone="error">
-          <p>{error}</p>
-          {unconfirmed ? (
-            <button
-              type="button"
-              onClick={resend}
-              disabled={busy}
-              className="mt-2 font-medium text-primary underline underline-offset-4 hover:text-foreground"
-            >
-              Send the confirmation email again
-            </button>
-          ) : null}
-        </Notice>
-      ) : null}
-      {resent ? (
-        <Notice tone="success">
-          We sent a new confirmation email. Open the link in it, then sign in.
-        </Notice>
-      ) : null}
-      <SubmitButton busy={busy}>{busy ? "Signing in" : "Sign in"}</SubmitButton>
-      <Link
-        to="/account"
-        search={{ ...keep(next, invite), mode: "forgot" }}
-        className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
-      >
-        Forgot your password?
-      </Link>
-    </form>
+    <div className="grid gap-5">
+      <form onSubmit={submit} className="grid gap-5" noValidate={false}>
+        <EmailField id="signin-email" value={email} onChange={setEmail} />
+        <PasswordField
+          id="signin-password"
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+        />
+        {error ? <Notice tone="error">{error}</Notice> : null}
+        <SubmitButton busy={busy}>{busy ? "Signing in" : "Sign in"}</SubmitButton>
+        <Link
+          to="/account"
+          search={{ ...keep(next, invite), mode: "forgot" }}
+          className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
+        >
+          Forgot your password?
+        </Link>
+      </form>
+      {unconfirmed ? <ResendConfirmation key={unconfirmed} email={unconfirmed} next={next} cooldown={cooldown} onSent={() => setError(null)} /> : null}
+    </div>
   );
 }
 
-function SignUpForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
+function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -187,11 +162,16 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
       const { data, error: failure } = await supabase.auth.signUp({
         email: address,
         password,
-        options: { emailRedirectTo: redirectTo("/account"), ...(invite ? { data: { invite } } : {}) },
+        options: { emailRedirectTo: redirectTo(confirmationPath(next)), ...(invite ? { data: { invite } } : {}) },
       });
-      if (failure) setError(authErrorMessage(failure));
+      // A known address gets the same answer as a new one, so the form never tells who has an account.
+      const known = failure?.code === "user_already_exists" || failure?.code === "email_exists";
+      if (failure && !known) setError(authErrorMessage(failure));
       // With email confirmation on there is no session yet: the visitor is not signed in.
-      else if (!data.session) setSentTo(address);
+      else if (!data.session) {
+        setSentTo(address);
+        cooldown.start();
+      }
     } catch (failure) {
       setError(authErrorMessage(failure));
     } finally {
@@ -201,14 +181,16 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite }: FormProps) {
 
   if (sentTo) {
     return (
-      <div role="status" className="grid gap-4">
-        <MailCheck className="h-8 w-8 text-primary" aria-hidden="true" />
-        <h2 className="display text-3xl">Check your email</h2>
-        <p className="text-foreground/80">
-          We sent a confirmation link to <span className="break-all font-medium text-foreground">{sentTo}</span>.
-          Open it to activate your account, then sign in. If this email already has an account,
-          sign in or reset your password instead.
-        </p>
+      <div className="grid gap-4">
+        <div role="status" className="grid gap-4">
+          <MailCheck className="h-8 w-8 text-primary" aria-hidden="true" />
+          <h2 className="display text-3xl">Check your email</h2>
+          <p className="text-foreground/80">
+            If <span className="break-all font-medium text-foreground">{sentTo}</span> needs confirmation, look for a link
+            in your inbox or spam folder. Open the newest link to continue. Already confirmed? Sign in or reset your password.
+          </p>
+        </div>
+        <ResendConfirmation email={sentTo} next={next} cooldown={cooldown} />
         <Link
           to="/account"
           search={keep(next, invite)}

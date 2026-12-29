@@ -62,6 +62,8 @@ export async function startDiscord(caller: Caller, returnPath: DiscordReturn) {
 
 /** Discord says the member withdrew consent or the connection ended. Any other failure is temporary. */
 class ConsentEnded extends Error {}
+/** Discord refused the access token, which a member can cause by removing SIXM in Discord. */
+class TokenRejected extends Error {}
 
 async function tokenRequest(c: NonNullable<ReturnType<typeof config>>, values: Record<string, string>): Promise<StoredTokens> {
   const response = await fetch("https://discord.com/api/oauth2/token", { method: "POST", signal: AbortSignal.timeout(8000),
@@ -80,6 +82,7 @@ async function tokenRequest(c: NonNullable<ReturnType<typeof config>>, values: R
 export async function verifyDiscordMember(access: string, guild: string): Promise<boolean> {
   const response = await fetch(`${API}/users/@me/guilds/${guild}/member`, { signal: AbortSignal.timeout(8000), headers: { Authorization: `Bearer ${access}` } });
   if (response.status === 404) { await response.body?.cancel(); return false; }
+  if (response.status === 401) { await response.body?.cancel(); throw new TokenRejected(unavailable); }
   if (!response.ok) { await response.body?.cancel(); throw new Error(unavailable); }
   const member = z.object({ user: z.object({ id: snowflake }).optional(), roles: z.array(z.string()), pending: z.boolean().optional() }).parse(await response.json());
   return member.pending !== true;
@@ -115,10 +118,19 @@ export async function discordCallback(request: Request): Promise<Response> {
       const cipher = await encrypt(JSON.stringify(tokens), `tokens:${state.data.user_id}`, c.encryption);
       const saved = await supabaseAdmin.rpc("discord_link_save", { _user: state.data.user_id, _discord: discordId, _guild: c.guild, _cipher: cipher, _member: member });
       outcome = !saved.error && saved.data === "saved" ? "connected" : saved.data === "already_linked" ? "already-linked" : "failed";
-      if (outcome !== "connected") await revoke(c, tokens.access);
+      if (outcome === "failed" && !(await identityInUse(discordId))) await revoke(c, tokens.access);
     } else if (query.data.error) outcome = "cancelled";
   } catch { /* Never log provider bodies, codes, identities or tokens. */ }
   return new Response(null, { status: 303, headers: { Location: `${origin}${state.data.return_path}?discord=${outcome}`, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+}
+
+/**
+ * Revoking one token ends every token of that Discord account's authorization, so a refused attempt must
+ * never revoke while a connection still rests on it. When in doubt, the unused token simply expires.
+ */
+async function identityInUse(discordId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.from("discord_links").select("user_id").eq("discord_id", discordId).limit(1);
+  return error ? true : data.length > 0;
 }
 
 async function revoke(c: NonNullable<ReturnType<typeof config>>, token: string): Promise<void> {
@@ -129,25 +141,44 @@ async function revoke(c: NonNullable<ReturnType<typeof config>>, token: string):
   } catch { /* Local unlink remains effective even if Discord is unavailable. */ }
 }
 
-async function checkLink(userId: string, row: { guild_id: string; tokens_cipher: string }, c: NonNullable<ReturnType<typeof config>>): Promise<boolean> {
+type LinkResult = "member" | "absent" | "ended";
+
+/** A confirmed answer is written; a temporary failure throws and leaves the last verified result standing. */
+async function checkLink(userId: string, row: { guild_id: string; tokens_cipher: string }, c: NonNullable<ReturnType<typeof config>>): Promise<LinkResult> {
   if (row.guild_id !== c.guild) throw new Error(unavailable);
-  let tokens = storedTokens.parse(JSON.parse(await decrypt(row.tokens_cipher, `tokens:${userId}`, c.encryption)));
-  if (tokens.expires < Date.now() + 60_000) {
+  let previous = row.tokens_cipher;
+  let tokens = storedTokens.parse(JSON.parse(await decrypt(previous, `tokens:${userId}`, c.encryption)));
+  const record = async (cipher: string, member: boolean) => {
+    const result = await supabaseAdmin.rpc("discord_link_check", { _user: userId, _previous: previous, _cipher: cipher, _member: member });
+    if (result.error || !result.data) throw new Error(unavailable);
+  };
+  // Saved at once: a later failure must not lose the only refresh token that still works.
+  const refresh = async () => {
+    tokens = await tokenRequest(c, { grant_type: "refresh_token", refresh_token: tokens.refresh });
+    const cipher = await encrypt(JSON.stringify(tokens), `tokens:${userId}`, c.encryption);
+    const saved = await supabaseAdmin.from("discord_links").update({ tokens_cipher: cipher }).eq("user_id", userId).eq("tokens_cipher", previous).select("user_id");
+    if (saved.error || saved.data.length !== 1) throw new Error(unavailable);
+    previous = cipher;
+  };
+  try {
+    const stale = tokens.expires < Date.now() + 60_000;
+    if (stale) await refresh();
+    let member: boolean;
     try {
-      tokens = await tokenRequest(c, { grant_type: "refresh_token", refresh_token: tokens.refresh });
+      member = await verifyDiscordMember(tokens.access, c.guild);
     } catch (error) {
-      if (!(error instanceof ConsentEnded)) throw error;
-      // Membership can no longer be verified, so it stops counting until the member reconnects.
-      const ended = await supabaseAdmin.rpc("discord_link_check", { _user: userId, _previous: row.tokens_cipher, _cipher: row.tokens_cipher, _member: false });
-      if (ended.error) throw new Error(unavailable);
-      return false;
+      if (stale || !(error instanceof TokenRejected)) throw error;
+      await refresh();
+      member = await verifyDiscordMember(tokens.access, c.guild);
     }
+    await record(previous, member);
+    return member ? "member" : "absent";
+  } catch (error) {
+    if (!(error instanceof ConsentEnded)) throw error;
+    // Membership can no longer be verified, so it stops counting until the member reconnects.
+    await record(previous, false);
+    return "ended";
   }
-  const member = await verifyDiscordMember(tokens.access, c.guild);
-  const cipher = await encrypt(JSON.stringify(tokens), `tokens:${userId}`, c.encryption);
-  const result = await supabaseAdmin.rpc("discord_link_check", { _user: userId, _previous: row.tokens_cipher, _cipher: cipher, _member: member });
-  if (result.error || !result.data) throw new Error(unavailable);
-  return member;
 }
 
 export async function checkDiscord(caller: Caller) {
@@ -157,7 +188,9 @@ export async function checkDiscord(caller: Caller) {
     if (!c) return fail("Discord linking is not configured yet.");
     const row = await supabaseAdmin.from("discord_links").select("guild_id,tokens_cipher").eq("user_id", caller.userId).maybeSingle();
     if (row.error || !row.data) return fail("Connect your Discord account first.");
-    await checkLink(caller.userId, row.data, c);
+    const result = await checkLink(caller.userId, row.data, c);
+    if (result === "ended") return fail("SIXM no longer has access to your Discord. Connect it again.");
+    if (result === "absent") return fail("We can’t see you in the SIXM server yet. Join it, accept the server rules and check again.");
     return { ok: true as const };
   } catch { return fail("Discord could not be checked. Try again or reconnect your account."); }
 }

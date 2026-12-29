@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import { useAuth } from "@/components/account/AuthProvider";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
+import { BetaStatus } from "@/components/tester/BetaStatus";
 import { BetaTickets, DrawRules } from "@/components/tester/BetaTickets";
 import { SignupSteps } from "@/components/tester/SignupSteps";
 import { useBetaState } from "@/components/tester/useBetaState";
@@ -81,11 +82,12 @@ function SignedIn({ userId, unified }: { userId: string; unified: boolean }) {
 
 /** What a signed-in account sees: its download, its remaining signup steps, or its tickets. */
 export function BetaAccess({ data, userId, unified = false }: { data: TesterState; userId: string; unified?: boolean }) {
-  if (canDownloadBuild(data.access)) return <Approved state={data} />;
+  if (canDownloadBuild(data.access)) return <Approved state={data} userId={userId} />;
   if (data.access === "revoked") {
     return (
       <State title="Not approved">
         <p className={muted}>Beta access is not active for this account, so it is not part of the draw and the private build is not available to it.</p>
+        <BetaStatus userId={userId} access={data.access} />
       </State>
     );
   }
@@ -95,8 +97,9 @@ export function BetaAccess({ data, userId, unified = false }: { data: TesterStat
     return (
       <State title="You were selected">
         <p className={muted}>
-          The SIXM team makes the final decision before the private build opens for your account. Check back here; we do not send a message.
+          You do not have access yet. The SIXM team makes the final decision before the private build opens for your account. Check back here; we do not send a message.
         </p>
+        <BetaStatus userId={userId} access={data.access} />
         <BetaTickets progress={tickets} />
       </State>
     );
@@ -105,7 +108,9 @@ export function BetaAccess({ data, userId, unified = false }: { data: TesterStat
     return (
       <State title="Finish your signup">
         <p className={muted}>Complete these steps to get your ticket in the draw.</p>
+        <BetaStatus userId={userId} access={data.access} />
         <SignupSteps userId={userId} tickets={tickets} nameIssue={data.nameIssue} />
+        <BetaTickets progress={tickets} />
         <DrawRules />
       </State>
     );
@@ -114,9 +119,10 @@ export function BetaAccess({ data, userId, unified = false }: { data: TesterStat
     <State title="You're in the draw">
       <p className={muted}>
         {data.access === "pending"
-          ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the draw as well."
-          : "Winners are picked at random. Invite friends for more tickets."}
+          ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the draw as well. This is not access yet."
+          : "This is not access yet. Winners are picked at random and approved by the SIXM team."}
       </p>
+      <BetaStatus userId={userId} access={data.access} />
       <BetaTickets progress={tickets} />
       {tickets.needsName || tickets.needsDiscord ? (
         <details className="border-t border-border pt-5" open={Boolean(new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("discord"))}>
@@ -132,7 +138,7 @@ export function BetaAccess({ data, userId, unified = false }: { data: TesterStat
   );
 }
 
-function Approved({ state }: { state: TesterState }) {
+function Approved({ state, userId }: { state: TesterState; userId: string }) {
   const start = useServerFn(getTesterDownload);
   const [error, setError] = useState<string | null>(null);
   const download = useMutation({
@@ -152,8 +158,9 @@ function Approved({ state }: { state: TesterState }) {
 
   return (
     <State
-      title={admin ? "Build access (Admin)" : "You have beta access"}
+      title={admin ? "Build access (Admin)" : "Access granted"}
     >
+      <BetaStatus userId={userId} access={state.access} />
       {state.fileReady ? (
         <>
           <button

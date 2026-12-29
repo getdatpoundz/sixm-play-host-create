@@ -24,7 +24,7 @@ export const Route = createFileRoute("/account")({
       ...(mode === "signup" || mode === "forgot" ? { mode } : {}),
       ...(search["next"] === "tester" ? { next: "tester" as const } : {}),
       ...(invite ? { invite } : {}),
-      ...(["already-linked", "failed", "cancelled"].includes(String(search["discord"])) ? { discord: String(search["discord"]) } : {}),
+      ...(["connected", "already-linked", "failed", "cancelled"].includes(String(search["discord"])) ? { discord: String(search["discord"]) } : {}),
     };
   },
   staticData: { sitemap: false },

@@ -186,6 +186,11 @@ begin
   insert into t(name, ok, got) values ('leaving the server pauses the ticket', public.beta_tickets() ->> 'tickets' = '0' and not exists (select 1 from sixm_private.beta_pool where user_id = heavy), '');
   perform public.discord_link_check(heavy, repeat('fixture', 5), repeat('fixture', 5), true);
   insert into t(name, ok, got) values ('returning brings it back', public.beta_tickets() ->> 'tickets' = '1', '');
+  delete from public.discord_links where user_id = heavy;
+  insert into t(name, ok, got) values ('disconnecting pauses the ticket', public.beta_tickets() ->> 'tickets' = '0', '');
+  perform public.discord_link_save(heavy, '77777' || lpad('1', 13, '0'), guild, repeat('fixture', 5), true);
+  perform public.discord_link_save(heavy, '77777' || lpad('1', 13, '0'), guild, repeat('fixture', 5), true);
+  insert into t(name, ok, got) values ('reconnecting gives the same single ticket', public.beta_tickets() ->> 'tickets' = '1' and (select count(*) = 1 and sum(tickets) = 1 from sixm_private.beta_pool where user_id = heavy), '');
 
   -- Weighting: one account with 9 tickets against one with 1, 4000 picks (expected 3600, 5 standard deviations = 95)
   g := gen_random_uuid(); heavy := gen_random_uuid(); light := gen_random_uuid();

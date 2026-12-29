@@ -39,6 +39,20 @@ begin
   insert into discord_test values('a failing connection is not retried straight away',(select count(*)=0 from public.discord_invite_recheck_claim(inviter)));
   perform public.discord_link_check(ids[1],repeat('fixture',5),repeat('fixture',5),false);
   insert into discord_test values('someone who left stops counting',sixm_private.beta_referrals(inviter)=4);
+  -- Leaving, returning, disconnecting and reconnecting give the same credit back, never an extra one.
+  perform public.discord_link_check(ids[1],repeat('fixture',5),repeat('fixture',5),true);
+  perform public.discord_link_check(ids[1],repeat('fixture',5),repeat('fixture',5),true);
+  insert into discord_test values('returning restores one credit, however often it is checked',sixm_private.beta_referrals(inviter)=5);
+  delete from public.discord_links where user_id=ids[1];
+  insert into discord_test values('disconnecting removes the credit',sixm_private.beta_referrals(inviter)=4);
+  perform public.discord_link_save(ids[1],'99999'||lpad('1',13,'0'),guild,repeat('fixture',5),true);
+  perform public.discord_link_save(ids[1],'99999'||lpad('1',13,'0'),guild,repeat('fixture',5),true);
+  insert into discord_test values('reconnecting twice restores one credit',sixm_private.beta_referrals(inviter)=5 and public.beta_tickets()->>'tickets'='6');
+  delete from public.discord_links where user_id=ids[1];
+  perform public.discord_link_save(ids[5],'99999'||lpad('1',13,'0'),guild,repeat('fixture',5),true);
+  insert into discord_test values('one Discord account never counts for two signups',public.discord_link_save(ids[1],'99999'||lpad('1',13,'0'),guild,repeat('fixture',5),true)='already_linked' and sixm_private.beta_referrals(inviter)=5);
+  perform public.discord_link_save(ids[5],'99999'||lpad('5',13,'0'),guild,repeat('fixture',5),false);
+  perform public.discord_link_save(ids[1],'99999'||lpad('1',13,'0'),guild,repeat('fixture',5),false);
   insert into discord_test values('re-check claim is server-only',not has_function_privilege('authenticated','public.discord_invite_recheck_claim(uuid)','execute') and not has_function_privilege('anon','public.discord_invite_recheck_claim(uuid)','execute') and has_function_privilege('service_role','public.discord_invite_recheck_claim(uuid)','execute')
     and not has_table_privilege('authenticated','sixm_private.invite_recheck','select,insert,update,delete') and (select relrowsecurity from pg_class where oid='sixm_private.invite_recheck'::regclass));
   r := public.discord_invite_progress();

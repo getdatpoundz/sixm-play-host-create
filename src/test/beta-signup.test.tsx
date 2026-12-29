@@ -20,6 +20,7 @@ vi.mock("@/lib/profile.functions", () => ({ checkSignupName: m.checkName, savePr
 vi.mock("@/components/account/useProfile", () => ({ profileKey: (id: string) => ["profile", id], useProfile: () => ({ data: null }), useAvatarUrl: () => null }));
 vi.mock("@/components/account/AccountPanel", () => ({ AccountPanel: () => <p>Profile page</p> }));
 vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => null }));
+vi.mock("@/components/account/useDiscordState", () => ({ useDiscordState: () => ({ isPending: false, data: { configured: true, linked: true, member: true, checkedAt: null } }) }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (call: unknown) => call }));
 vi.mock("@/lib/tester.functions", () => ({
   getTesterDownload: vi.fn(),

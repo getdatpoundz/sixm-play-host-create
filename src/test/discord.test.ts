@@ -4,13 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authorizationUrl, discordOrigin } from "@/lib/discord";
 import { decrypt, digest, encrypt, pkceChallenge } from "@/lib/discord-crypto.server";
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), cookie: vi.fn(), setCookie: vi.fn() }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc } }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), cookie: vi.fn(), setCookie: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc, from: mocks.from } }));
 vi.mock("@tanstack/react-start/server", () => ({ getCookie: mocks.cookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequest: vi.fn() }));
-import { discordCallback, recheckForDraw, recheckInvitedMembers, verifyDiscordMember } from "@/lib/discord.server";
+import { checkDiscord, disconnectDiscord, discordCallback, recheckForDraw, recheckInvitedMembers, verifyDiscordMember } from "@/lib/discord.server";
+import type { Caller } from "@/lib/marketplace.server";
 
 beforeEach(() => {
-  vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); mocks.rpc.mockReset(); mocks.cookie.mockReset();
+  vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); mocks.rpc.mockReset(); mocks.from.mockReset(); mocks.cookie.mockReset();
   for (const name of ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_GUILD_ID", "DISCORD_TOKEN_ENCRYPTION_KEY"]) vi.stubEnv(name, "");
 });
 
@@ -155,5 +156,111 @@ describe("Re-checks of older referrals", () => {
         : Response.json({ error: "invalid_client" }, { status: 401 })));
     expect(await recheckForDraw(inviter)).toEqual({ ok: true, checked: 2, unanswered: 1 });
     expect(saved()).toEqual([expect.objectContaining({ _user: rows[0]!.user_id, _member: false })]);
+  });
+});
+
+describe("Connecting, leaving and returning", () => {
+  const userId = "00000000-0000-4000-8000-000000000030";
+  const caller = { userId } as Caller;
+  const guild = "999999999999999999";
+  const key = "fixture-only".repeat(6);
+  const discordId = "888888888888888888";
+  const tokens = { access_token: "new-access", refresh_token: "new-refresh", expires_in: 3600, token_type: "Bearer", scope: "identify guilds.members.read" };
+  type Row = { user_id: string; discord_id: string; guild_id: string; tokens_cipher: string; member: boolean };
+  let links: Row[];
+  let discord: Record<"token" | "member" | "me", () => Response>;
+  const requests = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+  const revoked = () => requests().filter((url) => url.endsWith("/revoke")).length;
+  const cipherFor = (user: string, expires = Date.now() + 3_600_000) => encrypt(JSON.stringify({ access: "old-access", refresh: "old-refresh", expires }), `tokens:${user}`, key);
+
+  /** A small stand-in for the private table and its database functions, with one owner per Discord account. */
+  beforeEach(() => {
+    links = [];
+    for (const [name, value] of Object.entries({ DISCORD_CLIENT_ID: guild, DISCORD_CLIENT_SECRET: "fixture", DISCORD_GUILD_ID: guild, DISCORD_TOKEN_ENCRYPTION_KEY: key })) vi.stubEnv(name, value);
+    mocks.cookie.mockReturnValue("b".repeat(64));
+    mocks.rpc.mockImplementation(async (name: string, args: Record<string, unknown>) => {
+      if (name === "discord_oauth_take") return { error: null, data: { user_id: userId, verifier_cipher: await encrypt("verifier", `oauth:${userId}`, key), redirect_uri: "https://joinsixm.com/api/public/discord/callback", return_path: "/account" } };
+      if (name === "discord_link_save") {
+        if (links.some((row) => row.discord_id === args["_discord"] && row.user_id !== args["_user"])) return { data: "already_linked", error: null };
+        links = [...links.filter((row) => row.user_id !== args["_user"]), { user_id: String(args["_user"]), discord_id: String(args["_discord"]), guild_id: guild, tokens_cipher: String(args["_cipher"]), member: args["_member"] === true }];
+        return { data: "saved", error: null };
+      }
+      if (name === "discord_link_check") {
+        const row = links.find((item) => item.user_id === args["_user"] && item.tokens_cipher === args["_previous"]);
+        if (row) Object.assign(row, { tokens_cipher: args["_cipher"], member: args["_member"] });
+        return { data: Boolean(row), error: null };
+      }
+      return { data: true, error: null };
+    });
+    mocks.from.mockImplementation(() => {
+      const filters: [keyof Row, unknown][] = [];
+      let action: "select" | "delete" | Partial<Row> = "select";
+      const run = () => {
+        const hits = links.filter((row) => filters.every(([column, value]) => row[column] === value));
+        if (action === "delete") links = links.filter((row) => !hits.includes(row));
+        else if (action !== "select") for (const row of hits) Object.assign(row, action);
+        return { data: hits, error: null };
+      };
+      const query = {
+        select: () => query,
+        update: (values: Partial<Row>) => { action = values; return query; },
+        delete: () => { action = "delete"; return query; },
+        eq: (column: keyof Row, value: unknown) => { filters.push([column, value]); return query; },
+        limit: () => query,
+        maybeSingle: async () => ({ data: run().data[0] ?? null, error: null }),
+        then: (done: (value: unknown) => unknown) => Promise.resolve(run()).then(done),
+      };
+      return query;
+    });
+    discord = { token: () => Response.json(tokens), me: () => Response.json({ id: discordId }), member: () => Response.json({ roles: [], pending: false }) };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+      url.endsWith("/revoke") ? new Response(null) : url.endsWith("/token") ? discord.token() : url.endsWith("/member") ? discord.member() : discord.me()));
+  });
+
+  const callback = async (query: string) =>
+    (await discordCallback(new Request(`https://joinsixm.com/api/public/discord/callback?state=${"a".repeat(64)}&${query}`))).headers.get("Location");
+
+  it("connects, notices a departure, takes the member back and disconnects, always with one connection", async () => {
+    expect(await callback("code=ok")).toBe("https://joinsixm.com/account?discord=connected");
+    expect(links).toMatchObject([{ user_id: userId, member: true }]);
+    discord.member = () => new Response(null, { status: 404 });
+    expect(await checkDiscord(caller)).toMatchObject({ ok: false, error: expect.stringContaining("can’t see you in the SIXM server") });
+    expect(links).toMatchObject([{ member: false }]);
+    discord.member = () => Response.json({ roles: [], pending: false });
+    expect(await checkDiscord(caller)).toEqual({ ok: true });
+    expect(await callback("code=again")).toContain("discord=connected");
+    expect(links).toMatchObject([{ user_id: userId, member: true }]);
+    expect(revoked()).toBe(0);
+    expect(await disconnectDiscord(caller)).toEqual({ ok: true });
+    expect(links).toEqual([]);
+    expect(revoked()).toBe(1);
+  });
+  it("changes nothing when the member cancels, and tells that apart from a failure", async () => {
+    expect(await callback("error=access_denied")).toContain("discord=cancelled");
+    expect(fetch).not.toHaveBeenCalled();
+    discord.token = () => new Response(null, { status: 503 });
+    expect(await callback("code=ok")).toContain("discord=failed");
+    expect(links).toEqual([]);
+  });
+  it("refuses a Discord account another SIXM account uses, without ending that connection", async () => {
+    const other = "00000000-0000-4000-8000-000000000031";
+    links = [{ user_id: other, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(other), member: true }];
+    expect(await callback("code=ok")).toContain("discord=already-linked");
+    expect(links).toMatchObject([{ user_id: other, member: true }]);
+    expect(revoked()).toBe(0);
+  });
+  it("asks for a new connection when the member removed SIXM in Discord", async () => {
+    links = [{ user_id: userId, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(userId), member: true }];
+    discord.member = () => new Response(null, { status: 401 });
+    discord.token = () => Response.json({ error: "invalid_grant" }, { status: 400 });
+    expect(await checkDiscord(caller)).toMatchObject({ ok: false, error: expect.stringContaining("Connect it again") });
+    expect(links).toMatchObject([{ member: false }]);
+  });
+  it("keeps the verified result through a temporary failure and saves the renewed token", async () => {
+    links = [{ user_id: userId, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(userId, 0), member: true }];
+    discord.member = () => new Response(null, { status: 429 });
+    expect((await checkDiscord(caller)).ok).toBe(false);
+    expect(links).toMatchObject([{ member: true }]);
+    expect(JSON.parse(await decrypt(links[0]!.tokens_cipher, `tokens:${userId}`, key))).toMatchObject({ refresh: "new-refresh" });
   });
 });

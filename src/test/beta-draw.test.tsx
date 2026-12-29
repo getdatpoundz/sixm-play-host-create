@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ isAdmin: vi.fn(), rpc: vi.fn(), recheck: vi.fn(), get: vi.fn(), refresh: vi.fn(), run: vi.fn() }));
+const m = vi.hoisted(() => ({ isAdmin: vi.fn(), rpc: vi.fn(), recheck: vi.fn(), get: vi.fn(), refresh: vi.fn(), run: vi.fn(), discord: vi.fn() }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: m.rpc } }));
 vi.mock("@/lib/marketplace.server", () => ({ isAdmin: m.isAdmin }));
 vi.mock("@/lib/discord.server", () => ({ recheckForDraw: m.recheck }));
@@ -10,6 +10,7 @@ vi.mock("@/lib/tester.functions", () => ({ getBetaDraw: m.get, refreshBetaDraw: 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: unknown }) => <a href="#x">{children as string}</a> }));
 vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => <p>Discord step</p> }));
+vi.mock("@/components/account/useDiscordState", () => ({ useDiscordState: m.discord }));
 vi.mock("@/lib/profile.functions", () => ({ saveProfileName: vi.fn() }));
 vi.mock("@/components/account/AuthProvider", () => ({ useAuth: vi.fn() }));
 
@@ -25,7 +26,12 @@ const requestId = "00000000-0000-4000-8000-000000000002";
 const draw = { id: requestId, admin: "admin@example.test", created_at: "2026-12-28T10:00:00Z", entrants: 8, tickets: 147,
   winners: [{ user_id: "w", email: "winner@example.test", tickets: 6, ticket_number: 12, round_tickets: 147, status: "pending" }] };
 
-beforeEach(() => Object.values(m).forEach((mock) => mock.mockReset()));
+const discord = (linked: boolean, member: boolean) => m.discord.mockReturnValue({ isPending: false, data: { configured: true, linked, member, checkedAt: null } });
+
+beforeEach(() => {
+  Object.values(m).forEach((mock) => mock.mockReset());
+  discord(true, true);
+});
 afterEach(cleanup);
 
 describe("beta draw on the server", () => {
@@ -117,7 +123,25 @@ describe("what an account sees", () => {
     cleanup();
     show("none", 0, { tickets: 0, entered: false, complete: false, needsDiscord: true });
     expect(screen.getByText("Discord step")).toBeInTheDocument();
-    expect(screen.queryByTestId("ticket-total")).not.toBeInTheDocument();
+    expect(screen.getByTestId("ticket-total")).toHaveTextContent(/^0$/);
+    expect(screen.getByTestId("ticket-breakdown")).toHaveTextContent("Your tickets count once your signup is complete.");
+    expect(screen.getByLabelText("Your invite link")).toBeInTheDocument();
+  });
+  it("shows access as granted only for approved accounts, never for draw entry or selection", () => {
+    const cases = [["none", {}, "Not granted"], ["pending", { selected: true, entered: false }, "Not granted"], ["approved", {}, "Granted"], ["revoked", {}, "Not approved"]] as const;
+    for (const [access, extra, text] of cases) {
+      show(access, 0, extra);
+      expect(within(screen.getByTestId("beta-status")).getByText("Access").nextElementSibling).toHaveTextContent(new RegExp(`^${text}$`));
+      cleanup();
+    }
+  });
+  it("tells not connected, connected and server member apart", () => {
+    for (const [linked, member, text] of [[false, false, "Not connected"], [true, false, "Connected, not in the server"], [true, true, "In the SIXM server"]] as const) {
+      discord(linked, member);
+      show("none", 0);
+      expect(within(screen.getByTestId("beta-status")).getByText(text)).toBeInTheDocument();
+      cleanup();
+    }
   });
   it("reminds an earlier account without taking its ticket", () => {
     show("none", 0, { needsDiscord: true });

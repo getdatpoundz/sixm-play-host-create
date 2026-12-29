@@ -37,8 +37,8 @@ export function Hero() {
               </span>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-7 text-secondary-text">
-              We’re building an official SIXM community server for the beta. Sign up for a chance to
-              play and join our Discord for community events.
+              Be among the first to experience SIXM. Sign up for the beta and join our Discord for
+              exclusive events, development updates and community playtests.
             </p>
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
               <RegistrationButton size="xl" className="sm:px-10" />

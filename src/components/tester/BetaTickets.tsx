@@ -10,8 +10,8 @@ const plural = (count: number, one: string, many: string) => `${count.toLocaleSt
 /** Ticket total, personal link, next goal and signups that do not count yet. */
 export function BetaTickets({ progress }: { progress: TicketProgress }) {
   return (
-    <div className="grid gap-6">
-      <div className="flex items-center gap-5 rounded-md border border-border bg-surface p-5">
+    <section aria-label="Your tickets" className="grid min-w-0 gap-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-md border border-border bg-surface p-4">
         <span className="display text-6xl leading-none text-primary" data-testid="ticket-total">{progress.tickets.toLocaleString("en-GB")}</span>
         <div>
           <p className="font-semibold">{progress.tickets === 1 ? "ticket" : "tickets"} in the draw</p>
@@ -22,7 +22,7 @@ export function BetaTickets({ progress }: { progress: TicketProgress }) {
       </div>
       <InviteLink code={progress.code} qualified={progress.qualified} />
       <Pending progress={progress} />
-    </div>
+    </section>
   );
 }
 
@@ -67,24 +67,25 @@ function InviteLink({ code, qualified }: { code: string; qualified: number }) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 gap-3">
       <label htmlFor="invite-link" className="font-semibold">
         Your invite link
       </label>
+      <p className="text-sm text-secondary-text">Earn one extra ticket for each friend who finishes signup through your link.</p>
       <input
         id="invite-link"
         readOnly
         value={link}
         onFocus={(event) => event.currentTarget.select()}
-        className="h-12 min-w-0 border border-input bg-background px-4 font-mono text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-12 min-w-0 rounded-md border border-input bg-background px-3 font-mono text-xs text-ellipsis text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => void copy()} className={cn(primaryButton, "flex-1")}>
+        <button type="button" onClick={() => void copy()} className={cn(primaryButton, "flex-1 px-2 whitespace-nowrap sm:px-5")}>
           {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
           {copied ? "Copied" : "Copy link"}
         </button>
         {typeof navigator !== "undefined" && "share" in navigator ? (
-          <button type="button" onClick={() => void share()} className={cn(outlineButton, "flex-1")}>
+          <button type="button" onClick={() => void share()} className={cn(outlineButton, "flex-1 px-2 sm:px-5")}>
             <Share2 className="h-4 w-4" aria-hidden="true" />
             Share
           </button>

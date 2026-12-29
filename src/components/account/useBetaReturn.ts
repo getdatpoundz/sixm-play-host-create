@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 
 import { useAuth } from "@/components/account/AuthProvider";
 
-/** Search values that bring a signed-out visitor who came from /tester back there after signing in. */
+/** Keep the beta signup context for old links while switching between account forms. */
 export function useBetaReturn(): { next?: "tester" } {
   const { status } = useAuth();
   const fromTester = useRouterState({

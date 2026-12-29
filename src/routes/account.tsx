@@ -1,4 +1,4 @@
-import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { AccountPanel } from "@/components/account/AccountPanel";
 import { AccountShell } from "@/components/account/AccountShell";
@@ -37,12 +37,10 @@ function AccountPage() {
   const invite = cleanInviteCode(rawInvite) ?? undefined;
   const { status, user } = useAuth();
 
-  if (user && next === "tester") return <Navigate to="/tester" replace />;
-
   if (user) {
     return (
-      <AccountShell title="Your account">
-        <AccountPanel user={user} />
+      <AccountShell title="My account">
+        <AccountPanel key={user.id} user={user} />
       </AccountShell>
     );
   }

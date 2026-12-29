@@ -17,7 +17,7 @@ export function authRedirectBase(hostname: string, origin: string): string {
   return local || preview ? origin : PRODUCTION_ORIGIN;
 }
 
-/** Every confirmation email continues on the beta page, where the remaining signup steps are. */
+/** Beta links, including previously sent emails, finish signup on the account page. */
 export const CONFIRMATION_PATH = "/account?next=tester";
 
 export type AuthLanding = {

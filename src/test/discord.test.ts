@@ -5,9 +5,9 @@ import { authorizationUrl, discordOrigin, discordOutcome } from "@/lib/discord";
 import { decrypt, digest, encrypt, pkceChallenge } from "@/lib/discord-crypto.server";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), cookie: vi.fn(), setCookie: vi.fn() }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc, from: mocks.from } }));
-vi.mock("@tanstack/react-start/server", () => ({ getCookie: mocks.cookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequest: vi.fn() }));
-import { checkDiscord, disconnectDiscord, discordCallback, getDiscordState, recheckForDraw, recheckInvitedMembers, syncDiscord, verifyDiscordMember } from "@/lib/discord.server";
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc, from: mocks.from, auth: { admin: { getUserById: async () => ({ data: { user: { id: "u" } }, error: null }) } } } }));
+vi.mock("@tanstack/react-start/server", () => ({ getCookie: mocks.cookie, setCookie: mocks.setCookie, setResponseHeader: vi.fn(), getRequest: () => ({ url: "https://joinsixm.com/welcome" }) }));
+import { checkDiscord, disconnectDiscord, discordCallback, getDiscordState, startDiscord, recheckForDraw, recheckInvitedMembers, syncDiscord, verifyDiscordMember } from "@/lib/discord.server";
 import type { Caller } from "@/lib/marketplace.server";
 
 beforeEach(() => {
@@ -285,7 +285,7 @@ describe("Connecting, leaving and returning", () => {
     links = [{ user_id: userId, discord_id: discordId, guild_id: guild, tokens_cipher: await cipherFor(userId), member: true }];
     discord.member = () => new Response(null, { status: 401 });
     discord.token = () => Response.json({ error: "invalid_grant" }, { status: 400 });
-    expect(await checkDiscord(caller)).toMatchObject({ ok: false, error: expect.stringContaining("Join Discord again") });
+    expect(await checkDiscord(caller)).toMatchObject({ ok: false, error: expect.stringContaining("connect it again") });
     expect(links).toMatchObject([{ member: false }]);
   });
   it("keeps the verified result through a temporary failure and saves the renewed token", async () => {
@@ -370,6 +370,18 @@ describe("Connecting, leaving and returning", () => {
       expect(methods()).toContain(`DELETE /members/${wrong}/roles/${role}`);
       expect(methods()).toContain(`PUT ${ROLE}`);
       expect(sync.get(wrong)).toMatchObject({ desired: false, settled: true });
+    });
+    it("only connects a member who did not ask to join, and leaves the server for the next step", async () => {
+      discord.token = () => Response.json(tokens);
+      expect(await callback("code=ok")).toContain("discord=connected");
+      expect(calls).toEqual([]);
+      expect(links).toMatchObject([{ user_id: userId, member: false }]);
+    });
+    it.each([["connect", "identify guilds.members.read"], ["join", "identify guilds.members.read guilds.join"]] as const)("asks Discord for only what %s needs", async (mode, scope) => {
+      const base = mocks.from.getMockImplementation()!;
+      mocks.from.mockImplementation((table: string) => (table === "discord_oauth_states" ? { insert: async () => ({ error: null }) } : base(table)));
+      const started = await startDiscord(caller, { returnPath: "/welcome", mode });
+      expect(started.ok && new URL(started.url).searchParams.get("scope")).toBe(scope);
     });
     it("skips joining for someone who is already a member and never gives the role twice", async () => {
       server.joined = true;

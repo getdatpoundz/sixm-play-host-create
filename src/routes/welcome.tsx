@@ -7,7 +7,7 @@ import { discordOutcome, type DiscordOutcome } from "@/lib/discord";
 import { pageHead } from "@/lib/seo";
 
 const title = "Welcome to SIXM — Your Beta Ticket";
-const description = "Your email is confirmed. See how the SIXM beta draw works, join the community if you like and get your invite link.";
+const description = "Your email is confirmed. See how the SIXM early beta draw works, join the community if you like and get your invite link.";
 
 export const Route = createFileRoute("/welcome")({
   validateSearch: (search: Record<string, unknown>): { discord?: DiscordOutcome } => {

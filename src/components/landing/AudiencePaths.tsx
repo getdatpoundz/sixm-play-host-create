@@ -8,11 +8,11 @@ const steps = [
   ["Create your SIXM account", "Choose a display name and use an email you can check."],
   [
     "Confirm your email",
-    "Open the link we send you. Then you have one ticket in the draw.",
+    "Open the link we send you. Then you have one ticket in the early beta draw.",
   ],
   [
     "Join the community (optional)",
-    "Join Discord for news and events, and invite friends for more tickets. Your ticket is yours either way.",
+    "Connect or join Discord for news and events, and invite friends for more tickets. Your ticket is yours either way.",
   ],
 ] as const;
 
@@ -21,9 +21,9 @@ export function AudiencePaths() {
     <section id="beta" aria-labelledby="beta-title">
       <div className="site-width grid items-start gap-10 py-16 md:grid-cols-2 md:gap-16 sm:py-20">
         <div>
-          <SectionHeading id="beta-title" eyebrow="Beta draw" title="How to enter the beta">
-            A confirmed account puts you in the draw. Places are limited, so signing up doesn’t guarantee
-            access.
+          <SectionHeading id="beta-title" eyebrow="Early beta access" title="How to enter the beta">
+            The draw is for early beta access — everyone will get access to the beta later on. Early
+            spots are limited, so signing up doesn’t guarantee an early spot.
           </SectionHeading>
           <div className="mt-7 flex flex-wrap items-center gap-5">
             <RegistrationButton />

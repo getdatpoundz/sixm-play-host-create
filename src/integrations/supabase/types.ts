@@ -1486,6 +1486,8 @@ export type Database = {
         Returns: string
       }
       tester_release_version: { Args: { _name: string }; Returns: string }
+      welcome_email_claim: { Args: { _user: string }; Returns: string }
+      welcome_email_done: { Args: { _user: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin"

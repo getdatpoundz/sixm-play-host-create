@@ -21,7 +21,7 @@ import type { OnboardingState, OnboardingStep, TesterState, TicketProgress } fro
 import { saveOnboarding } from "@/lib/tester.functions";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["How it works", "Join Discord", "You’re in"] as const;
+const STEPS = ["How it works", "Discord", "You’re in"] as const;
 const CELEBRATION_MS = 3500;
 const big = cn(primaryButton, "min-h-14 w-full text-lg");
 const heading = "headline text-4xl uppercase focus:outline-hidden sm:text-6xl";
@@ -185,7 +185,7 @@ function HowItWorks({ userId, state, tickets, title, busy, onContinue }: {
       <p className="mt-4 flex items-center gap-3 text-lg">
         <TicketIcon className="h-6 w-auto text-primary" />
         {/* An invited friend can join before this page opens, so the real total is shown. */}
-        {tickets.entered ? `You have ${tickets.tickets} ${tickets.tickets === 1 ? "ticket" : "tickets"} in the beta draw.` : "Your account is ready."}
+        {tickets.entered ? `You have ${tickets.tickets} ${tickets.tickets === 1 ? "ticket" : "tickets"} in the early beta draw.` : "Your account is ready."}
       </p>
       {tickets.needsName ? (
         <div className="mt-8 rounded-md border border-border bg-card p-5 sm:p-6">
@@ -194,9 +194,9 @@ function HowItWorks({ userId, state, tickets, title, busy, onContinue }: {
         </div>
       ) : null}
       <ul className="mt-6 divide-y divide-border">
-        <Row icon={DiscordIcon} title="Join Discord">{tickets.bonusEnabled ? "Optional. Join for one bonus ticket." : "Optional. Get news and take part in events."}</Row>
+        <Row icon={DiscordIcon} title="Connect or join Discord">{tickets.bonusEnabled ? "Optional. Be in our server for one bonus ticket." : "Optional. Get news and take part in events."}</Row>
         <Row icon={UserPlus} title="Invite friends">Each friend who confirms their email and joins the SIXM Discord adds one ticket.</Row>
-        <Row icon={ShieldCheck} title="Winners are drawn">Picked at random, then approved by SIXM. A ticket never guarantees access.</Row>
+        <Row icon={ShieldCheck} title="Winners are drawn">For early beta access: picked at random, then approved by SIXM. A ticket never guarantees an early spot, but everyone gets access to the beta later on.</Row>
       </ul>
       {tickets.needsName ? null : (
         <Actions><button type="button" disabled={busy} onClick={onContinue} className={big}>{busy ? "One moment…" : "Continue"}</button></Actions>
@@ -229,17 +229,18 @@ function JoinDiscord({ userId, tickets, title, busy, onSkip }: { userId: string;
           <TicketIcon className="h-10 w-auto text-primary" />
           <div>
             <h2 className="display text-2xl text-primary">+1 BONUS TICKET</h2>
-            <p className="mt-1 text-sm text-secondary-text">Join the official SIXM Discord for one more ticket in the beta draw.</p>
+            <p className="mt-1 text-sm text-secondary-text">Connect Discord and be in the SIXM server for one more ticket in the early beta draw.</p>
           </div>
         </div>
       ) : null}
-      <Actions>
+      {/* Two choices are too tall to stay fixed over the text on a small phone. */}
+      <div className="mt-8 grid gap-2">
         <DiscordJoin userId={userId} returnPath="/welcome" />
         <button type="button" disabled={busy} onClick={onSkip}
           className="min-h-11 justify-self-center rounded-sm px-4 font-medium text-secondary-text hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
           Maybe later
         </button>
-      </Actions>
+      </div>
     </>
   );
 }
@@ -259,7 +260,7 @@ function Finished({ userId, tickets, title, celebrating, onFinish }: { userId: s
         {celebrating ? "You’re connected." : tickets.entered ? "You’re in the draw." : "You’re all set."}
       </h1>
       <p className="mt-4 text-lg text-secondary-text">
-        {celebrating ? "Welcome to the SIXM community." : tickets.member ? "We’ll show any selection on your account page." : "You can join Discord later from your account page."}
+        {celebrating ? "Welcome to the SIXM community." : tickets.member ? "We’ll show any selection on your account page." : "You can connect or join Discord later from your account page."}
       </p>
       {tickets.entered ? (
         <p className="mt-6 flex items-center gap-4">

@@ -41,7 +41,7 @@ const structuredData = {
 
 const title = "SIXM — GTA VI Multiplayer Beta Signups";
 const description =
-  "Sign up for the SIXM GTA VI multiplayer beta draw, join us on Discord or partner with us as a server owner, developer or creator.";
+  "Sign up for the SIXM GTA VI multiplayer early beta draw, join us on Discord or partner with us as a server owner, developer or creator.";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },

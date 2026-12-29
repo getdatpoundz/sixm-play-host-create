@@ -47,7 +47,7 @@ describe("SIXM landing actions", () => {
       "/account?mode=signup",
     );
     expect(screen.getByRole("link", { name: "Join Discord" })).toHaveAttribute("href", DISCORD_URL);
-    expect(screen.getByRole("link", { name: "How the beta draw works" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "How the early beta draw works" })).toHaveAttribute(
       "href",
       "/#beta",
     );

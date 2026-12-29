@@ -23,6 +23,7 @@ import {
   type TesterState,
   type TicketProgress,
 } from "./tester";
+import { sendWelcomeEmail } from "./welcome-email.server";
 
 const fail = (error: string) => ({ ok: false as const, error });
 
@@ -91,6 +92,8 @@ export async function getState(caller: Caller): Promise<TesterState> {
   const claim = first.tickets?.needsName ? await claimSignupName(caller) : null;
   const { tickets, onboarding } = claim?.saved ? await betaAccount(caller) : first;
   const nameIssue = claim?.issue ?? null;
+  // The email says there is a ticket, so it waits until there is one.
+  if (tickets?.entered) await sendWelcomeEmail(caller.userId);
   if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, tickets, nameIssue, onboarding };
   const release = await activeRelease(caller);
   // A release is only ever activated after its stored file was verified; 0.20.5 is the fallback.

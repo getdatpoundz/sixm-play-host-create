@@ -182,7 +182,7 @@ describe("welcome steps for a new account", () => {
     const tab = await openTab("/account");
     expect(await tab.screen.findByRole("heading", { name: "Email confirmed." })).toBeInTheDocument();
     expect(tab.app.state.location.pathname).toBe("/welcome");
-    expect(tab.screen.getByText("You have 1 ticket in the beta draw.")).toBeInTheDocument();
+    expect(tab.screen.getByText("You have 1 ticket in the early beta draw.")).toBeInTheDocument();
     tab.press("Continue");
     expect(await tab.screen.findByRole("heading", { name: "Join the SIXM community." })).toHaveFocus();
     expect(tab.screen.getByTestId("bonus-card")).toHaveTextContent("+1 BONUS TICKET");
@@ -404,7 +404,7 @@ describe("beta wording", () => {
     expect(text).not.toContain("access programme;");
     const { Route } = await import("@/routes/tester");
     const head = JSON.stringify(await (Route.options.head as unknown as () => unknown)());
-    expect(head).toContain("Private Beta Draw");
+    expect(head).toContain("Early Beta Draw");
     expect(head + text).not.toMatch(/private alpha/i);
   });
 });

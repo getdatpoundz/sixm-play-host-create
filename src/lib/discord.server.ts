@@ -4,7 +4,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { authorizationUrl, DISCORD_CALLBACK, DISCORD_JOIN_SCOPE, discordOrigin, discordReturn, discordTokens, snowflake, storedTokens,
-  type DiscordOutcome, type DiscordReturn, type DiscordState, type StoredTokens } from "./discord";
+  type DiscordOutcome, type DiscordStart, type DiscordState, type StoredTokens } from "./discord";
 import { botConfig, joinServer, syncRoles } from "./discord-bot.server";
 import { decrypt, digest, encrypt, pkceChallenge, randomOpaque } from "./discord-crypto.server";
 import type { Caller } from "./marketplace.server";
@@ -48,7 +48,7 @@ export async function getDiscordState(caller: Caller): Promise<DiscordState> {
 const cookieOptions = { httpOnly: true, secure: true, sameSite: "lax" as const, path: DISCORD_CALLBACK, maxAge: 600 };
 const cookieName = (state: string) => `sixm-discord-${state.slice(0, 16)}`;
 
-export async function startDiscord(caller: Caller, returnPath: DiscordReturn) {
+export async function startDiscord(caller: Caller, { returnPath, mode }: DiscordStart) {
   setResponseHeader("Cache-Control", "no-store");
   const c = await configured();
   if (!c) return fail("Discord linking is not configured yet.");
@@ -65,7 +65,7 @@ export async function startDiscord(caller: Caller, returnPath: DiscordReturn) {
     user_id: caller.userId, verifier_cipher: await encrypt(verifier, `oauth:${caller.userId}`, c.encryption), redirect_uri: redirectUri, return_path: returnPath });
   if (saved.error) return fail("Discord linking could not start. Try again.");
   setCookie(cookieName(state), browser, cookieOptions);
-  return { ok: true as const, url: authorizationUrl(c.clientId, redirectUri, state, await pkceChallenge(verifier), Boolean(botConfig(c.guild))) };
+  return { ok: true as const, url: authorizationUrl(c.clientId, redirectUri, state, await pkceChallenge(verifier), mode === "join" && Boolean(botConfig(c.guild))) };
 }
 
 /** Discord says the member withdrew consent or the connection ended. Any other failure is temporary. */
@@ -142,7 +142,7 @@ export async function discordCallback(request: Request): Promise<Response> {
 }
 
 /**
- * Links the consenting account, joins the server when it is not there yet, and verifies the result.
+ * Links the consenting account, joins the server when the member asked for that and is not there yet, and verifies the result.
  * Another Discord account replaces the current one in a single write, so a failed change leaves it standing.
  */
 async function connect(userId: string, tokens: StoredTokens & { canJoin: boolean }, c: NonNullable<ReturnType<typeof config>>): Promise<DiscordOutcome> {
@@ -248,9 +248,9 @@ export async function checkDiscord(caller: Caller) {
     const c = await configured();
     if (!c) return fail("Discord linking is not configured yet.");
     const row = await supabaseAdmin.from("discord_links").select("guild_id,tokens_cipher").eq("user_id", caller.userId).maybeSingle();
-    if (row.error || !row.data) return fail("Join Discord first.");
+    if (row.error || !row.data) return fail("Connect Discord first.");
     const result = await checkLink(caller.userId, row.data, c);
-    if (result === "ended") return fail("SIXM no longer has access to your Discord. Press Join Discord again.");
+    if (result === "ended") return fail("SIXM no longer has access to your Discord. Press Change Discord account to connect it again.");
     if (result === "rules") return fail("You’re in the server. Accept its rules in Discord, then check again.");
     if (result === "absent") return fail("We can’t see you in the SIXM server yet. Join it, accept the server rules and check again.");
     return { ok: true as const };

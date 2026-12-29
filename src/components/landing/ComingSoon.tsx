@@ -18,7 +18,7 @@ export function ComingSoon({ feature }: { feature: FeatureId }) {
             <h1 className="headline mt-4 text-6xl lg:text-8xl">Coming soon</h1>
             <p className="mt-5 max-w-md text-lg text-secondary-text">{description}</p>
             <p className="mt-3 max-w-md text-secondary-text">
-              Enter the beta draw or join our Discord for community events.
+              Enter the early beta draw or join our Discord for community events.
             </p>
             <div className="mt-7 flex flex-wrap gap-3 max-[380px]:flex-col">
               <RegistrationButton />

@@ -49,7 +49,7 @@ export function Hero() {
               hash="beta"
               className="mt-3 inline-flex py-2 text-sm text-secondary-text underline underline-offset-4 hover:text-primary"
             >
-              How the beta draw works
+              How the early beta draw works
             </Link>
           </div>
           <SixmSnail className="mx-auto w-[86%] max-w-sm md:w-full md:max-w-[35rem]" />

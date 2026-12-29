@@ -8,9 +8,12 @@ export const DISCORD_CALLBACK = "/api/public/discord/callback";
 export const snowflake = z.string().regex(/^[0-9]{17,20}$/);
 export const discordReturn = z.enum(["/account", "/tester", "/welcome"]);
 export type DiscordReturn = z.infer<typeof discordReturn>;
+/** "connect" only links the account; "join" also asks to be added to the SIXM server. */
+export const discordStart = z.object({ returnPath: discordReturn, mode: z.enum(["connect", "join"]) }).strict();
+export type DiscordStart = z.infer<typeof discordStart>;
 /** "unavailable": the role is not set up yet. "verified" only after Discord confirmed it. */
 export type DiscordRole = "unavailable" | "none" | "pending" | "verified";
-/** joins: connecting also joins the server. Without it the member uses the invite link. */
+/** joins: the site can add a member to the server. Without it the member uses the invite link. */
 export type DiscordState = { configured: boolean; joins: boolean; linked: boolean; name: string | null; member: boolean; role: DiscordRole; checkedAt: string | null };
 
 /** How a trip to Discord ended. Fixed codes, so the address can never put its own text on the page. */

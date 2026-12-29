@@ -21,12 +21,12 @@ const faq = [
     a: "Public downloads and servers are still closed. We have the multiplayer foundation in place and we’re improving how players and the world stay in sync. Testing is currently limited to approved accounts. You’ll need your own compatible GTA VI installation.",
   },
   {
-    q: "How does the private beta draw work?",
-    a: "Create an account and confirm your email. That gives you one ticket; joining Discord is optional. Each new player who signs up through your personal link, confirms their email and joins the SIXM Discord adds another. There’s no limit. More tickets improve your odds, but a place isn’t guaranteed. The team reviews selections before granting access.",
+    q: "How does the early beta draw work?",
+    a: "The draw is only for early beta access. Everyone will get access to the beta later on. To enter, create an account and confirm your email. That gives you one ticket; joining Discord is optional. Each new player who signs up through your personal link, confirms their email and joins the SIXM Discord adds another. There’s no limit. More tickets improve your odds, but an early spot isn’t guaranteed. The team reviews selections before granting access.",
   },
   {
     q: "Where do I find SIXM events?",
-    a: "Join the official SIXM Discord for announcements and playtest updates. Joining is optional and not needed to enter the beta draw.",
+    a: "Join the official SIXM Discord for announcements and playtest updates. Joining is optional and not needed to enter the early beta draw.",
   },
   {
     q: "Can I move my FiveM setup to SIXM?",
@@ -90,10 +90,10 @@ export function Faq() {
       <div id="contribute" className="border-t border-border bg-card">
         <div className="site-width flex flex-wrap items-center justify-between gap-6 py-12 sm:py-16">
           <div>
-            <h2 className="headline text-4xl sm:text-5xl">Enter the private beta draw</h2>
+            <h2 className="headline text-4xl sm:text-5xl">Enter the early beta draw</h2>
             <p className="mt-3 max-w-xl text-secondary-text">
               Create your account and confirm your email for one ticket. Discord is optional.
-              Registration doesn’t guarantee access or unlock gameplay.
+              A ticket doesn’t guarantee an early spot, but everyone will get access to the beta later on.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">

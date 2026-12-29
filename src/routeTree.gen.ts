@@ -41,6 +41,7 @@ import { Route as ApiPublicDiscordCallbackRouteImport } from './routes/api/publi
 import { Route as ApiPublicDiscordSyncRouteImport } from './routes/api/public/discord/sync'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as ApiPublicSixmAgentV1ActionRouteImport } from './routes/api/public/sixm-agent/v1/$action'
 
 const IndexRoute = IndexRouteImport.update({
@@ -205,6 +206,12 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
   path: '/lovable/email/auth/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSixmAgentV1ActionRoute =
   ApiPublicSixmAgentV1ActionRouteImport.update({
     id: '/api/public/sixm-agent/v1/$action',
@@ -245,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/api/public/discord/sync': typeof ApiPublicDiscordSyncRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/sixm-agent/v1/$action': typeof ApiPublicSixmAgentV1ActionRoute
 }
 export interface FileRoutesByTo {
@@ -279,6 +287,7 @@ export interface FileRoutesByTo {
   '/api/public/discord/sync': typeof ApiPublicDiscordSyncRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/sixm-agent/v1/$action': typeof ApiPublicSixmAgentV1ActionRoute
 }
 export interface FileRoutesById {
@@ -315,6 +324,7 @@ export interface FileRoutesById {
   '/api/public/discord/sync': typeof ApiPublicDiscordSyncRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/sixm-agent/v1/$action': typeof ApiPublicSixmAgentV1ActionRoute
 }
 export interface FileRouteTypes {
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/api/public/discord/sync'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
+    | '/lovable/email/transactional/preview'
     | '/api/public/sixm-agent/v1/$action'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -386,6 +397,7 @@ export interface FileRouteTypes {
     | '/api/public/discord/sync'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
+    | '/lovable/email/transactional/preview'
     | '/api/public/sixm-agent/v1/$action'
   id:
     | '__root__'
@@ -421,6 +433,7 @@ export interface FileRouteTypes {
     | '/api/public/discord/sync'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
+    | '/lovable/email/transactional/preview'
     | '/api/public/sixm-agent/v1/$action'
   fileRoutesById: FileRoutesById
 }
@@ -454,6 +467,7 @@ export interface RootRouteChildren {
   ApiPublicDiscordSyncRoute: typeof ApiPublicDiscordSyncRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   ApiPublicSixmAgentV1ActionRoute: typeof ApiPublicSixmAgentV1ActionRoute
 }
 
@@ -683,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sixm-agent/v1/$action': {
       id: '/api/public/sixm-agent/v1/$action'
       path: '/api/public/sixm-agent/v1/$action'
@@ -739,6 +760,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDiscordSyncRoute: ApiPublicDiscordSyncRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   ApiPublicSixmAgentV1ActionRoute: ApiPublicSixmAgentV1ActionRoute,
 }
 export const routeTree = rootRouteImport

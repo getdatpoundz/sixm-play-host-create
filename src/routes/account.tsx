@@ -50,7 +50,7 @@ function AccountPage() {
       title={mode === "signup" ? "Sign up for the SIXM beta" : mode === "forgot" ? "Account recovery" : "Sign in to SIXM"}
       intro={
         mode === "signup"
-          ? "Create your account to enter the beta draw. A ticket does not guarantee access."
+          ? "Create your account to enter the early beta draw. Everyone will get access to the beta later on; a ticket does not guarantee an early spot."
           : mode === "forgot"
             ? "Get back into your SIXM account."
             : "Manage your profile and check your beta tickets."

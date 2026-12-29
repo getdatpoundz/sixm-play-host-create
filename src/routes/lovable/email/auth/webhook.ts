@@ -32,8 +32,6 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
               subject: 'Verify your email — SIXM',
               render: (data) =>
                 React.createElement(SignupEmail, {
-                  siteName: SITE_NAME,
-                  siteUrl: SITE_URL,
                   recipient: data.email,
                   confirmationUrl: data.url,
                 }),

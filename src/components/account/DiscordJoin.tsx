@@ -56,7 +56,7 @@ export function OwnTabNotice({ path }: { path: string }) {
 
 const RECHECK_MS = 10_000;
 
-/** One button joins the SIXM server and links that Discord account. Gone once the member is in. */
+/** Connect for people already in the SIXM server, join for everyone else. Gone once the member is in. */
 export function DiscordJoin({ userId, returnPath }: { userId: string; returnPath: Exclude<DiscordReturn, "/tester"> }) {
   const { data, isPending, isError, refetch } = useDiscordState(userId);
   const { outcome, ownTab, busy, pending, error, run } = useDiscordActions(userId, returnPath);
@@ -89,28 +89,47 @@ export function DiscordJoin({ userId, returnPath }: { userId: string; returnPath
   }
   if (data.member) return null;
 
-  const icon = pending === "connect" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <DiscordIcon className="size-6" />;
-  const openServer = data.linked && !data.joins;
+  const icon = (action: "connect" | "join") => (pending === action ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <DiscordIcon className="size-6" />);
+  // Without the bot nobody can be added from here, so the invite is opened instead.
+  const opensInvite = !data.configured || !data.joins;
+  const joinLook = data.linked || !data.configured ? blue : cn(outlineButton, "min-h-14 gap-3 px-6 py-3 text-lg");
+  const joinButton = opensInvite ? (
+    <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={joinLook}><DiscordIcon className="size-6" />Join Discord</a>
+  ) : (
+    <button type="button" className={joinLook} disabled={busy} onClick={() => run("join")}>{icon("join")}Join Discord</button>
+  );
 
   return (
-    <div role="group" aria-label="Join Discord" className="grid gap-3">
+    <div role="group" aria-label="Discord" className="grid gap-3">
       <DiscordOutcomeNotice outcome={outcome} member={false} />
-      {openServer || !data.configured ? (
-        <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={blue}><DiscordIcon className="size-6" />Join Discord</a>
+      {!data.configured ? (
+        <>
+          {joinButton}
+          <p className="text-sm text-secondary-text">Connecting to SIXM is unavailable right now. Come back here after joining.</p>
+        </>
+      ) : !data.linked ? (
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          <div className="grid content-start gap-2">
+            <p className="text-sm font-medium">Already in the SIXM server?</p>
+            <button type="button" className={blue} disabled={busy} onClick={() => run("connect")}>{icon("connect")}Connect Discord</button>
+            <p className="text-sm text-secondary-text">We confirm your membership right away.</p>
+          </div>
+          <div className="grid content-start gap-2">
+            <p className="text-sm font-medium">New to the server?</p>
+            {joinButton}
+            <p className="text-sm text-secondary-text">{opensInvite ? "Join first, then come back and connect." : "Joins the server and connects your account."}</p>
+          </div>
+        </div>
       ) : outcome !== "rules" ? (
-        <button type="button" className={blue} disabled={busy} onClick={() => run("connect")}>{icon}Join Discord</button>
+        <>
+          {joinButton}
+          <p className="text-sm text-secondary-text">Join the server and accept its rules. We check again when you come back here.</p>
+        </>
       ) : null}
-      {outcome === "rules" ? null : <p className="text-sm text-secondary-text">
-        {!data.configured
-          ? "Linking to SIXM is unavailable right now. Come back here after joining."
-          : openServer
-            ? "Join the server and accept its rules. We check again when you come back here."
-            : "Your Discord account is linked to SIXM at the same time."}
-      </p>}
       {data.linked ? (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            {openServer ? null : <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={cn(outlineButton, "min-h-12")}>Open SIXM in Discord</a>}
+            {opensInvite ? null : <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={cn(outlineButton, "min-h-12")}>Open SIXM in Discord</a>}
             <button type="button" className={cn(outlineButton, "min-h-12")} disabled={busy} onClick={() => run("check")}>
               {pending === "check" ? "Checking…" : "Check again"}
             </button>

@@ -3,9 +3,9 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { discordOutcome } from "@/lib/discord";
 import { pageHead } from "@/lib/seo";
 
-const title = "SIXM Private Beta Draw — Tickets and Access";
+const title = "SIXM Early Beta Draw — Tickets and Access";
 const description =
-  "Every confirmed SIXM account has one ticket in the private beta draw. Invites add more. A ticket never guarantees access.";
+  "Every confirmed SIXM account has one ticket in the early beta draw. Invites add more. Everyone gets access to the beta later on.";
 
 export const Route = createFileRoute("/tester")({
   staticData: { sitemap: false },

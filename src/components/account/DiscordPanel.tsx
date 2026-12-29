@@ -7,7 +7,7 @@ import { useDiscordActions } from "@/components/account/useDiscordActions";
 import { useDiscordState } from "@/components/account/useDiscordState";
 import { outlineButton } from "@/components/marketplace/styles";
 
-/** The connection as it is now, and the way out of it. Joining, and changing account before joining, is part of "Complete your profile". */
+/** The connection as it is now, and the way out of it. Connecting, joining, and changing account before joining, is part of "Complete your profile". */
 export function DiscordPanel({ userId, hasBonus }: { userId: string; hasBonus: boolean }) {
   const { data, isPending, isError, refetch } = useDiscordState(userId);
   const { outcome, ownTab, busy, pending, error, run } = useDiscordActions(userId, "/account");
@@ -27,7 +27,7 @@ export function DiscordPanel({ userId, hasBonus }: { userId: string; hasBonus: b
       </p>
     );
   }
-  if (!data.linked) return <p className="text-sm text-secondary-text">Not joined yet</p>;
+  if (!data.linked) return <p className="text-sm text-secondary-text">Not connected</p>;
 
   return (
     <div ref={panel} role="group" aria-label="Discord" className="grid gap-3">
@@ -59,7 +59,7 @@ export function DiscordPanel({ userId, hasBonus }: { userId: string; hasBonus: b
           <p id="discord-leave" className="font-semibold">Disconnect Discord?</p>
           <p id="discord-leave-text" className="text-sm text-secondary-text">
             Your signup ticket stays.
-            {hasBonus ? " Your Discord bonus ticket is paused until you join again. You then get the same ticket back, never an extra one." : ""}
+            {hasBonus ? " Your Discord bonus ticket is paused until you connect again. You then get the same ticket back, never an extra one." : ""}
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" autoFocus className={outlineButton} onClick={() => setLeaving(false)}>Keep connected</button>

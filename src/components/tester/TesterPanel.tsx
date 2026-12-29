@@ -98,8 +98,8 @@ export function BetaAccess({ data, userId }: { data: TesterState; userId: string
           <State title={tickets.entered ? "You're in the draw" : "Not in the draw"}>
             <p className={muted}>
               {access === "pending"
-                ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the draw as well. This is not access yet."
-                : "This is not access yet. Winners are picked at random and approved by the SIXM team."}
+                ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the early beta draw as well. This is not access yet, but everyone will get access to the beta later on."
+                : "Your tickets are for early beta access. Winners are picked at random and approved by the SIXM team. This is not access yet, but everyone will get access to the beta later on."}
             </p>
             <BetaStatus userId={userId} access={access} entered={tickets.entered} />
             <DrawRules bonus={tickets.bonusEnabled} />

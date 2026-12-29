@@ -19,6 +19,7 @@ export function TicketTotal({ progress }: { progress: TicketProgress }) {
     <section aria-labelledby="tickets-title" className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
       <div>
         <h2 id="tickets-title" className="font-semibold">Your tickets</h2>
+        <p className="mt-1 text-sm text-secondary-text">For early beta access — everyone gets beta access later.</p>
         <p className="mt-2 flex items-center gap-3">
           <TicketIcon className="h-8 w-auto text-primary" />
           <span className="display text-6xl leading-none text-primary" data-testid="ticket-total">{progress.tickets.toLocaleString("en-GB")}</span>
@@ -72,10 +73,11 @@ export function DrawRules({ bonus }: { bonus: boolean }) {
         How the draw works
       </summary>
       <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm text-secondary-text marker:text-primary">
+        <li>The draw is only for early beta access. The beta opens for everyone later on.</li>
         <li>Every account with a confirmed email has one ticket. Discord is optional.</li>
-        {bonus ? <li>Joining the SIXM Discord with the button on this page adds one bonus ticket, once per account.</li> : null}
+        {bonus ? <li>Connecting Discord on this page and being in the SIXM server adds one bonus ticket, once per account.</li> : null}
         <li>Each person who signs up through your link, confirms their email and joins the SIXM Discord adds one ticket. There is no limit.</li>
-        <li>Winners are picked at random. More tickets mean better chances, never a guaranteed place.</li>
+        <li>Winners are picked at random. More tickets mean better chances, never a guaranteed early spot.</li>
         <li>The SIXM team makes the final decision. Approved testers receive an alpha build.</li>
       </ul>
     </details>
@@ -99,7 +101,7 @@ export function InviteLink({ code, quiet = false }: { code: string; quiet?: bool
   }
   async function share() {
     try {
-      await navigator.share({ title: "SIXM", text: "Create your SIXM account through my link and get your own ticket in the beta draw.", url: link });
+      await navigator.share({ title: "SIXM", text: "Create your SIXM account through my link and get your own ticket in the early beta draw.", url: link });
     } catch {
       // Closing the share sheet is not an error; the link stays on the page.
     }

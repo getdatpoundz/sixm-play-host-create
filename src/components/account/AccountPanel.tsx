@@ -1,33 +1,33 @@
 import type { User } from "@supabase/supabase-js";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgeCheck, FlaskConical, Loader2, LogOut, ShieldCheck } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ChevronRight, Loader2, LogOut } from "lucide-react";
+import { useState } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
+import { DiscordConnection } from "@/components/account/DiscordConnection";
 import { Notice } from "@/components/account/Fields";
 import { ProfileEditor } from "@/components/account/ProfileEditor";
-import { DiscordConnection } from "@/components/account/DiscordConnection";
-import { DiscordButton, DownloadButton, ReleaseMeta } from "@/components/landing/Buttons";
+import { outlineButton } from "@/components/marketplace/styles";
+import { useBetaState } from "@/components/tester/useBetaState";
 import { authErrorMessage } from "@/lib/account";
+import { canDownloadBuild, type TesterState } from "@/lib/tester";
+import { cn } from "@/lib/utils";
 
-const cardLink =
-  "eyebrow inline-flex items-center justify-between gap-2 border border-foreground/30 px-4 py-3 text-sm text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+const row =
+  "flex items-center justify-between gap-4 border-t border-border py-5 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
-function Card({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
-  return (
-    <section className="border border-border bg-card p-6">
-      <div className="flex items-center gap-3 text-primary">
-        {icon}
-        <h2 className="display text-2xl text-foreground">{title}</h2>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-      <div className="mt-5 grid gap-2">{children}</div>
-    </section>
-  );
+function betaStatus(state: TesterState | undefined): string {
+  if (!state) return "See your status";
+  if (canDownloadBuild(state.access)) return "Your build is ready";
+  if (state.access === "revoked" || !state.tickets) return "See your status";
+  if (state.tickets.selected) return "You were selected";
+  if (!state.tickets.complete) return "Finish your signup";
+  return `${state.tickets.tickets.toLocaleString("en-GB")} ${state.tickets.tickets === 1 ? "ticket" : "tickets"} in the draw`;
 }
 
 export function AccountPanel({ user }: { user: User }) {
   const { signOut, isAdmin } = useAuth();
+  const beta = useBetaState(user.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,65 +43,35 @@ export function AccountPanel({ user }: { user: User }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
-      <section aria-label="Profile" className="border border-border bg-card p-6 sm:p-8">
+    <div className="grid gap-6">
+      <section aria-label="Profile">
         <ProfileEditor user={user} />
-        <p className="mt-6 inline-flex items-center gap-2 border-t border-border pt-6 text-sm text-primary">
-          <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-          Email confirmed
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          One SIXM account for joinsixm.com and the SIXM launcher, with the same email and password.
-        </p>
-        <div className="mt-6"><DiscordConnection userId={user.id} returnPath="/account" /></div>
       </section>
-
-      <div className="grid gap-4">
-        <Card
-          icon={<FlaskConical className="h-5 w-5" aria-hidden="true" />}
-          title="SIXM beta"
-          text="Your confirmed account has a ticket in the beta draw. Check your ticket count and whether you’ve been selected."
-        >
-          <DownloadButton size="sm" className="w-full" describedBy="account-release" />
-          <ReleaseMeta id="account-release" />
-          <Link to="/tester" className={cardLink}>
-            My beta access <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Card>
-
+      <section aria-labelledby="account-discord" className="grid gap-3 border-t border-border pt-6">
+        <h2 id="account-discord" className="font-semibold">Discord</h2>
+        <DiscordConnection userId={user.id} returnPath="/account" />
+      </section>
+      <div>
+        <Link to="/tester" className={row}>
+          <span>
+            <span className="block font-semibold">SIXM beta</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{betaStatus(beta.data)}</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+        </Link>
         {isAdmin ? (
-          <Card
-            icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
-            title="Site management (Admin)"
-            text="Signups, accounts, beta access and script review."
-          >
-            <Link
-              to="/admin"
-              className="eyebrow inline-flex items-center justify-center bg-primary px-4 py-3 text-sm text-primary-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Open panel (Admin)
-            </Link>
-          </Card>
+          <Link to="/admin" className={cn(row, "font-semibold")}>
+            Site management (Admin)
+            <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+          </Link>
         ) : null}
-
-        <section className="grid gap-3 border border-border bg-surface p-6">
-          <p className="text-sm text-muted-foreground">Join Discord for community events and playtest announcements.</p>
-          <DiscordButton size="sm" className="w-full" />
+        <div className="border-t border-border pt-6">
           {error ? <Notice tone="error">{error}</Notice> : null}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={busy}
-            className="eyebrow inline-flex w-full items-center justify-center gap-2 border border-foreground/30 px-4 py-3 text-sm text-foreground transition-colors hover:border-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-70"
-          >
-            {busy ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-            )}
+          <button type="button" onClick={handleSignOut} disabled={busy} className={cn(outlineButton, "w-full")}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}
             Sign out
           </button>
-        </section>
+        </div>
       </div>
     </div>
   );

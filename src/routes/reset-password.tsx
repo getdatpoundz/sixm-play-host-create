@@ -36,7 +36,6 @@ function ResetPasswordPage() {
 
   return (
     <AccountShell
-      eyebrow="SIXM account"
       title="Choose a new password"
       intro="Your new password works on joinsixm.com and in the SIXM launcher."
     >

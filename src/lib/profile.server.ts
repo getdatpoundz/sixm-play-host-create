@@ -2,9 +2,10 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import type { ActionResult } from "./marketplace";
 import type { Caller } from "./marketplace.server";
-import { AVATAR_BUCKET, AVATAR_MAX_BYTES, avatarPathProblem, nameProblem } from "./profile";
+import { AVATAR_BUCKET, AVATAR_MAX_BYTES, NAME_MAX, avatarPathProblem, nameProblem } from "./profile";
 
 const fail = (error: string) => ({ ok: false as const, error });
+const NAME_TAKEN = "That name is already taken. Choose another one.";
 const SAVE_FAILED = "Could not save your profile. Please try again.";
 
 /** Removes every stored picture of an account except the one to keep. Best effort. */
@@ -32,11 +33,35 @@ export async function saveName(caller: Caller, input: string): Promise<ActionRes
       { onConflict: "user_id" },
     );
   if (error) {
-    if (error.code === "23505") return fail("That name is already taken. Choose another one.");
+    if (error.code === "23505") return fail(NAME_TAKEN);
     console.error("profile saveName", error.message);
     return fail(SAVE_FAILED);
   }
   return { ok: true, displayName };
+}
+
+/** Whether a new account could take this name. Answers yes or no only, never whose it is. */
+export async function checkName(input: string): Promise<ActionResult> {
+  const name = input.trim();
+  const problem = nameProblem(name);
+  if (problem) return fail(problem);
+  // "_" is a wildcard in this comparison; the other allowed characters are literal.
+  const { data, error } = await supabaseAdmin.from("profiles").select("user_id").ilike("display_name", name.replaceAll("_", "\\_")).limit(1);
+  if (error) {
+    console.error("profile checkName", error.message);
+    return fail("The name could not be checked. Please try again.");
+  }
+  return data.length ? fail(NAME_TAKEN) : { ok: true };
+}
+
+/** Saves the name the account typed at signup, under the same rules as any other name. */
+export async function claimSignupName(caller: Caller): Promise<{ saved: boolean; issue: { name: string; error: string } | null }> {
+  const { data, error } = await supabaseAdmin.auth.admin.getUserById(caller.userId);
+  const metadata: Record<string, unknown> = data.user?.user_metadata ?? {};
+  const name = metadata["display_name"];
+  if (error || typeof name !== "string" || !name.trim()) return { saved: false, issue: null };
+  const result = await saveName(caller, name);
+  return result.ok ? { saved: true, issue: null } : { saved: false, issue: { name: name.trim().slice(0, NAME_MAX), error: result.error } };
 }
 
 /** Points the profile at a picture the caller uploaded to their own folder, then drops older ones. */

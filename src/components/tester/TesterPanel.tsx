@@ -1,14 +1,15 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Clock, Download, Loader2, ShieldCheck, ShieldOff, Ticket } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
-import { DiscordConnection } from "@/components/account/DiscordConnection";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
-import { BetaTickets } from "@/components/tester/BetaTickets";
+import { BetaTickets, DrawRules } from "@/components/tester/BetaTickets";
+import { SignupSteps } from "@/components/tester/SignupSteps";
+import { useBetaState } from "@/components/tester/useBetaState";
 import {
   TESTER_BUILD_META,
   TESTER_BUILD_NAME,
@@ -16,20 +17,19 @@ import {
   formatMiB,
   type TesterState,
 } from "@/lib/tester";
-import { getTesterDownload, getTesterState } from "@/lib/tester.functions";
+import { getTesterDownload } from "@/lib/tester.functions";
 import { cn } from "@/lib/utils";
 
-function State({ icon, title, children }: { icon?: ReactNode; title: string; children: ReactNode }) {
+function State({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid gap-4">
-      {icon}
+    <div className="grid gap-5">
       <h2 className="display text-3xl">{title}</h2>
       {children}
     </div>
   );
 }
 
-const muted = "text-foreground/80";
+const muted = "text-secondary-text";
 
 export function TesterPanel() {
   const { status, user } = useAuth();
@@ -37,28 +37,33 @@ export function TesterPanel() {
   if (!user) {
     return (
       <State title="Get your ticket">
-        <p className={muted}>
-          Create and confirm your SIXM account to get one base ticket in the private beta draw. No invites needed, and a ticket does not guarantee access. Your
-          personal link adds one more ticket for each new account that confirms its email and verifies its SIXM Discord membership.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link to="/account" search={{ next: "tester" }} className={primaryButton}>
-            Sign in
-          </Link>
-          <Link to="/account" search={{ mode: "signup", next: "tester" }} className={outlineButton}>
+        <ol className="grid gap-3">
+          {["Create your account", "Confirm your email", "Join and connect Discord"].map((step, index) => (
+            <li key={step} className="flex items-center gap-3">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-border text-sm font-semibold" aria-hidden="true">
+                {index + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link to="/account" search={{ mode: "signup", next: "tester" }} className={cn(primaryButton, "min-h-12 text-base")}>
             Create an account
           </Link>
+          <Link to="/account" search={{ next: "tester" }} className={cn(outlineButton, "min-h-12 text-base")}>
+            Sign in
+          </Link>
         </div>
+        <DrawRules />
       </State>
     );
   }
-  return <SignedIn userId={user.id} email={user.email ?? ""} />;
+  return <SignedIn userId={user.id} />;
 }
 
-function SignedIn({ userId, email }: { userId: string; email: string }) {
-  const load = useServerFn(getTesterState);
-  const key = ["tester", "state", userId];
-  const { data, isPending, isError, refetch, isFetching } = useQuery({ queryKey: key, queryFn: () => load() });
+function SignedIn({ userId }: { userId: string }) {
+  const { data, isPending, isError, refetch, isFetching } = useBetaState(userId);
 
   if (isPending) return <LoadingPanel label="Checking beta access" />;
   if (isError || !data) {
@@ -71,45 +76,58 @@ function SignedIn({ userId, email }: { userId: string; email: string }) {
       </div>
     );
   }
-
-  return (
-    <div className="grid gap-6">
-      <p className="text-sm text-muted-foreground">
-        Signed in as <span className="break-all font-medium text-foreground">{email}</span>
-      </p>
-      <BetaAccess data={data} />
-      <div className="border-t border-border pt-6">
-        <DiscordConnection userId={userId} returnPath="/tester" />
-      </div>
-    </div>
-  );
+  return <BetaAccess data={data} userId={userId} />;
 }
 
-/** What a signed-in account sees for its beta decision, tickets and download. */
-export function BetaAccess({ data }: { data: TesterState }) {
+/** What a signed-in account sees: its download, its remaining signup steps, or its tickets. */
+export function BetaAccess({ data, userId }: { data: TesterState; userId: string }) {
   if (canDownloadBuild(data.access)) return <Approved state={data} />;
   if (data.access === "revoked") {
     return (
-      <State icon={<ShieldOff className="h-8 w-8 text-muted-foreground" aria-hidden="true" />} title="Not approved">
+      <State title="Not approved">
         <p className={muted}>Beta access is not active for this account, so it is not part of the draw and the private build is not available to it.</p>
       </State>
     );
   }
-  if (!data.tickets) return <Notice tone="error">Your tickets could not be loaded. Reload the page to try again.</Notice>;
-  const selected = data.tickets.selected;
+  const tickets = data.tickets;
+  if (!tickets) return <Notice tone="error">Your tickets could not be loaded. Reload the page to try again.</Notice>;
+  if (tickets.selected) {
+    return (
+      <State title="You were selected">
+        <p className={muted}>
+          The SIXM team makes the final decision before the private build opens for your account. Check back here; we do not send a message.
+        </p>
+        <BetaTickets progress={tickets} />
+      </State>
+    );
+  }
+  if (!tickets.complete) {
+    return (
+      <State title="Finish your signup">
+        <p className={muted}>Complete these steps to get your ticket in the draw.</p>
+        <SignupSteps userId={userId} tickets={tickets} nameIssue={data.nameIssue} />
+        <DrawRules />
+      </State>
+    );
+  }
   return (
-    <State
-      icon={selected ? <Clock className="h-8 w-8 text-primary" aria-hidden="true" /> : <Ticket className="h-8 w-8 text-primary" aria-hidden="true" />}
-      title={selected ? "You were selected" : "You're in the draw"}
-    >
+    <State title="You're in the draw">
       <p className={muted}>
-        {selected
-          ? "Your ticket was drawn. The SIXM team makes the final decision before the private build opens for your account. Check back here; we do not send a message."
-          : data.access === "pending"
-            ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the draw as well."
-            : "Your confirmed account is entered. Winners are picked at random, and more tickets improve your chances."}
+        {data.access === "pending"
+          ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the draw as well."
+          : "Winners are picked at random. Invite friends for more tickets."}
       </p>
-      <BetaTickets progress={data.tickets} />
+      <BetaTickets progress={tickets} />
+      {tickets.needsName || tickets.needsDiscord ? (
+        <details className="border-t border-border pt-5" open={Boolean(new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("discord"))}>
+          <summary className="cursor-pointer font-medium hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+            Reminder: {tickets.needsName && tickets.needsDiscord ? "add a display name and connect Discord" : tickets.needsName ? "add a display name" : "connect Discord"}
+          </summary>
+          <p className="my-3 text-sm text-muted-foreground">Your ticket is safe either way.</p>
+          <SignupSteps userId={userId} tickets={tickets} nameIssue={data.nameIssue} />
+        </details>
+      ) : null}
+      <DrawRules />
     </State>
   );
 }
@@ -134,7 +152,6 @@ function Approved({ state }: { state: TesterState }) {
 
   return (
     <State
-      icon={<ShieldCheck className="h-8 w-8 text-primary" aria-hidden="true" />}
       title={admin ? "Build access (Admin)" : "You have beta access"}
     >
       {state.fileReady ? (
@@ -161,7 +178,9 @@ function Approved({ state }: { state: TesterState }) {
           {error ? <Notice tone="error">{error}</Notice> : null}
           {release ? (
             <>
-              <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+              <details className="text-sm">
+              <summary className="cursor-pointer font-medium hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">File details</summary>
+              <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
                 <dt className="eyebrow text-xs text-muted-foreground">Version</dt>
                 <dd className="font-mono text-xs">{release.version}</dd>
                 <dt className="eyebrow text-xs text-muted-foreground">Size</dt>
@@ -169,6 +188,7 @@ function Approved({ state }: { state: TesterState }) {
                 <dt className="eyebrow text-xs text-muted-foreground">SHA-256</dt>
                 <dd className="font-mono text-xs break-all">{release.sha256}</dd>
               </dl>
+              </details>
               <p className="text-foreground/85">
                 Extract once to a new folder, launch <span className="font-mono text-sm">SIXM.exe</span> and sign
                 in. Future updates download after sign-in and apply at next launch.

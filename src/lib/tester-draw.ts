@@ -26,6 +26,8 @@ export const drawOverviewSchema = z.object({
   entrants: z.number(),
   tickets: z.number(),
   checks_due: z.number(),
+  /** When the name and Discord requirement began for new accounts; null until an admin starts it. */
+  rules_started_at: z.string().nullable(),
   draws: z.array(drawSchema),
 });
 export type BetaDrawOverview = z.infer<typeof drawOverviewSchema>;

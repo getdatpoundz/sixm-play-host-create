@@ -5,6 +5,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import * as profile from "./profile.server";
 
+// Public on purpose: the signup form asks before an account exists. It only says whether a name is free.
+export const checkSignupName = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.strictObject({ name: z.string().max(64) }).parse(data))
+  .handler(({ data }) => profile.checkName(data.name));
+
 // Each handler changes only the profile of the verified session account; no user id comes from the client.
 export const saveProfileName = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

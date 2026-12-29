@@ -42,3 +42,7 @@ export const runBetaDraw = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => drawInput.parse(data))
   .handler(({ data, context }) => draw.runDraw(context, data));
+
+export const startSignupRules = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => draw.startSignupRules(context));

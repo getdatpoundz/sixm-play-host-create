@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NAME_HINT, NAME_MAX } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 const inputClass =
@@ -35,6 +36,45 @@ export function EmailField({
         onChange={(event) => onChange(event.target.value)}
         className={inputClass}
       />
+    </div>
+  );
+}
+
+export function NameField({
+  id,
+  value,
+  onChange,
+  onBlur,
+  error,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+  error: string | null;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id} className="text-sm font-medium text-secondary-text">
+        Display name
+      </Label>
+      <Input
+        id={id}
+        name="display-name"
+        autoComplete="nickname"
+        spellCheck={false}
+        required
+        maxLength={NAME_MAX}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-hint`}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
+        className={inputClass}
+      />
+      <p id={`${id}-hint`} role={error ? "alert" : undefined} className={cn("text-sm", error ? "text-foreground" : "text-muted-foreground")}>
+        {error ?? NAME_HINT}
+      </p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useLocation } from "@tanstack/react-router";
+import { BadgeCheck } from "lucide-react";
 import { useState } from "react";
 
 import { Notice } from "@/components/account/Fields";
@@ -8,7 +9,11 @@ import { DiscordButton } from "@/components/landing/Buttons";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import type { DiscordReturn } from "@/lib/discord";
 import { checkDiscord, disconnectDiscord, getDiscordState, startDiscord } from "@/lib/discord.functions";
+import { cn } from "@/lib/utils";
 
+const quiet = "justify-self-start py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-60";
+
+/** Shows only what the account can do next with Discord: join and connect, check again, or nothing. */
 export function DiscordConnection({ userId, returnPath }: { userId: string; returnPath: DiscordReturn }) {
   const client = useQueryClient();
   const outcome = new URLSearchParams(useLocation().searchStr).get("discord");
@@ -26,36 +31,64 @@ export function DiscordConnection({ userId, returnPath }: { userId: string; retu
       if (!result.ok) throw new Error(result.error);
       if ("url" in result && typeof result.url === "string") { window.location.assign(result.url); return; }
       await Promise.all([client.invalidateQueries({ queryKey: ["discord", userId] }), client.invalidateQueries({ queryKey: ["tester"] })]);
+      const latest = client.getQueryData<{ member: boolean }>(["discord", userId]);
+      if (action === "check" && latest?.member === false) throw new Error("We can’t see you in the SIXM server yet. Join it, accept the server rules and check again.");
     },
     onMutate: () => setMessage(null),
     onError: (error) => setMessage(error instanceof Error ? error.message : "Discord could not be updated. Try again."),
   });
   const data = query.data;
+  const busy = mutation.isPending;
+
   return (
-    <section aria-label="Discord membership" className="grid gap-4 border border-border bg-surface p-5">
-      <div>
-        <h2 className="display text-2xl">Your Discord connection</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Connect your own Discord account to verify that you are a member of the SIXM server. This does not change how you sign in.</p>
-      </div>
-      {query.isPending ? <p className="text-sm text-muted-foreground">Checking Discord connection…</p> : query.isError ? (
-        <><Notice tone="error">Your Discord connection could not be loaded.</Notice><button type="button" className={outlineButton} onClick={() => void query.refetch()}>Try again</button></>
-      ) : !data?.configured ? (
-        <><p className="text-sm text-muted-foreground">Discord verification is being configured. Your own beta ticket does not depend on it.</p><button type="button" disabled className={primaryButton}>Connect Discord</button></>
+    <div role="group" aria-label="Discord" className="grid gap-4">
+      {query.isPending ? (
+        <p className="text-sm text-muted-foreground">Checking Discord…</p>
+      ) : query.isError ? (
+        <>
+          <Notice tone="error">Your Discord connection could not be loaded.</Notice>
+          <button type="button" className={outlineButton} onClick={() => void query.refetch()}>Try again</button>
+        </>
+      ) : data?.member ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p className="inline-flex items-center gap-2 text-sm">
+            <BadgeCheck className="size-4 text-primary" aria-hidden="true" /> Connected and in the SIXM server
+          </p>
+          <button type="button" className={quiet} disabled={busy} onClick={() => mutation.mutate("disconnect")}>Disconnect</button>
+        </div>
       ) : (
         <>
-          <p className="font-mono text-xs text-primary">{!data.linked ? "Not connected" : data.member ? "SIXM Discord membership verified" : "Connected · membership needs verification"}</p>
-          {data.linked && !data.member ? <p className="text-sm text-muted-foreground">Join our Discord, complete any membership screening, then check again. If your connection has expired, reconnect Discord.</p> : null}
-          <div className="flex flex-wrap gap-3">
-            <button type="button" className={primaryButton} disabled={mutation.isPending} onClick={() => mutation.mutate("connect")}>{data.linked ? "Reconnect Discord" : "Connect Discord"}</button>
-            {data.linked ? <><button type="button" className={outlineButton} disabled={mutation.isPending} onClick={() => mutation.mutate("check")}>Check membership</button><button type="button" className={outlineButton} disabled={mutation.isPending} onClick={() => mutation.mutate("disconnect")}>Disconnect Discord</button></> : null}
+          <p className="text-secondary-text">
+            {data?.linked
+              ? "Your Discord is connected. Join the SIXM server, accept its rules, then check again."
+              : "Join the SIXM server first, then connect the same Discord account."}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <DiscordButton size="sm" className="min-h-12" />
+            {data?.linked ? (
+              <button type="button" className={cn(primaryButton, "min-h-12")} disabled={busy} onClick={() => mutation.mutate("check")}>Check again</button>
+            ) : (
+              <button type="button" className={cn(primaryButton, "min-h-12")} disabled={busy || !data?.configured} onClick={() => mutation.mutate("connect")}>Connect Discord</button>
+            )}
           </div>
+          {data?.linked ? (
+            <button type="button" className={quiet} disabled={busy} onClick={() => mutation.mutate("connect")}>Connect a different Discord account</button>
+          ) : null}
+          {data && !data.configured ? <p className="text-sm text-muted-foreground">Connecting is unavailable right now. Please try again later.</p> : null}
         </>
       )}
-      <DiscordButton size="sm" />
-      {outcome === "already-linked" ? <Notice tone="error">That Discord account is already connected to another SIXM account.</Notice> : outcome === "failed" || outcome === "cancelled" ? <Notice tone="error">Discord linking did not finish. You can try connecting again.</Notice> : null}
-      {ownTab ? <p className="text-sm text-muted-foreground">Open this page in its own browser tab to connect Discord. <a className="text-primary underline underline-offset-4" href={returnPath} target="_blank" rel="noreferrer">Open page in a new tab</a></p> : null}
+      {outcome === "already-linked" ? (
+        <Notice tone="error">That Discord account is already connected to another SIXM account.</Notice>
+      ) : outcome === "failed" || outcome === "cancelled" ? (
+        <Notice tone="error">Discord was not connected. You can try again.</Notice>
+      ) : null}
+      {ownTab ? (
+        <p className="text-sm text-muted-foreground">
+          Open this page in its own browser tab to connect Discord.{" "}
+          <a className="text-primary underline underline-offset-4" href={returnPath} target="_blank" rel="noreferrer">Open page in a new tab</a>
+        </p>
+      ) : null}
       {message ? <Notice tone="error">{message}</Notice> : null}
-      <p className="text-xs text-muted-foreground">Your own beta ticket does not depend on Discord. If someone invited you, verifying your membership adds one ticket for them.</p>
-    </section>
+    </div>
   );
 }

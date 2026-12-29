@@ -9,6 +9,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { FeatureSwitches } from "@/components/admin/FeatureSwitches";
 import { Overview } from "@/components/admin/Overview";
 import { Plans } from "@/components/admin/Plans";
+import { SignupRules } from "@/components/admin/SignupRules";
 import { TesterBuild } from "@/components/admin/TesterBuild";
 import { PageHeading } from "@/components/marketplace/MarketplaceShell";
 import { RequireAdmin } from "@/components/account/RequireAdmin";
@@ -67,6 +68,7 @@ function Panel() {
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-14">
         <Overview data={data} />
         <FeatureSwitches />
+        <SignupRules />
         <BetaDraw />
         <Accounts query={{ q: search.q ?? "", filter: search.filter ?? "all", days: search.days ?? 0, page: search.page ?? 1 }} />
         <TesterBuild />

@@ -6,10 +6,11 @@ const m = vi.hoisted(() => ({ isAdmin: vi.fn(), rpc: vi.fn(), recheck: vi.fn(), 
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: m.rpc } }));
 vi.mock("@/lib/marketplace.server", () => ({ isAdmin: m.isAdmin }));
 vi.mock("@/lib/discord.server", () => ({ recheckForDraw: m.recheck }));
-vi.mock("@/lib/tester.functions", () => ({ getBetaDraw: m.get, refreshBetaDraw: m.refresh, runBetaDraw: m.run, getTesterDownload: vi.fn(), getTesterState: vi.fn() }));
+vi.mock("@/lib/tester.functions", () => ({ getBetaDraw: m.get, refreshBetaDraw: m.refresh, runBetaDraw: m.run, startSignupRules: vi.fn(), getTesterDownload: vi.fn(), getTesterState: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: unknown }) => <a href="#x">{children as string}</a> }));
-vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => null }));
+vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => <p>Discord step</p> }));
+vi.mock("@/lib/profile.functions", () => ({ saveProfileName: vi.fn() }));
 vi.mock("@/components/account/AuthProvider", () => ({ useAuth: vi.fn() }));
 
 import { BetaDraw } from "@/components/admin/BetaDraw";
@@ -17,7 +18,7 @@ import { BetaAccess } from "@/components/tester/TesterPanel";
 import type { Caller } from "@/lib/marketplace.server";
 import type { TesterState } from "@/lib/tester";
 import { drawInput, parseWinnerCount } from "@/lib/tester-draw";
-import { getDraw, refreshDraw, runDraw } from "@/lib/tester-draw.server";
+import { getDraw, refreshDraw, runDraw, startSignupRules } from "@/lib/tester-draw.server";
 
 const caller = { userId: "00000000-0000-4000-8000-000000000001" } as Caller;
 const requestId = "00000000-0000-4000-8000-000000000002";
@@ -33,6 +34,7 @@ describe("beta draw on the server", () => {
     expect(await getDraw(caller)).toBeNull();
     expect((await refreshDraw(caller)).ok).toBe(false);
     expect((await runDraw(caller, { winners: 1, requestId })).ok).toBe(false);
+    expect((await startSignupRules(caller)).ok).toBe(false);
     expect(m.rpc).not.toHaveBeenCalled();
     expect(m.recheck).not.toHaveBeenCalled();
   });
@@ -53,7 +55,7 @@ describe("beta draw on the server", () => {
 
 describe("admin draw screen", () => {
   function open() {
-    m.get.mockResolvedValue({ entrants: 8, tickets: 147, checks_due: 12, draws: [] });
+    m.get.mockResolvedValue({ entrants: 8, tickets: 147, checks_due: 12, rules_started_at: null, draws: [] });
     m.refresh.mockResolvedValueOnce({ ok: true, checked: 10, unanswered: 1 }).mockResolvedValueOnce({ ok: true, checked: 2, unanswered: 0 }).mockResolvedValue({ ok: true, checked: 0, unanswered: 0 });
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><BetaDraw /></QueryClientProvider>);
   }
@@ -65,7 +67,7 @@ describe("admin draw screen", () => {
     const dialog = await screen.findByRole("alertdialog", { name: "Draw 1 person now?" });
     expect(m.refresh).toHaveBeenCalledTimes(3);
     expect(dialog).toHaveTextContent("8 entrants · 147 tickets");
-    expect(dialog).toHaveTextContent("Discord did not answer for 1 referral");
+    expect(dialog).toHaveTextContent("Discord did not answer for 1 membership");
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(m.run).not.toHaveBeenCalled();
@@ -86,8 +88,8 @@ describe("admin draw screen", () => {
 
 describe("what an account sees", () => {
   const show = (access: TesterState["access"], qualified: number, extra = {}) =>
-    render(<QueryClientProvider client={new QueryClient()}><BetaAccess data={{ access, fileReady: true, release: null,
-      tickets: { code: "ABCDEFGH", tickets: 1 + qualified, qualified, awaitingDiscord: 0, awaitingEmail: 0, entered: true, selected: false, ...extra } }} /></QueryClientProvider>);
+    render(<QueryClientProvider client={new QueryClient()}><BetaAccess userId="u1" data={{ access, fileReady: true, release: null,
+      tickets: { code: "ABCDEFGH", tickets: 1 + qualified, qualified, awaitingDiscord: 0, awaitingEmail: 0, complete: true, needsName: false, needsDiscord: false, entered: true, selected: false, ...extra } }} /></QueryClientProvider>);
 
   it("enters an account with no referrals, with its link and pending signups apart", () => {
     show("none", 0, { awaitingDiscord: 2 });
@@ -95,7 +97,7 @@ describe("what an account sees", () => {
     expect(screen.getByTestId("ticket-total")).toHaveTextContent(/^1$/);
     expect(screen.getByLabelText("Your invite link")).toHaveValue("https://joinsixm.com/account?mode=signup&invite=ABCDEFGH");
     expect(screen.getByTestId("pending-referrals")).toHaveTextContent("2 signups need to connect Discord");
-    expect(screen.getByTestId("milestone-status")).toHaveTextContent("Next goal: 1 qualified referral. 1 to go.");
+    expect(screen.getByTestId("milestone-status")).toHaveTextContent("Next goal: 1 invite. 1 to go.");
   });
   it("keeps the link for pending and selected accounts without offering the build", () => {
     show("pending", 6);
@@ -107,10 +109,25 @@ describe("what an account sees", () => {
     expect(screen.getByLabelText("Your invite link")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Download for Windows/ })).not.toBeInTheDocument();
   });
+  it("opens only the next unfinished step for a new signup and shows no ticket", () => {
+    show("none", 0, { tickets: 0, entered: false, complete: false, needsName: true, needsDiscord: true });
+    expect(screen.getByRole("heading", { name: "Finish your signup" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Display name")).toBeInTheDocument();
+    expect(screen.queryByText("Discord step")).not.toBeInTheDocument();
+    cleanup();
+    show("none", 0, { tickets: 0, entered: false, complete: false, needsDiscord: true });
+    expect(screen.getByText("Discord step")).toBeInTheDocument();
+    expect(screen.queryByTestId("ticket-total")).not.toBeInTheDocument();
+  });
+  it("reminds an earlier account without taking its ticket", () => {
+    show("none", 0, { needsDiscord: true });
+    expect(screen.getByTestId("ticket-total")).toHaveTextContent(/^1$/);
+    expect(screen.getByText("Reminder: connect Discord")).toBeInTheDocument();
+  });
   it("counts on past the last milestone", () => {
     show("none", 73);
     expect(screen.getByTestId("ticket-total")).toHaveTextContent(/^74$/);
-    expect(screen.getByTestId("milestone-status")).toHaveTextContent("All milestones reached. Every new qualified referral still adds one ticket.");
+    expect(screen.getByTestId("milestone-status")).toHaveTextContent("All goals reached. Every new invite still adds one ticket.");
   });
   it("keeps the download for approved accounts and nothing for denied ones", () => {
     show("approved", 0);

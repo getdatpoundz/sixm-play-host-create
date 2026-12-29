@@ -17,10 +17,18 @@ export function isTesterStatus(value: unknown): value is TesterStatus {
 /** What the signed-in account may do. "none" is every regular signup: no access and no request yet. */
 export type TesterAccess = "none" | TesterStatus | "admin";
 /** release is the active signed release; null means the 0.20.5 fallback applies. */
-export type TesterState = { access: TesterAccess; fileReady: boolean; release: ReleaseInfo | null; tickets: TicketProgress | null };
+export type TesterState = {
+  access: TesterAccess;
+  fileReady: boolean;
+  release: ReleaseInfo | null;
+  tickets: TicketProgress | null;
+  /** The name chosen at signup when it could not be saved, with the reason. */
+  nameIssue?: { name: string; error: string } | null;
+};
 
 // ---- Beta tickets ---------------------------------------------------------------------------------
 // Counted by the database: 1 for the account's own signup plus 1 per qualified referral, without a cap.
+// An account under the new signup rules has none until its name and Discord membership are in place.
 // Tickets only weight the draw; access is always an admin's decision.
 
 export type TicketProgress = {
@@ -29,6 +37,10 @@ export type TicketProgress = {
   qualified: number;
   awaitingDiscord: number;
   awaitingEmail: number;
+  /** The signup meets the rules that apply to this account. Accounts from before the rules always do. */
+  complete: boolean;
+  needsName: boolean;
+  needsDiscord: boolean;
   /** In the pool for the next draw. */
   entered: boolean;
   /** Picked in a draw. */
@@ -60,8 +72,11 @@ export function parseTicketProgress(value: unknown): TicketProgress | null {
   const record = value as Record<string, unknown>;
   const code = cleanInviteCode(record["code"]);
   const { tickets, qualified, awaiting_discord: awaitingDiscord, awaiting_email: awaitingEmail } = record;
-  if (!code || !COUNT(tickets) || !COUNT(qualified) || !COUNT(awaitingDiscord) || !COUNT(awaitingEmail) || tickets !== 1 + qualified) return null;
-  return { code, tickets, qualified, awaitingDiscord, awaitingEmail, entered: record["entered"] === true, selected: record["selected"] === true };
+  if (!code || !COUNT(tickets) || !COUNT(qualified) || !COUNT(awaitingDiscord) || !COUNT(awaitingEmail)) return null;
+  const { complete, needs_name: needsName, needs_discord: needsDiscord } = record;
+  if (typeof complete !== "boolean" || typeof needsName !== "boolean" || typeof needsDiscord !== "boolean") return null;
+  if (tickets !== (complete ? 1 + qualified : 0)) return null;
+  return { code, tickets, qualified, awaitingDiscord, awaitingEmail, complete, needsName, needsDiscord, entered: record["entered"] === true, selected: record["selected"] === true };
 }
 
 /** Always the public site address, so a link copied in a preview still works for the invited person. */

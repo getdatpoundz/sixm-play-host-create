@@ -1219,6 +1219,7 @@ export type Database = {
         Args: { _admin: string; _request: string; _winners: number }
         Returns: Json
       }
+      beta_signup_rules_start: { Args: { _admin: string }; Returns: string }
       beta_tickets: { Args: Record<PropertyKey, never>; Returns: Json }
       can_download_tester_build: {
         Args: Record<PropertyKey, never>

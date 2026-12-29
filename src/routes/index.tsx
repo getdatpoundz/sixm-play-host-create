@@ -58,10 +58,10 @@ function Index() {
       <SiteHeader />
       <main id="top">
         <Hero />
-        <ServerOwners />
         <AudiencePaths />
         <CommunityBlock id="community" />
         <Partnerships />
+        <ServerOwners />
         <LauncherShowcase />
         <FinalCta />
         <Faq />

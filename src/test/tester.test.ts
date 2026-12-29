@@ -59,7 +59,7 @@ describe("tester build file check", () => {
 });
 
 describe("beta tickets", () => {
-  const answer = (qualified: number) => ({ code: "ABCDEFGH", base: 1, qualified, tickets: 1 + qualified, awaiting_discord: 0, awaiting_email: 0, entered: true, selected: false });
+  const answer = (qualified: number) => ({ code: "ABCDEFGH", base: 1, qualified, tickets: 1 + qualified, awaiting_discord: 0, awaiting_email: 0, complete: true, needs_name: false, needs_discord: false, entered: true, selected: false });
 
   it("gives one ticket for the signup and one per qualified referral, without a cap", () => {
     for (const [qualified, tickets] of [[0, 1], [1, 2], [4, 5], [5, 6], [6, 7], [50, 51], [250, 251]] as const) {
@@ -69,8 +69,14 @@ describe("beta tickets", () => {
 
   it("keeps the base ticket while referrals wait for email or Discord", () => {
     expect(parseTicketProgress({ ...answer(0), awaiting_discord: 3, awaiting_email: 2 })).toEqual({
-      code: "ABCDEFGH", tickets: 1, qualified: 0, awaitingDiscord: 3, awaitingEmail: 2, entered: true, selected: false,
+      code: "ABCDEFGH", tickets: 1, qualified: 0, awaitingDiscord: 3, awaitingEmail: 2, complete: true, needsName: false, needsDiscord: false, entered: true, selected: false,
     });
+  });
+
+  it("gives an unfinished new signup no ticket, whatever it has invited", () => {
+    const unfinished = { ...answer(2), base: 0, tickets: 0, complete: false, needs_discord: true };
+    expect(parseTicketProgress(unfinished)).toMatchObject({ tickets: 0, complete: false, needsDiscord: true });
+    expect(parseTicketProgress({ ...unfinished, tickets: 3 })).toBeNull();
   });
 
   it("shows no total when the answer is missing, malformed or does not add up", () => {

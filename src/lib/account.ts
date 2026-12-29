@@ -17,10 +17,8 @@ export function authRedirectBase(hostname: string, origin: string): string {
   return local || preview ? origin : PRODUCTION_ORIGIN;
 }
 
-/** Where a confirmation email returns to. "next" only ever names a fixed page, never a free address. */
-export function confirmationPath(next?: "tester"): "/account" | "/account?next=tester" {
-  return next === "tester" ? "/account?next=tester" : "/account";
-}
+/** Every confirmation email continues on the beta page, where the remaining signup steps are. */
+export const CONFIRMATION_PATH = "/account?next=tester";
 
 export type AuthLanding = {
   recovery: boolean;

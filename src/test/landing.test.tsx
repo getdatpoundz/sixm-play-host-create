@@ -81,10 +81,9 @@ describe("SIXM landing actions", () => {
       const Home = homeRoute.options.component!;
       await renderLanding(status, isAdmin, () => <Home />);
       expect(screen.getByRole("heading", { name: "FiveM to SIXM" })).toBeVisible();
-      expect(document.querySelector("main > section:nth-child(2)")).toHaveAttribute(
-        "id",
-        "server-owners",
-      );
+      expect([...document.querySelectorAll("main > section")].map((section) => section.id)).toEqual([
+        "", "beta", "community", "partnerships", "server-owners", "launcher", "roadmap", "faq",
+      ]);
       expect(screen.getByText("Official SIXM community server")).toBeVisible();
       expect(screen.getByText("Multiplayer sync improvements")).toBeVisible();
       expect(screen.getByRole("heading", { name: "Join us on Discord for events" })).toBeVisible();

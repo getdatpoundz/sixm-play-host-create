@@ -176,6 +176,13 @@
       "when": 1798540477079,
       "tag": "0024_feature_access_and_partners",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798548959906,
+      "tag": "0025_beta_signup_rules",
+      "breakpoints": true
     }
   ]
 }

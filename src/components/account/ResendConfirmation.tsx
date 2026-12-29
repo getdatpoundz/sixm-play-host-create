@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { EmailField, Notice } from "@/components/account/Fields";
 import { outlineButton } from "@/components/marketplace/styles";
 import { supabase } from "@/integrations/supabase/client";
-import { RESEND_COOLDOWN_SECONDS, RESEND_SENT_MESSAGE, authRedirectBase, confirmationPath, resendResult } from "@/lib/account";
+import { CONFIRMATION_PATH, RESEND_COOLDOWN_SECONDS, RESEND_SENT_MESSAGE, authRedirectBase, resendResult } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 export type Cooldown = { seconds: number; start: () => void };
@@ -32,13 +32,11 @@ export function useCooldown(): Cooldown {
 export function ResendConfirmation({
   email,
   setEmail,
-  next,
   cooldown,
   onSent,
 }: {
   email: string;
   setEmail?: (value: string) => void;
-  next: "tester" | undefined;
   cooldown: Cooldown;
   onSent?: () => void;
 }) {
@@ -58,7 +56,7 @@ export function ResendConfirmation({
       ({ error: failure } = await supabase.auth.resend({
         type: "signup",
         email: email.trim(),
-        options: { emailRedirectTo: `${base}${confirmationPath(next)}` },
+        options: { emailRedirectTo: `${base}${CONFIRMATION_PATH}` },
       }));
     } catch (thrown) {
       failure = thrown ?? new Error("Resend failed");

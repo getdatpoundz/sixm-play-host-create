@@ -9,10 +9,11 @@ declare
   approved uuid := gen_random_uuid(); denied uuid := gen_random_uuid(); waiting uuid := gen_random_uuid(); banned uuid := gen_random_uuid(); unconfirmed uuid := gen_random_uuid();
   zero uuid; one uuid; four uuid; g uuid; code text; codes text[] := '{}'; guild text; sfx text := replace(gen_random_uuid()::text, '-', '');
   r jsonb; r2 jsonb; p record; n integer := 0; k integer; draw1 uuid := gen_random_uuid(); draw2 uuid := gen_random_uuid(); ok boolean; res text; base_access text; v_total bigint;
-  heavy uuid; light uuid; heavy_hits integer := 0;
+  heavy uuid := gen_random_uuid(); light uuid; heavy_hits integer := 0;
 begin
   create temp table t (id serial, name text, ok boolean, got text) on commit drop;
   create temp table syn (user_id uuid primary key) on commit drop;
+  delete from sixm_private.beta_signup_rules; -- undone with everything else
   select string_agg(user_id::text || status || coalesce(decided_at::text, ''), ',' order by user_id) into base_access from public.tester_access;
   insert into public.discord_config (singleton, guild_id) values (true, '999999999999999999') on conflict do nothing;
   select guild_id into guild from public.discord_config where singleton;
@@ -42,7 +43,7 @@ begin
     end loop;
     r := public.beta_tickets();
     insert into t(name, ok, got) values (goals[k] || ' referrals = ' || (1 + goals[k]) || ' tickets',
-      r - 'code' = jsonb_build_object('base', 1, 'qualified', goals[k], 'tickets', 1 + goals[k], 'awaiting_discord', 0, 'awaiting_email', 0, 'entered', true, 'selected', false), r::text);
+      r - 'code' = jsonb_build_object('base', 1, 'qualified', goals[k], 'tickets', 1 + goals[k], 'complete', true, 'needs_name', true, 'needs_discord', true, 'awaiting_discord', 0, 'awaiting_email', 0, 'entered', true, 'selected', false), r::text);
     insert into t(name, ok, got) values (goals[k] || ' referrals: draw pool agrees, nobody is queued', (select tickets = 1 + goals[k] from sixm_private.beta_pool where user_id = people[k])
       and not exists (select 1 from public.tester_access where user_id = people[k]), '');
     insert into t(name, ok, got) values (goals[k] || ' referrals: same link on every call', r ->> 'code' = codes[k] and (select count(*) = 1 from public.invite_codes where user_id = people[k]), '');
@@ -154,6 +155,35 @@ begin
   insert into t(name, ok, got) values ('a winner suspended after the draw cannot be approved', not public.beta_approve(four, admin_id), '');
   insert into t(name, ok, got) values ('existing approval and denial unchanged', (select status from public.tester_access where user_id = approved) = 'approved' and (select status from public.tester_access where user_id = denied) = 'revoked', '');
 
+  -- New signup rules: only accounts created after the start need a name and verified membership
+  update auth.users set created_at = now() - interval '1 day' where email like '%' || sfx || '@selftest.invalid';
+  g := gen_random_uuid();
+  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at) values
+    (g, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'p8' || sfx || '@selftest.invalid', now(), now() - interval '1 minute'),
+    (heavy, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'p9' || sfx || '@selftest.invalid', now(), now());
+  insert into syn values (g), (heavy);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', heavy, 'role', 'authenticated')::text, true);
+  insert into t(name, ok, got) values ('before the start a confirmed email is enough', public.beta_tickets() ->> 'tickets' = '1' and exists (select 1 from sixm_private.beta_pool where user_id = heavy), '');
+  insert into t(name, ok, got) values ('a non-admin cannot start the rules', public.beta_signup_rules_start(four) is null and public.beta_signup_rules_start(heavy) is null and not exists (select 1 from sixm_private.beta_signup_rules), '');
+  insert into t(name, ok, got) values ('an admin starts them once; the moment never moves', public.beta_signup_rules_start(admin_id) = now() and public.beta_signup_rules_start(other_admin) = now()
+    and (select count(*) = 1 from public.admin_actions where action = 'start_signup_rules' and admin_id in (admin_id, other_admin) and target_user_id = (select started_by from sixm_private.beta_signup_rules)), '');
+  insert into t(name, ok, got) values ('an account from before the start keeps its ticket', (select tickets = 1 from sixm_private.beta_pool where user_id = g), '');
+  r := public.beta_tickets();
+  insert into t(name, ok, got) values ('a new account has no ticket yet and sees what is missing', r ->> 'tickets' = '0' and r ->> 'complete' = 'false' and r ->> 'needs_name' = 'true' and r ->> 'needs_discord' = 'true' and r ->> 'entered' = 'false', r::text);
+  insert into public.profiles (user_id, display_name) values (heavy, 'St_' || left(sfx, 12));
+  insert into t(name, ok, got) values ('a name alone is not enough', public.beta_tickets() ->> 'tickets' = '0' and not exists (select 1 from sixm_private.beta_pool where user_id = heavy), '');
+  perform public.discord_link_save(heavy, '77777' || lpad('1', 13, '0'), guild, repeat('fixture', 5), false);
+  insert into t(name, ok, got) values ('connected without being in the server is not enough', public.beta_tickets() ->> 'tickets' = '0', '');
+  perform public.discord_link_save(heavy, '77777' || lpad('1', 13, '0'), guild, repeat('fixture', 5), true);
+  r := public.beta_tickets();
+  insert into t(name, ok, got) values ('name and membership give the ticket', r ->> 'tickets' = '1' and r ->> 'complete' = 'true' and r ->> 'entered' = 'true', r::text);
+  update public.discord_links set checked_at = now() - interval '2 days' where user_id = heavy;
+  insert into t(name, ok, got) values ('a new account''s own membership is checked before a draw', exists (select 1 from sixm_private.beta_checks_due where invited_id = heavy) and exists (select 1 from public.beta_draw_recheck_claim(admin_id, 20) c where c.user_id = heavy), '');
+  perform public.discord_link_check(heavy, repeat('fixture', 5), repeat('fixture', 5), false);
+  insert into t(name, ok, got) values ('leaving the server pauses the ticket', public.beta_tickets() ->> 'tickets' = '0' and not exists (select 1 from sixm_private.beta_pool where user_id = heavy), '');
+  perform public.discord_link_check(heavy, repeat('fixture', 5), repeat('fixture', 5), true);
+  insert into t(name, ok, got) values ('returning brings it back', public.beta_tickets() ->> 'tickets' = '1', '');
+
   -- Weighting: one account with 9 tickets against one with 1, 4000 picks (expected 3600, 5 standard deviations = 95)
   g := gen_random_uuid(); heavy := gen_random_uuid(); light := gen_random_uuid();
   insert into public.beta_draws (id, admin_id, admin_email, winners, entrants, tickets) values (g, admin_id, 'x', 1, 2, 10);
@@ -164,7 +194,7 @@ begin
 
   -- Access
   insert into t(name, ok, got) values ('server-only functions', (select bool_and(not has_function_privilege('anon', f, 'execute') and not has_function_privilege('authenticated', f, 'execute') and has_function_privilege('service_role', f, 'execute'))
-    from unnest(array['public.beta_draw_run(uuid,integer,uuid)', 'public.beta_draw_overview(uuid)', 'public.beta_draw_recheck_claim(uuid,integer)', 'public.beta_approve(uuid,uuid)']) f), '');
+    from unnest(array['public.beta_draw_run(uuid,integer,uuid)', 'public.beta_draw_overview(uuid)', 'public.beta_draw_recheck_claim(uuid,integer)', 'public.beta_approve(uuid,uuid)', 'public.beta_signup_rules_start(uuid)']) f) and not has_table_privilege('service_role', 'sixm_private.beta_signup_rules', 'select,insert,update,delete'), '');
   insert into t(name, ok, got) values ('own tickets: signed-in only', has_function_privilege('authenticated', 'public.beta_tickets()', 'execute') and not has_function_privilege('anon', 'public.beta_tickets()', 'execute'), '');
   insert into t(name, ok, got) values ('draw records: no client access, server cannot edit', (select bool_and(not has_table_privilege('anon', x, 'select,insert,update,delete') and not has_table_privilege('authenticated', x, 'select,insert,update,delete')
     and has_table_privilege('service_role', x, 'select') and not has_table_privilege('service_role', x, 'insert,update,delete') and (select relrowsecurity from pg_class where oid = x::regclass))

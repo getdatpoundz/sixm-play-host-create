@@ -87,7 +87,7 @@ export function BetaDraw() {
           Beta draw (Admin)
         </h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Selects accounts at random, weighted by tickets: one for a confirmed signup plus one per qualified referral.
+          Selects accounts at random, weighted by tickets: one for a completed signup plus one per qualified referral.
           Being selected gives no access. You still approve or deny each account.
         </p>
       </div>
@@ -108,7 +108,7 @@ export function BetaDraw() {
             </dl>
             <p className="max-w-2xl text-sm text-muted-foreground">
               Admins, suspended accounts, accounts with a beta decision and anyone already selected are left out.
-              {data?.checks_due ? ` ${number(data.checks_due)} older ${data.checks_due === 1 ? "referral is" : "referrals are"} checked with Discord again before the draw.` : ""}
+              {data?.checks_due ? ` ${number(data.checks_due)} older ${data.checks_due === 1 ? "membership is" : "memberships are"} checked with Discord again before the draw.` : ""}
             </p>
             <form
               className="grid gap-2"
@@ -135,7 +135,7 @@ export function BetaDraw() {
                 </button>
               </div>
               <p id="draw-winners-hint" role="status" className="text-sm text-muted-foreground">
-                {progress ? `${number(progress)} referrals checked…` : `Up to ${DRAW_MAX_WINNERS} per draw. You confirm before anything is drawn.`}
+                {progress ? `${number(progress)} memberships checked…` : `Up to ${DRAW_MAX_WINNERS} per draw. You confirm before anything is drawn.`}
               </p>
             </form>
           </>
@@ -167,7 +167,7 @@ export function BetaDraw() {
                   </span>
                   {asking.unanswered ? (
                     <span className="mt-2 block">
-                      Discord did not answer for {number(asking.unanswered)} {asking.unanswered === 1 ? "referral" : "referrals"}; the last verified result is used.
+                      Discord did not answer for {number(asking.unanswered)} {asking.unanswered === 1 ? "membership" : "memberships"}; the last verified result is used.
                     </span>
                   ) : null}
                 </AlertDialogDescription>

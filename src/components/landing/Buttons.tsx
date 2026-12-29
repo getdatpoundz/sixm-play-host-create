@@ -15,6 +15,7 @@ const base =
 const sizes = {
   sm: "min-h-10 px-4 py-2 text-sm",
   lg: "min-h-12 px-5 py-3 text-base",
+  xl: "min-h-16 px-8 py-4 text-lg",
 };
 
 type Size = keyof typeof sizes;

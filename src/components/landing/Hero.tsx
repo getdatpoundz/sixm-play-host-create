@@ -26,19 +26,23 @@ export function Hero() {
             </p>
             <h1
               id="hero-title"
-              className="headline mt-5 text-[clamp(2.6rem,12.8vw,4.5rem)] md:text-[5.85vw] xl:text-[5.4rem]"
+              className="headline mt-5 text-[clamp(2.6rem,12.8vw,4.5rem)] md:text-[5.6vw] xl:text-[5rem]"
             >
               GTA VI multiplayer
               <br />
-              <span className="text-primary">with your crew</span>
+              <span className="text-primary">
+                built around
+                <br />
+                your community
+              </span>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-7 text-secondary-text">
               We’re building an official SIXM community server for the beta. Sign up for a chance to
               play and join our Discord for community events.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3 max-[380px]:flex-col">
-              <RegistrationButton />
-              <DiscordButton />
+            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+              <RegistrationButton size="xl" className="sm:px-10" />
+              <DiscordButton size="xl" />
             </div>
             <Link
               to="/"

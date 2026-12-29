@@ -5,25 +5,25 @@ import { RegistrationButton } from "@/components/landing/Buttons";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 
 const steps = [
-  ["Create your SIXM account", "Use an email you can check. We’ll send you a confirmation link."],
+  ["Create your SIXM account", "Choose a display name and use an email you can check."],
   [
     "Confirm your email",
-    "That gives you one ticket in the draw. You don’t need an invite or a Discord account to enter.",
+    "Open the link we send you. It takes you to the last step.",
   ],
   [
-    "Check your beta access",
-    "Sign in to see your tickets and selection status. The team reviews each selection before granting access.",
+    "Join and connect Discord",
+    "Join the SIXM server and connect your Discord account. Then you have one ticket in the draw.",
   ],
 ] as const;
 
 export function AudiencePaths() {
   return (
-    <section id="beta" aria-labelledby="beta-title" className="border-t border-border">
+    <section id="beta" aria-labelledby="beta-title">
       <div className="site-width grid items-start gap-10 py-16 md:grid-cols-2 md:gap-16 sm:py-20">
         <div>
           <SectionHeading id="beta-title" eyebrow="Beta draw" title="How to enter the beta">
-            A confirmed account puts you in the draw. Places are limited, so signing up doesn’t
-            guarantee access.
+            Three steps put you in the draw. Places are limited, so signing up doesn’t guarantee
+            access.
           </SectionHeading>
           <div className="mt-7 flex flex-wrap items-center gap-5">
             <RegistrationButton />

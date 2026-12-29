@@ -26,9 +26,20 @@ export async function refreshDraw(caller: Caller): Promise<ActionResult<{ checke
   return recheckForDraw(caller.userId);
 }
 
+/** Starts the new signup rules once. Pressing again returns the original start. */
+export async function startSignupRules(caller: Caller): Promise<ActionResult<{ startedAt: string }>> {
+  if (!(await isAdmin(caller))) return fail(NOT_ADMIN);
+  const { data, error } = await supabaseAdmin.rpc("beta_signup_rules_start", { _admin: caller.userId });
+  if (error || !data) {
+    console.error("beta_signup_rules_start", error?.message ?? "refused");
+    return fail("The new signup rules could not be started. Try again.");
+  }
+  return { ok: true, startedAt: data };
+}
+
 const DRAW_ERRORS: Record<string, string> = {
   forbidden: NOT_ADMIN,
-  checks_due: "Some referrals need a new Discord check first. Prepare the draw again.",
+  checks_due: "Some Discord memberships need a new Discord check first. Prepare the draw again.",
   too_many: "There are fewer eligible entrants than people to select. Nothing was drawn.",
 };
 

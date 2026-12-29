@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 
 const title = "SIXM Private Beta Draw — Tickets and Access";
 const description =
-  "Each eligible confirmed SIXM account gets one base ticket in the private beta draw. Qualified referrals add more. A ticket never guarantees access.";
+  "Complete your SIXM signup to get one ticket in the private beta draw. Invites add more. A ticket never guarantees access.";
 
 export const Route = createFileRoute("/tester")({
   staticData: { sitemap: false },
@@ -20,9 +20,8 @@ export const Route = createFileRoute("/tester")({
 function TesterPage() {
   return (
     <AccountShell
-      eyebrow="SIXM private beta"
-      title="Private beta draw"
-      intro="The private beta is our access programme. Approved testers receive an alpha build. Each eligible confirmed account gets one base ticket. A ticket does not guarantee access. Public launcher downloads are not open yet."
+      title="SIXM private beta"
+      intro="Get a ticket for a chance to test SIXM early. A ticket does not guarantee access."
     >
       <TesterPanel />
     </AccountShell>

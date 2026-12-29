@@ -10,12 +10,14 @@ const m = vi.hoisted(() => ({
     setSession: vi.fn(),
     onAuthStateChange: vi.fn(),
   },
+  checkName: vi.fn(),
   session: null as null | { user: { id: string; email: string }; access_token: string },
   emit: (() => {}) as (event: string, session: unknown) => void,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: m.auth, from: () => ({ select: () => ({ eq: () => ({ eq: async () => ({ data: [], error: null }) }) }) }) } }));
-vi.mock("@/components/account/useProfile", () => ({ useProfile: () => ({ data: null }), useAvatarUrl: () => null }));
+vi.mock("@/lib/profile.functions", () => ({ checkSignupName: m.checkName, saveProfileName: vi.fn() }));
+vi.mock("@/components/account/useProfile", () => ({ profileKey: (id: string) => ["profile", id], useProfile: () => ({ data: null }), useAvatarUrl: () => null }));
 vi.mock("@/components/account/AccountPanel", () => ({ AccountPanel: () => <p>Profile page</p> }));
 vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => null }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (call: unknown) => call }));
@@ -25,7 +27,7 @@ vi.mock("@/lib/tester.functions", () => ({
     access: "none",
     fileReady: false,
     release: null,
-    tickets: { code: "ABCD2345", tickets: 1, qualified: 0, awaitingDiscord: 0, awaitingEmail: 0, entered: true, selected: false },
+    tickets: { code: "ABCD2345", tickets: 1, qualified: 0, awaitingDiscord: 0, awaitingEmail: 0, complete: true, needsName: false, needsDiscord: false, entered: true, selected: false },
   }),
 }));
 
@@ -99,6 +101,7 @@ beforeEach(() => {
     setTimeout(() => listener("INITIAL_SESSION", m.session), 0);
     return { data: { subscription: { unsubscribe: () => {} } } };
   });
+  m.checkName.mockResolvedValue({ ok: true });
   m.auth.signUp.mockResolvedValue({ data: { user, session: null }, error: null });
   m.auth.signInWithPassword.mockResolvedValue({ data: {}, error: null });
   m.auth.resend.mockResolvedValue({ data: {}, error: null });
@@ -108,6 +111,7 @@ beforeEach(() => {
 async function signUp(address: string) {
   const tab = await openTab(address);
   tab.type("Email", EMAIL);
+  tab.type("Display name", "Player_1");
   tab.type("Password", "long-enough-1");
   tab.press("Create account");
   await tab.screen.findByRole("heading", { name: "Check your email" });
@@ -134,7 +138,7 @@ describe("returning to the beta page", () => {
     expect(tab.main().getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/account?mode=signup");
     tab.cleanup();
     await signUp("/account?mode=signup&next=https://evil.example");
-    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account` });
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { display_name: "Player_1" } });
   });
 
   it("opens the beta page after signing in, and the profile after a generic sign-in", async () => {
@@ -165,11 +169,11 @@ describe("returning to the beta page", () => {
 describe("confirmation emails", () => {
   it.each([
     ["/account?mode=signup&next=tester", "/account?next=tester"],
-    ["/account?mode=signup", "/account"],
+    ["/account?mode=signup", "/account?next=tester"],
   ])("signup from %s returns to %s, and so does the resend", async (address, target) => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const tab = await signUp(address);
-    expect(m.auth.signUp).toHaveBeenCalledWith({ email: EMAIL, password: "long-enough-1", options: { emailRedirectTo: origin + target } });
+    expect(m.auth.signUp).toHaveBeenCalledWith({ email: EMAIL, password: "long-enough-1", options: { emailRedirectTo: origin + target, data: { display_name: "Player_1" } } });
     // The signup email just went out: nothing is sent by itself and the button waits a minute.
     const button = tab.screen.getByRole("button", { name: "Resend confirmation email" });
     expect(button).toBeDisabled();
@@ -185,14 +189,33 @@ describe("confirmation emails", () => {
 
   it("keeps the invite with the signup", async () => {
     await signUp("/account?mode=signup&next=tester&invite=ABCD2345");
-    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { invite: "ABCD2345" } });
+    expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { display_name: "Player_1", invite: "ABCD2345" } });
+  });
+
+  it("stops at a missing, disallowed or taken display name before creating an account", async () => {
+    const tab = await openTab("/account?mode=signup");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "long-enough-1");
+    tab.press("Create account");
+    expect(m.auth.signUp).not.toHaveBeenCalled();
+    tab.type("Display name", "admin");
+    tab.press("Create account");
+    expect(await tab.screen.findByRole("alert")).toHaveTextContent("That name is reserved.");
+    m.checkName.mockResolvedValue({ ok: false, error: "That name is already taken. Choose another one." });
+    tab.type("Display name", "Taken_1");
+    tab.fireEvent.blur(tab.screen.getByLabelText("Display name"));
+    expect(await tab.screen.findByRole("alert")).toHaveTextContent("already taken");
+    tab.press("Create account");
+    await tab.waitFor(() => expect(m.checkName).toHaveBeenCalledTimes(2));
+    expect(m.auth.signUp).not.toHaveBeenCalled();
   });
 
   it("tells a known email to sign in instead of offering another confirmation", async () => {
     m.auth.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: "user_already_exists", status: 422 } });
     const tab = await openTab("/account?mode=signup");
     tab.type("Email", EMAIL);
-    tab.type("Password", "long-enough-1");
+    tab.type("Display name", "Player_1");
+  tab.type("Password", "long-enough-1");
     tab.press("Create account");
     expect(await tab.screen.findByRole("alert")).toHaveTextContent("An account with this email already exists. Sign in instead.");
     expect(tab.screen.queryByRole("heading", { name: "Check your email" })).toBeNull();
@@ -204,7 +227,8 @@ describe("confirmation emails", () => {
     m.auth.signUp.mockResolvedValue({ data: { user: { ...user, identities: [] }, session: null }, error: null });
     const tab = await openTab("/account?mode=signup&next=tester");
     tab.type("Email", EMAIL);
-    tab.type("Password", "long-enough-1");
+    tab.type("Display name", "Player_1");
+  tab.type("Password", "long-enough-1");
     tab.press("Create account");
     expect(await tab.screen.findByRole("alert")).toHaveTextContent("An account with this email already exists. Sign in instead.");
     expect(tab.screen.queryByRole("heading", { name: "Check your email" })).toBeNull();
@@ -308,10 +332,8 @@ describe("beta wording", () => {
   it("separates the private beta draw from the alpha build and promises no access", async () => {
     const tab = await openTab("/tester");
     const text = tab.screen.getByRole("main").textContent ?? "";
-    expect(text).toMatch(/one base ticket/);
-    expect(text).toMatch(/does not guarantee access/);
+        expect(text).toMatch(/does not guarantee access/);
     expect(text).toContain("Approved testers receive an alpha build.");
-    expect(text).toContain("Public launcher downloads are not open yet.");
     expect(text).not.toContain("Selected testers");
     expect(text).not.toContain("access programme;");
     const { Route } = await import("@/routes/tester");

@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { MailCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useRef, useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
-import { EmailField, Notice, PasswordField, SubmitButton } from "@/components/account/Fields";
+import { EmailField, NameField, Notice, PasswordField, SubmitButton } from "@/components/account/Fields";
 import { ResendConfirmation, useCooldown, type Cooldown } from "@/components/account/ResendConfirmation";
 import { supabase } from "@/integrations/supabase/client";
-import { EXISTING_ACCOUNT_MESSAGE, MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase, confirmationPath } from "@/lib/account";
+import { CONFIRMATION_PATH, EXISTING_ACCOUNT_MESSAGE, MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase } from "@/lib/account";
+import { nameProblem } from "@/lib/profile";
+import { checkSignupName } from "@/lib/profile.functions";
 import { cn } from "@/lib/utils";
 
 export type AuthMode = "signin" | "signup" | "forgot";
@@ -70,7 +73,7 @@ export function AuthForms({ mode, next, invite }: { mode: AuthMode; next?: Next;
             <h2 id="resend-title" className="display text-2xl">Confirming a new account?</h2>
             <p className="mt-1 text-sm text-muted-foreground">Enter the email you signed up with to get a new link. No password needed.</p>
           </div>
-          <ResendConfirmation email={email} setEmail={setEmail} next={next} cooldown={cooldown} onSent={() => setLinkResent(true)} />
+          <ResendConfirmation email={email} setEmail={setEmail} cooldown={cooldown} onSent={() => setLinkResent(true)} />
         </section>
       ) : null}
       {mode === "signin" ? (
@@ -137,16 +140,39 @@ function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
           Forgot your password?
         </Link>
       </form>
-      {unconfirmed ? <ResendConfirmation key={unconfirmed} email={unconfirmed} next={next} cooldown={cooldown} onSent={() => setError(null)} /> : null}
+      {unconfirmed ? <ResendConfirmation key={unconfirmed} email={unconfirmed} cooldown={cooldown} onSent={() => setError(null)} /> : null}
     </div>
   );
 }
 
 function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormProps) {
+  const checkName = useServerFn(checkSignupName);
+  const [name, setName] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
+  /** The latest text, so a slow answer about an earlier name is dropped. */
+  const typed = useRef("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+
+  function changeName(value: string) {
+    typed.current = value;
+    setName(value);
+    setNameError(null);
+  }
+
+  /** True when the name can be used. A failed check does not block: the name is checked again when it is saved. */
+  async function nameIsFree(): Promise<boolean> {
+    const value = typed.current.trim();
+    let problem = nameProblem(value);
+    if (!problem) {
+      const result = await checkName({ data: { name: value } }).catch(() => null);
+      if (result && !result.ok) problem = result.error;
+    }
+    if (typed.current.trim() === value) setNameError(problem);
+    return problem === null;
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -158,11 +184,12 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
     }
     setBusy(true);
     try {
+      if (!(await nameIsFree())) return;
       const address = email.trim();
       const { data, error: failure } = await supabase.auth.signUp({
         email: address,
         password,
-        options: { emailRedirectTo: redirectTo(confirmationPath(next)), ...(invite ? { data: { invite } } : {}) },
+        options: { emailRedirectTo: redirectTo(CONFIRMATION_PATH), data: { display_name: typed.current.trim(), ...(invite ? { invite } : {}) } },
       });
       // A confirmed existing address either returns an error or an obfuscated user with no identities.
       const known = failure?.code === "user_already_exists" || failure?.code === "email_exists" || data.user?.identities?.length === 0;
@@ -191,7 +218,7 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
             in your inbox or spam folder. Open the newest link to continue. Already confirmed? Sign in or reset your password.
           </p>
         </div>
-        <ResendConfirmation email={sentTo} next={next} cooldown={cooldown} />
+        <ResendConfirmation email={sentTo} cooldown={cooldown} />
         <Link
           to="/account"
           search={keep(next, invite)}
@@ -205,6 +232,7 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
 
   return (
     <form onSubmit={submit} className="grid gap-5">
+      <NameField id="signup-name" value={name} onChange={changeName} onBlur={() => (name.trim() ? void nameIsFree() : undefined)} error={nameError} />
       <EmailField id="signup-email" value={email} onChange={setEmail} />
       <PasswordField
         id="signup-password"
@@ -215,11 +243,11 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
         minLength={MIN_PASSWORD_LENGTH}
         hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
       />
-      {invite ? <Notice tone="success">You were invited by a SIXM member. Confirm your email to get your own ticket in the beta draw. Join the SIXM Discord and connect it to your account to add a ticket for them too.</Notice> : null}
+      {invite ? <Notice tone="success">You were invited by a SIXM member. Finish your signup to add a ticket for both of you.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
       <SubmitButton busy={busy}>{busy ? "Creating account" : "Create account"}</SubmitButton>
       <p className="text-sm text-muted-foreground">
-        We only ask for an email and a password. You confirm your email before the first sign-in.
+        Next, you’ll confirm your email and connect Discord.
       </p>
     </form>
   );

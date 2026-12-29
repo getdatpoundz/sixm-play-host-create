@@ -6,13 +6,6 @@ import { ArrowUpRight } from "lucide-react";
 import migrationArtwork from "@/assets/sixm-fivem-folders.png.asset.json";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 
-const steps = [
-  ["Folder or ZIP", "The check starts with a FiveM server folder or ZIP file."],
-  ["Configuration", "The tool reads your configuration and resource manifests."],
-  ["Resources", "Check the report for dependencies and resources that need work."],
-  ["Next steps", "Identify scripts to rewrite and assets that need SIXM support."],
-] as const;
-
 export function ServerOwners() {
   const tools = useFeature("developer_tools");
   const hosting = useFeature("server_hosting");
@@ -20,17 +13,17 @@ export function ServerOwners() {
     <section
       id="server-owners"
       aria-labelledby="server-owners-title"
-      className="site-width py-16 sm:py-20"
+      className="border-t border-border"
     >
-      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+      <div className="site-width grid items-center gap-8 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
         <div>
           <SectionHeading
             eyebrow="Migration preview"
             id="server-owners-title"
             title="FiveM to SIXM"
           >
-            We’re testing a compatibility checker for FiveM communities. It reads your setup in the
-            browser and shows which resources need changes before a move to SIXM.
+            We’re testing a checker that shows which parts of a FiveM server need changes before a
+            move to SIXM.
           </SectionHeading>
           {tools.allowed ? null : (
             <p className="mt-5 text-sm text-muted-foreground">
@@ -73,17 +66,6 @@ export function ServerOwners() {
           </figcaption>
         </figure>
       </div>
-      <ol className="mt-10 grid gap-6 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map(([title, text], index) => (
-          <li key={title}>
-            <h3 className="flex items-center gap-3 font-semibold">
-              <span className="text-sm font-medium text-muted-foreground">{index + 1}</span>
-              {title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-secondary-text">{text}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

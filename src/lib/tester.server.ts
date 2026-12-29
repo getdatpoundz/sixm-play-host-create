@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { recheckInvitedMembers } from "./discord.server";
 import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
+import { claimSignupName } from "./profile.server";
 import { storedFileProblem } from "./tester-release.server";
 import {
   TESTER_BUCKET,
@@ -75,11 +76,15 @@ async function ticketProgress(caller: Caller): Promise<TicketProgress | null> {
 export async function getState(caller: Caller): Promise<TesterState> {
   // A few older referrals are refreshed on the way (bounded, with cooldowns); they count either way.
   await recheckInvitedMembers(caller.userId);
-  const [tickets, access] = await Promise.all([ticketProgress(caller), accessOf(caller)]);
-  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, tickets };
+  const [first, access] = await Promise.all([ticketProgress(caller), accessOf(caller)]);
+  // The name chosen at signup is saved on the first signed-in visit, so unconfirmed accounts never hold names.
+  const claim = first?.needsName ? await claimSignupName(caller) : null;
+  const tickets = claim?.saved ? await ticketProgress(caller) : first;
+  const nameIssue = claim?.issue ?? null;
+  if (!canDownloadBuild(access)) return { access, fileReady: false, release: null, tickets, nameIssue };
   const release = await activeRelease(caller);
   // A release is only ever activated after its stored file was verified; 0.20.5 is the fallback.
-  return { access, fileReady: release ? true : await buildReady(caller), release, tickets };
+  return { access, fileReady: release ? true : await buildReady(caller), release, tickets, nameIssue };
 }
 
 /** A link that works for one minute, issued only after access is checked again for this caller. */

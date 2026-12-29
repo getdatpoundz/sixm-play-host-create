@@ -1,6 +1,6 @@
-# Tydlig text om early beta access och två nya SIXM-mejl
+# Early beta access, två nya SIXM-mejl och två Discord-val
 
-Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen nämns att **lotterna bara gäller tidig betaåtkomst (early beta access)** och att **alla kommer att få tillgång till betan framöver** när den öppnar bredare. Lottreglerna och sidornas utseende ändras inte. Dessutom får **verifieringsmejlet** ny design med snigeln, och ett nytt **välkomstmejl** skickas när mejladressen är bekräftad. Alla texter för besökare är på engelska.
+Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen nämns att **lotterna bara gäller tidig betaåtkomst (early beta access)** och att **alla kommer att få tillgång till betan framöver** när den öppnar bredare. Lottreglerna och sidornas utseende ändras inte. Dessutom får **verifieringsmejlet** ny design med snigeln, och ett nytt **välkomstmejl** skickas när mejladressen är bekräftad. **Connect Discord** och **Join Discord** blir två separata val igen. Alla texter för besökare är på engelska.
 
 ## Var texten förtydligas
 
@@ -23,7 +23,7 @@ Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen n
   - Lottantalet säger *"You have X ticket(s) in the early beta draw."*
   - Raden *"Winners are drawn"* förklarar att dragningen gäller tidig betaåtkomst och att alla får tillgång till betan senare, medan en lott aldrig garanterar en tidig plats.
 - **Steg 2 ("Join Discord"):**
-  - Bonuskortet (när Discord-bonusen är påslagen) nämner *"one more ticket in the early beta draw"*.
+  - Bonuskortet (när Discord-bonusen är påslagen) nämner *"one more ticket in the early beta draw"*. Knapparna beskrivs under "Connect Discord och Join Discord".
 
 ### 4. Konto- och betaöversikten (`/account` inloggad)
 - **Dina lotter:** En kort underrubrik under *"Your tickets"* som direkt säger *"For early beta access — everyone gets beta access later."*
@@ -33,6 +33,33 @@ Syftet är att tydliggöra överallt på hemsidan där lotterna och dragningen n
 
 ### 5. Sidbeskrivningar
 - Där *"beta draw"* nämns i sidtitlar och beskrivningar för sökresultat och delningar ändras det till *"early beta draw"*.
+
+## Connect Discord och Join Discord
+
+I dag finns bara knappen **Join Discord**, som både går med i servern och kopplar kontot. Den passar inte den som redan är medlem i servern när hen registrerar sig. Därför visas två val, både i välkomststegen och på `/account`:
+
+```text
+  Already in the SIXM server?
+  [ Connect Discord ]      Vi kontrollerar medlemskapet direkt
+
+  New to the server?
+  [ Join Discord ]         Går med och kopplar kontot i ett steg
+
+  Maybe later              (bara i välkomststegen)
+```
+
+| Läge | Vad som händer |
+|---|---|
+| Redan medlem, väljer **Connect Discord** | Kontot kopplas, medlemskapet bekräftas och eventuell bonuslott räknas direkt. Ingen ny anslutning behövs. |
+| Inte medlem, väljer **Connect Discord** | Kontot kopplas men ingen läggs till i servern. **Join Discord** visas som nästa steg. |
+| Inte medlem, väljer **Join Discord** | Medlemmen läggs till i servern och kontot kopplas i samma steg. |
+| Redan medlem, väljer **Join Discord** | Fungerar ändå: kontot kopplas och medlemskapet bekräftas. |
+| Har inte godkänt serverns regler | Besked om att godkänna dem i Discord och sedan välja **Check again**. |
+
+- Välkomststeg 2 heter *"Discord"* i stegmätaren. Rubriken *"Join the SIXM community."* och fördelarna är kvar.
+- Bonustexten gäller båda valen: *"Connect Discord and be in the SIXM server for one more ticket in the early beta draw."* Den visas bara när bonusen är på.
+- **Change Discord account** och **Disconnect** fungerar som i dag. Discord är fortfarande frivilligt och ger högst en bonuslott.
+- På startsidan är **Join Discord** fortfarande en vanlig inbjudningslänk.
 
 ## De två mejlen
 
@@ -49,7 +76,7 @@ Båda följer din bild: SIXM-loggan och joinsixm.com överst, snigeln till höge
 | Confirm alex@example.com to    |   | You're in the early beta draw  |
 | finish setting up your account |   | kort text om early access      |
 | [ Verify email address ↗ ]     |   | [ View beta status ↗ ]         |
-| Copy the verification link     |   | Join the SIXM Discord          |
+| Copy the verification link     |   | Connect or join Discord        |
 +--------------------------------+   +--------------------------------+
 | Didn't sign up? Ignore this    |   | Your account is ready.         |
 +--------------------------------+   +--------------------------------+
@@ -65,7 +92,7 @@ Båda följer din bild: SIXM-loggan och joinsixm.com överst, snigeln till höge
 - Konton som bekräftades innan funktionen slås på får inget mejl i efterhand.
 - Text: *"Your email is verified and you have a ticket in the early beta draw. A ticket doesn't guarantee an early spot, but everyone will get access to the beta later on."*
 - **View beta status** leder till `/account`.
-- Discord är frivilligt: *"Want to meet the community? Join the SIXM Discord."*
+- Discord är frivilligt: *"Already in our Discord? Connect it in your account. New here? Join the SIXM Discord."*
 - Om mejlet inte kan skickas fungerar välkomststegen ändå, och utskicket provas igen vid nästa besök.
 
 ### Två avvikelser från bilden
@@ -77,6 +104,7 @@ En del mejlprogram, till exempel Gmail, visar inte SIXM:s egna typsnitt. Där an
 ## Kontroll före leverans
 - Båda mejlen granskas som bilder i mobil- och datorbredd, även med blockerade bilder.
 - Tester visar att välkomstmejlet bara skickas en gång, aldrig till obekräftade eller äldre konton, och att ett misslyckat utskick inte stoppar sidan.
+- Tester går igenom alla fem Discord-lägen i tabellen, och båda valen granskas på mobil och dator med simulerade svar.
 - Inga testkonton skapas och inga riktiga mejl skickas. Leveransen till en riktig inkorg behöver du därför prova själv efter publicering.
 - Mejlen används på joinsixm.com först när du har publicerat.
 
@@ -92,6 +120,9 @@ En del mejlprogram, till exempel Gmail, visar inte SIXM:s egna typsnitt. Där an
   - `src/components/tester/BetaTickets.tsx`
   - `src/lib/email-templates/signup.tsx`
   - `src/routes/index.tsx`, `src/routes/tester.tsx`, `src/routes/welcome.tsx`, `src/routes/__root.tsx`
+- `startDiscord` får valet `connect` eller `join`. Bara `join` begär `guilds.join`; utan den behörigheten kopplar och kontrollerar `connect()` i `discord.server.ts` redan utan att lägga till någon. Ingen databasändring behövs för detta.
+- `DiscordJoin.tsx`, `useDiscordActions.ts`, `DiscordPanel.tsx`, `ProfileMilestone.tsx` och `Welcome.tsx` uppdateras, liksom felmeddelanden som i dag säger "Press Join Discord again". Byte av Discord-konto använder `connect`. Saknas boten öppnar **Join Discord** inbjudningslänken.
+- Regeln i `src/components/tester/AGENTS.md` om en enda Discord-knapp ersätts.
 - Lottberäkningen och befintliga databasfunktioner ändras inte.
 - Mejldomänen `joinsixm.com` är aktiv. Mallsystemet för appmejl saknas och skapas med `email_domain--scaffold_transactional_email_templates`; auth-mejlens sex typer och webhook behålls.
 - Gemensamt mejlskal (sidhuvud, snigel, knapp, sidfot) för `signup.tsx` och nya `welcome.tsx`. Snigeln och bakgrundsmönstret renderas från `SixmSnail.tsx` till PNG i dubbel upplösning och läggs som Lovable-asset, eftersom mejlprogram inte stöder SVG. `Body` förblir `#ffffff` runt det mörka kortet.

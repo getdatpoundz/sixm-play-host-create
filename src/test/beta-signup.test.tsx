@@ -166,6 +166,47 @@ describe("returning to the beta page", () => {
   });
 });
 
+describe("sign-in errors", () => {
+  it.each([
+    ["user_not_found", "No account found with this email address."],
+    ["invalid_credentials", "This email may not be registered, or the password may be wrong."],
+  ])("offers signup for %s without losing the email or beta invite", async (code, message) => {
+    m.auth.signInWithPassword.mockResolvedValue({ error: { code } });
+    const tab = await openTab("/account?next=tester&invite=ABCD2345");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "example-password");
+    tab.press("Sign in");
+    const alert = await tab.main().findByRole("alert");
+    expect(alert).toHaveTextContent(message);
+    if (code === "invalid_credentials") expect(alert).not.toHaveTextContent("No account found");
+    tab.fireEvent.click(tab.within(alert).getByRole("link", { name: "Create an account" }));
+    await tab.main().findByLabelText("Display name");
+    expect(tab.main().getByLabelText("Email")).toHaveValue(EMAIL);
+    expect(tab.main().getByLabelText("Password")).toHaveValue("");
+    expect(tab.app.state.location.search).toEqual({ mode: "signup", next: "tester", invite: "ABCD2345" });
+    expect(m.auth.signInWithPassword).toHaveBeenCalledOnce();
+    expect(m.auth.signUp).not.toHaveBeenCalled();
+    expect(m.auth.resend).not.toHaveBeenCalled();
+  });
+
+  it("clears an outdated message when editing and keeps network errors separate", async () => {
+    m.auth.signInWithPassword
+      .mockResolvedValueOnce({ error: { code: "user_not_found" } })
+      .mockRejectedValueOnce({ name: "AuthRetryableFetchError", status: 0 });
+    const tab = await openTab("/account");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "example-password");
+    tab.press("Sign in");
+    await tab.main().findByText(/No account found/);
+    tab.type("Email", "other@example.com");
+    expect(tab.main().queryByRole("alert")).toBeNull();
+    tab.press("Sign in");
+    const alert = await tab.main().findByRole("alert");
+    expect(alert).toHaveTextContent("Could not reach SIXM");
+    expect(tab.within(alert).queryByRole("link")).toBeNull();
+  });
+});
+
 describe("confirmation emails", () => {
   it.each([
     ["/account?mode=signup&next=tester", "/account?next=tester"],

@@ -7,7 +7,7 @@ import { useAuth } from "@/components/account/AuthProvider";
 import { EmailField, NameField, Notice, PasswordField, SubmitButton } from "@/components/account/Fields";
 import { ResendConfirmation, useCooldown, type Cooldown } from "@/components/account/ResendConfirmation";
 import { supabase } from "@/integrations/supabase/client";
-import { CONFIRMATION_PATH, EXISTING_ACCOUNT_MESSAGE, MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase } from "@/lib/account";
+import { CONFIRMATION_PATH, EXISTING_ACCOUNT_MESSAGE, MIN_PASSWORD_LENGTH, authErrorMessage, authRedirectBase, signInError } from "@/lib/account";
 import { nameProblem } from "@/lib/profile";
 import { checkSignupName } from "@/lib/profile.functions";
 import { cn } from "@/lib/utils";
@@ -108,7 +108,7 @@ type FormProps = { email: string; setEmail: (value: string) => void; onSubmit: (
 function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormProps) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ReturnType<typeof signInError> | null>(null);
   /** The address whose password was right but whose email is not confirmed yet. */
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
 
@@ -128,10 +128,10 @@ function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
         if (failure.code === "email_not_confirmed") {
           setPassword("");
           setUnconfirmed(address);
-        } else setError(authErrorMessage(failure));
+        } else setError(signInError(failure));
       }
     } catch (failure) {
-      setError(authErrorMessage(failure));
+      setError(signInError(failure));
     } finally {
       setBusy(false);
     }
@@ -154,16 +154,30 @@ function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
 
   return (
     <div className="grid gap-5">
-      <form onSubmit={submit} className="grid gap-5">
-        <EmailField id="signin-email" value={email} onChange={setEmail} />
-        <PasswordField
-          id="signin-password"
-          label="Password"
-          value={password}
-          onChange={setPassword}
-          autoComplete="current-password"
-        />
-        {error ? <Notice tone="error">{error}</Notice> : null}
+      <form onSubmit={submit} onChange={() => setError(null)} className="grid gap-5">
+        <fieldset disabled={busy} className="grid min-w-0 gap-5">
+          <EmailField id="signin-email" value={email} onChange={setEmail} />
+          <PasswordField
+            id="signin-password"
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+          />
+        </fieldset>
+        {error ? (
+          <Notice tone="error">
+            {error.message}
+            {error.offerSignup ? (
+              <>
+                {" "}
+                <Link to="/account" search={{ ...keep(next, invite), mode: "signup" }} className={textLink}>
+                  Create an account
+                </Link>
+              </>
+            ) : null}
+          </Notice>
+        ) : null}
         <SubmitButton busy={busy}>{busy ? "Signing in" : "Sign in"}</SubmitButton>
       </form>
       <div className="flex flex-wrap justify-between gap-3 text-sm text-muted-foreground">

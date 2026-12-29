@@ -69,6 +69,18 @@ export function resendResult(error: unknown): { neutral: true } | { neutral: fal
   return { neutral: false, message: "The email could not be sent. Please try again.", wait: false };
 }
 
+/** Only an explicit sign-in response can tell us that the account is missing. */
+export function signInError(error: unknown) {
+  const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+  if (code === "user_not_found") {
+    return { message: "No account found with this email address.", offerSignup: true };
+  }
+  if (code === "invalid_credentials") {
+    return { message: "This email may not be registered, or the password may be wrong.", offerSignup: true };
+  }
+  return { message: authErrorMessage(error), offerSignup: false };
+}
+
 /** Turns an auth error into a sentence for the visitor, without echoing server internals. */
 export function authErrorMessage(error: unknown): string {
   const info = (typeof error === "object" && error !== null ? error : {}) as {

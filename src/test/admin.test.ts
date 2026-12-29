@@ -50,12 +50,19 @@ describe("signup export", () => {
     qualifiedInvites: 0,
     tickets: 1,
     selected: false,
+    discord: null,
   };
 
   it("writes one line per account under a header", () => {
     expect(accountsToCsv([row])).toBe(
-      "email,registered_at,email_confirmed,last_sign_in_at,suspended,admin,scripts\r\nplayer@example.com,2026-12-01T10:00:00Z,yes,,no,no,0\r\n",
+      "email,registered_at,email_confirmed,last_sign_in_at,suspended,admin,scripts,discord,discord_name\r\nplayer@example.com,2026-12-01T10:00:00Z,yes,,no,no,0,not_connected,\r\n",
     );
+  });
+
+  it("tells connected accounts in the Discord server from those outside it", () => {
+    const discord = { member: true, name: "arya", checkedAt: "2026-12-29T10:00:00Z" };
+    expect(accountsToCsv([{ ...row, discord }])).toContain(",in_server,arya\r\n");
+    expect(accountsToCsv([{ ...row, discord: { ...discord, member: false } }])).toContain(",connected_not_in_server,arya\r\n");
   });
 
   it("neutralises values a spreadsheet would run as a formula and quotes commas", () => {

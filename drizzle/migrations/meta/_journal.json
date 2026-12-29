@@ -225,6 +225,13 @@
       "when": 1798569241688,
       "tag": "0031_visit_unknown_country",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798569416204,
+      "tag": "0032_admin_discord_status",
+      "breakpoints": true
     }
   ]
 }

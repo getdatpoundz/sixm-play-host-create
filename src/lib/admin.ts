@@ -5,7 +5,9 @@ import type { TesterStatus } from "./tester";
 export const ACCOUNT_PAGE_SIZE = 50;
 
 export const ACCOUNT_FILTERS = ["all", "confirmed", "unconfirmed", "suspended", "admins", "testers", "tester_requests"] as const;
-export type AccountFilter = (typeof ACCOUNT_FILTERS)[number];
+export const DISCORD_FILTERS = ["discord_connected", "discord_member", "discord_outside", "discord_none"] as const;
+export type DiscordFilter = (typeof DISCORD_FILTERS)[number];
+export type AccountFilter = (typeof ACCOUNT_FILTERS)[number] | DiscordFilter;
 export const FILTER_LABELS: Record<AccountFilter, string> = {
   all: "All",
   confirmed: "Confirmed",
@@ -14,9 +16,13 @@ export const FILTER_LABELS: Record<AccountFilter, string> = {
   admins: "Admins",
   testers: "Beta testers",
   tester_requests: "Beta requests",
+  discord_connected: "Discord connected",
+  discord_member: "In the Discord server",
+  discord_outside: "Connected, not in the server",
+  discord_none: "Discord not connected",
 };
 export function isAccountFilter(value: unknown): value is AccountFilter {
-  return typeof value === "string" && (ACCOUNT_FILTERS as readonly string[]).includes(value);
+  return typeof value === "string" && ([...ACCOUNT_FILTERS, ...DISCORD_FILTERS] as readonly string[]).includes(value);
 }
 
 /** Registration period in days; 0 means any time. */
@@ -57,9 +63,13 @@ export type AccountRow = {
   tickets: number | null;
   /** Picked in a beta draw. */
   selected: boolean;
+  /** Null when no Discord account is connected. Membership is what the last check found; the name is empty until one is known. */
+  discord: { member: boolean; name: string; checkedAt: string } | null;
 };
 
-export type AccountList = { items: AccountRow[]; total: number; page: number };
+/** Counted over every account, whatever is filtered. */
+export type DiscordCounts = Record<DiscordFilter, number>;
+export type AccountList = { items: AccountRow[]; total: number; page: number; discord: DiscordCounts };
 
 export const ADMIN_ACTIONS = ["suspend", "reactivate", "delete", "grant_admin", "revoke_admin", "grant_tester", "revoke_tester", "deny_tester"] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
@@ -139,7 +149,7 @@ function csvCell(value: string): string {
 }
 
 export function accountsToCsv(rows: AccountRow[]): string {
-  const lines = [["email", "registered_at", "email_confirmed", "last_sign_in_at", "suspended", "admin", "scripts"].join(",")];
+  const lines = [["email", "registered_at", "email_confirmed", "last_sign_in_at", "suspended", "admin", "scripts", "discord", "discord_name"].join(",")];
   for (const row of rows) {
     lines.push(
       [
@@ -150,6 +160,8 @@ export function accountsToCsv(rows: AccountRow[]): string {
         row.suspended ? "yes" : "no",
         row.admin ? "yes" : "no",
         String(row.scripts),
+        row.discord ? (row.discord.member ? "in_server" : "connected_not_in_server") : "not_connected",
+        row.discord?.name ?? "",
       ]
         .map(csvCell)
         .join(","),

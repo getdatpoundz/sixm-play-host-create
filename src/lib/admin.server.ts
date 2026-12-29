@@ -12,6 +12,7 @@ import {
   type AccountRow,
   type AdminAction,
   type AdminOverview,
+  type DiscordCounts,
 } from "./admin";
 import type { ActionResult } from "./marketplace";
 import { isAdmin, type Caller } from "./marketplace.server";
@@ -86,6 +87,12 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
   const qualifiedCounts = new Map<string, number>();
   const ticketCounts = new Map<string, number>();
   const selected = new Set<string>();
+  const discord = new Map<string, AccountRow["discord"]>();
+  if (rows.length) {
+    const links = await supabaseAdmin.rpc("admin_discord_status", { _ids: rows.map((row) => row.account_id) });
+    if (links.error) throw new Error("Could not load Discord status");
+    for (const row of links.data) discord.set(row.account_id, { member: row.member, name: row.discord_name, checkedAt: row.checked_at });
+  }
   if (withInvites && rows.length) {
     const invites = await supabaseAdmin.rpc("admin_invite_counts", { _ids: rows.map((row) => row.account_id) });
     if (invites.error) {
@@ -119,15 +126,31 @@ async function fetchAccounts(filters: Filters, limit: number, offset: number, wi
       qualifiedInvites: qualifiedCounts.get(row.account_id) ?? 0,
       tickets: ticketCounts.get(row.account_id) ?? null,
       selected: selected.has(row.account_id),
+      discord: discord.get(row.account_id) ?? null,
     })),
+  };
+}
+
+async function countDiscord(): Promise<DiscordCounts> {
+  const links = () => supabaseAdmin.from("discord_links").select("user_id", { count: "exact", head: true });
+  const [connected, member, stats] = await Promise.all([links(), links().eq("member", true), supabaseAdmin.rpc("admin_signup_stats")]);
+  const parsed = statsSchema.safeParse(stats.data);
+  if (connected.error || member.error || connected.count === null || member.count === null || !parsed.success) {
+    throw new Error("Could not count Discord connections");
+  }
+  return {
+    discord_connected: connected.count,
+    discord_member: member.count,
+    discord_outside: connected.count - member.count,
+    discord_none: Math.max(0, parsed.data.total - connected.count),
   };
 }
 
 export async function listAccounts(caller: Caller, input: Filters & { page: number }): Promise<AccountList | null> {
   if (!(await isAdmin(caller))) return null;
   const page = Math.max(1, Math.min(10000, Math.floor(input.page) || 1));
-  const result = await fetchAccounts(input, ACCOUNT_PAGE_SIZE, (page - 1) * ACCOUNT_PAGE_SIZE, true);
-  return { ...result, page };
+  const [result, discord] = await Promise.all([fetchAccounts(input, ACCOUNT_PAGE_SIZE, (page - 1) * ACCOUNT_PAGE_SIZE, true), countDiscord()]);
+  return { ...result, page, discord };
 }
 
 const EXPORT_BATCH = 1000;

@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import {
   ACCOUNT_FILTERS,
   ACCOUNT_PAGE_SIZE,
+  DISCORD_FILTERS,
   FILTER_LABELS,
   PERIODS,
   PERIOD_LABELS,
@@ -195,6 +196,19 @@ export function Accounts({ query }: { query: AccountQuery }) {
           </Link>
         ))}
       </nav>
+      <nav aria-label="Discord" className="flex flex-wrap gap-2">
+        {DISCORD_FILTERS.map((filter) => (
+          <Link
+            key={filter}
+            to="/admin"
+            search={accountSearch({ ...query, filter, page: 1 })}
+            aria-current={query.filter === filter ? "true" : undefined}
+            className={cn(chip, query.filter === filter ? chipOn : chipOff)}
+          >
+            {FILTER_LABELS[filter]} ({data.discord[filter].toLocaleString("en-GB")})
+          </Link>
+        ))}
+      </nav>
       <nav aria-label="Registered" className="flex flex-wrap gap-2">
         {PERIODS.map((days) => (
           <Link
@@ -213,12 +227,13 @@ export function Accounts({ query }: { query: AccountQuery }) {
 
       {data.items.length ? (
         <div className="overflow-x-auto border border-border bg-card">
-          <table className="w-full min-w-[52rem] text-left text-sm">
+          <table className="w-full min-w-[62rem] text-left text-sm">
             <thead className="border-b border-border">
               <tr className="eyebrow text-xs text-muted-foreground">
                 <th scope="col" className="px-4 py-3 font-normal">Email</th>
                 <th scope="col" className="px-4 py-3 font-normal">Registered</th>
                 <th scope="col" className="px-4 py-3 font-normal">Status</th>
+                <th scope="col" className="px-4 py-3 font-normal">Discord</th>
                 <th scope="col" className="px-4 py-3 font-normal">Last sign-in</th>
                 <th scope="col" className="px-4 py-3 font-normal">Manage</th>
               </tr>
@@ -257,6 +272,17 @@ export function Accounts({ query }: { query: AccountQuery }) {
                       <span className="text-primary">Confirmed</span>
                     ) : (
                       <span className="text-muted-foreground">Not confirmed</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    {row.discord ? (
+                      <>
+                        <span className={row.discord.member ? "text-primary" : undefined}>{row.discord.member ? "In the server" : "Connected, not in the server"}</span>
+                        {row.discord.name ? <span className="block break-all text-foreground/85">{row.discord.name}</span> : null}
+                        <span className="block text-xs whitespace-nowrap text-muted-foreground">Checked {formatDate(row.discord.checkedAt)}</span>
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">Not connected</span>
                     )}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-foreground/85">{row.lastSeenAt ? formatDate(row.lastSeenAt) : "Never"}</td>
@@ -377,14 +403,14 @@ function SearchForm({ query }: { query: AccountQuery }) {
   return (
     <form onSubmit={submit} role="search" className="flex max-w-xl gap-2">
       <label htmlFor="account-search" className="sr-only">
-        Search by email
+        Search by email or Discord name
       </label>
       <Input
         id="account-search"
         type="search"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Search by email"
+        placeholder="Search by email or Discord name"
         className="h-12 rounded-md border-input bg-background px-4 text-base shadow-none md:text-base"
       />
       <button type="submit" className={cn(outlineButton, "shrink-0 px-4")} aria-label="Search">

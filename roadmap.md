@@ -38,3 +38,4 @@ Approved plan: Early beta access, two SIXM emails and two Discord choices (2026-
 
 - [x] Admin: live visits and activity log at /admin/activity (255 app tests, 12 database checks)
 - [ ] After publishing: owner opens "Live and activity (Admin)" with an admin account and sees real visits and countries
+- [x] Admin: Discord status, filters, search and export in the account list (256 app tests, 8 database checks)

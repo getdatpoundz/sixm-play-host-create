@@ -1186,6 +1186,15 @@ export type Database = {
           tickets: number
         }[]
       }
+      admin_discord_status: {
+        Args: { _ids: string[] }
+        Returns: {
+          account_id: string
+          checked_at: string
+          discord_name: string
+          member: boolean
+        }[]
+      }
       admin_invite_counts: {
         Args: { _ids: string[] }
         Returns: {

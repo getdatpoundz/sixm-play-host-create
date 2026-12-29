@@ -107,7 +107,7 @@ describe("what an account sees", () => {
     show("pending", 6, { selected: true, entered: false });
     expect(screen.getByRole("heading", { name: "You were selected" })).toBeInTheDocument();
     expect(screen.getByLabelText("Your invite link")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Download for Windows/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Download SIXM" })).not.toBeInTheDocument();
   });
   it("opens only the next unfinished step for a new signup and shows no ticket", () => {
     show("none", 0, { tickets: 0, entered: false, complete: false, needsName: true, needsDiscord: true });
@@ -131,7 +131,7 @@ describe("what an account sees", () => {
   });
   it("keeps the download for approved accounts and nothing for denied ones", () => {
     show("approved", 0);
-    expect(screen.getByRole("button", { name: /Download for Windows/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download SIXM" })).toBeEnabled();
     cleanup();
     show("revoked", 9);
     expect(screen.getByText(/not part of the draw/)).toBeInTheDocument();

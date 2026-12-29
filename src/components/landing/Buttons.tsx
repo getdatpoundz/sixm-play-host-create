@@ -47,7 +47,7 @@ export function DownloadButton({
   if (adminOnly) {
     return (
       <Link
-        to="/tester"
+        to="/account"
         {...(describedBy ? { "aria-describedby": describedBy } : {})}
         className={cn(base, sizes[size], "border border-input bg-surface text-foreground hover:bg-accent", className)}
       >
@@ -97,7 +97,7 @@ export function RegistrationButton({
   const signedIn = status === "signedIn";
   return (
     <Link
-      to={signedIn ? "/tester" : "/account"}
+      to="/account"
       search={signedIn ? {} : { mode: "signup", next: "tester", ...betaReturn }}
       {...(onNavigate ? { onClick: onNavigate } : {})}
       className={cn(
@@ -107,7 +107,7 @@ export function RegistrationButton({
         className,
       )}
     >
-      {signedIn ? "My beta access" : "Sign up for beta"}
+      {signedIn ? "My account" : "Sign up for beta"}
       <ArrowUpRight className="size-4" aria-hidden="true" />
     </Link>
   );

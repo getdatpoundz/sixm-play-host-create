@@ -57,10 +57,10 @@ describe("SIXM landing actions", () => {
     expect(screen.queryByRole("button", { name: /download/i })).not.toBeInTheDocument();
   });
 
-  it("takes existing members to their beta access", async () => {
+  it("takes existing members to their account", async () => {
     await renderLanding("signedIn");
     expect(screen.queryByRole("link", { name: /host a server/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "My beta access" })).toHaveAttribute("href", "/tester");
+    expect(screen.getByRole("link", { name: "My account" })).toHaveAttribute("href", "/account");
   });
 
   it("labels the hosting link for administrators", async () => {

@@ -1,15 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, Loader2 } from "lucide-react";
+import { CheckCircle2, Download, Loader2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { useAuth } from "@/components/account/AuthProvider";
 import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { BetaTickets, DrawRules } from "@/components/tester/BetaTickets";
 import { SignupSteps } from "@/components/tester/SignupSteps";
-import { useBetaState } from "@/components/tester/useBetaState";
+import type { useBetaState } from "@/components/tester/useBetaState";
 import {
   TESTER_BUILD_META,
   TESTER_BUILD_NAME,
@@ -22,8 +20,11 @@ import { cn } from "@/lib/utils";
 
 function State({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid gap-5">
-      <h2 className="display text-3xl">{title}</h2>
+    <div className="grid min-w-0 gap-5">
+      <div>
+        <p className="mb-1 text-sm font-medium text-secondary-text">Beta status</p>
+        <h2 className="display text-3xl">{title}</h2>
+      </div>
       {children}
     </div>
   );
@@ -31,39 +32,8 @@ function State({ title, children }: { title: string; children: ReactNode }) {
 
 const muted = "text-secondary-text";
 
-export function TesterPanel() {
-  const { status, user } = useAuth();
-  if (status === "loading") return <LoadingPanel label="Checking your session" />;
-  if (!user) {
-    return (
-      <State title="Get your ticket">
-        <ol className="grid gap-3">
-          {["Create your account", "Confirm your email", "Join and connect Discord"].map((step, index) => (
-            <li key={step} className="flex items-center gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-border text-sm font-semibold" aria-hidden="true">
-                {index + 1}
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Link to="/account" search={{ mode: "signup", next: "tester" }} className={cn(primaryButton, "min-h-12 text-base")}>
-            Create an account
-          </Link>
-          <Link to="/account" search={{ next: "tester" }} className={cn(outlineButton, "min-h-12 text-base")}>
-            Sign in
-          </Link>
-        </div>
-        <DrawRules />
-      </State>
-    );
-  }
-  return <SignedIn userId={user.id} />;
-}
-
-function SignedIn({ userId }: { userId: string }) {
-  const { data, isPending, isError, refetch, isFetching } = useBetaState(userId);
+export function TesterPanel({ userId, beta }: { userId: string; beta: ReturnType<typeof useBetaState> }) {
+  const { data, isPending, isError, refetch, isFetching } = beta;
 
   if (isPending) return <LoadingPanel label="Checking beta access" />;
   if (isError || !data) {
@@ -95,7 +65,7 @@ export function BetaAccess({ data, userId }: { data: TesterState; userId: string
     return (
       <State title="You were selected">
         <p className={muted}>
-          The SIXM team makes the final decision before the private build opens for your account. Check back here; we do not send a message.
+          The SIXM team still needs to approve your access. Check back here for your download.
         </p>
         <BetaTickets progress={tickets} />
       </State>
@@ -112,11 +82,19 @@ export function BetaAccess({ data, userId }: { data: TesterState; userId: string
   }
   return (
     <State title="You're in the draw">
-      <p className={muted}>
-        {data.access === "pending"
-          ? "Your earlier beta request is still waiting for the SIXM team, and your tickets are in the draw as well."
-          : "Winners are picked at random. Invite friends for more tickets."}
-      </p>
+      {!tickets.needsDiscord ? (
+        <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-secondary-text">
+          {["Email verified", "Discord connected", "Server joined"].map((item) => (
+            <li key={item} className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="size-4 text-primary" aria-hidden="true" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {data.access === "pending" ? (
+        <p className={muted}>Your earlier beta request is still waiting for the SIXM team.</p>
+      ) : null}
       <BetaTickets progress={tickets} />
       {tickets.needsName || tickets.needsDiscord ? (
         <details className="border-t border-border pt-5" open={Boolean(new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("discord"))}>
@@ -168,7 +146,7 @@ function Approved({ state }: { state: TesterState }) {
             ) : (
               <Download className="h-5 w-5" aria-hidden="true" />
             )}
-            Download for Windows
+            Download SIXM
           </button>
           <p id="tester-build" className="font-mono text-xs text-muted-foreground">
             {release
@@ -208,21 +186,14 @@ function Approved({ state }: { state: TesterState }) {
           </ol>
           )}
           <p className="text-sm text-muted-foreground">
-            This is an unsigned alpha build for testing. The download link is personal and expires after a
-            minute; please do not share the file.
+            Your personal download link expires after one minute. Please keep the file private.
           </p>
         </>
       ) : (
         <Notice tone="success">
-          {TESTER_BUILD_NAME} is not available for download yet. The file is being prepared; check back
-          soon.
+          {TESTER_BUILD_NAME} is being prepared. Check back soon.
         </Notice>
       )}
-      {admin ? (
-        <Link to="/admin" className="justify-self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground">
-          Manage beta access and the build file (Admin)
-        </Link>
-      ) : null}
     </State>
   );
 }

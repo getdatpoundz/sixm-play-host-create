@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Mocked sign-in only: nothing here reaches an auth server or sends an email.
 const m = vi.hoisted(() => ({
   auth: {
+    signOut: vi.fn(),
     signUp: vi.fn(),
     signInWithPassword: vi.fn(),
     resend: vi.fn(),
@@ -11,25 +12,39 @@ const m = vi.hoisted(() => ({
     onAuthStateChange: vi.fn(),
   },
   checkName: vi.fn(),
+  getBeta: vi.fn(),
+  getDiscord: vi.fn(),
+  startDiscord: vi.fn(),
   session: null as null | { user: { id: string; email: string }; access_token: string },
   emit: (() => {}) as (event: string, session: unknown) => void,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: m.auth, from: () => ({ select: () => ({ eq: () => ({ eq: async () => ({ data: [], error: null }) }) }) }) } }));
-vi.mock("@/lib/profile.functions", () => ({ checkSignupName: m.checkName, saveProfileName: vi.fn() }));
+vi.mock("@/lib/profile.functions", () => ({
+  checkSignupName: m.checkName,
+  saveProfileName: vi.fn(),
+  setProfileAvatar: vi.fn(),
+  removeProfileAvatar: vi.fn(),
+}));
 vi.mock("@/components/account/useProfile", () => ({ profileKey: (id: string) => ["profile", id], useProfile: () => ({ data: null }), useAvatarUrl: () => null }));
-vi.mock("@/components/account/AccountPanel", () => ({ AccountPanel: () => <p>Profile page</p> }));
-vi.mock("@/components/account/DiscordConnection", () => ({ DiscordConnection: () => null }));
+vi.mock("@/lib/discord.functions", () => ({
+  getDiscordState: m.getDiscord,
+  startDiscord: m.startDiscord,
+  checkDiscord: vi.fn(),
+  disconnectDiscord: vi.fn(),
+}));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (call: unknown) => call }));
 vi.mock("@/lib/tester.functions", () => ({
   getTesterDownload: vi.fn(),
-  getTesterState: async () => ({
-    access: "none",
-    fileReady: false,
-    release: null,
-    tickets: { code: "ABCD2345", tickets: 1, qualified: 0, awaitingDiscord: 0, awaitingEmail: 0, complete: true, needsName: false, needsDiscord: false, entered: true, selected: false },
-  }),
+  getTesterState: m.getBeta,
 }));
+
+const beta = {
+  access: "none",
+  fileReady: false,
+  release: null,
+  tickets: { code: "ABCD2345", tickets: 1, qualified: 0, awaitingDiscord: 0, awaitingEmail: 0, complete: true, needsName: false, needsDiscord: false, entered: true, selected: false },
+};
 
 const EMAIL = "player@example.com";
 const origin = window.location.origin;
@@ -51,7 +66,7 @@ async function openTab(address: string) {
   const { Route: account } = await import("@/routes/account");
   const { Route: tester } = await import("@/routes/tester");
   const { Route: reset } = await import("@/routes/reset-password");
-  const client = new query.QueryClient();
+  const client = new query.QueryClient({ defaultOptions: { queries: { retry: false } } });
   const root = router.createRootRoute({
     staticData: { sitemap: false },
     component: () => (
@@ -102,6 +117,9 @@ beforeEach(() => {
     return { data: { subscription: { unsubscribe: () => {} } } };
   });
   m.checkName.mockResolvedValue({ ok: true });
+  m.getBeta.mockResolvedValue(beta);
+  m.auth.signOut.mockResolvedValue({ error: null });
+  m.getDiscord.mockResolvedValue({ configured: true, linked: true, member: true });
   m.auth.signUp.mockResolvedValue({ data: { user, session: null }, error: null });
   m.auth.signInWithPassword.mockResolvedValue({ data: {}, error: null });
   m.auth.resend.mockResolvedValue({ data: {}, error: null });
@@ -119,17 +137,18 @@ async function signUp(address: string) {
   return tab;
 }
 
-describe("returning to the beta page", () => {
-  it("keeps the target on the page, header and mobile menu links", async () => {
+describe("one account page for beta access and settings", () => {
+  it("redirects old tester links to sign-in with registration and mobile navigation", async () => {
     const tab = await openTab("/tester");
     const main = tab.main();
-    expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account?next=tester");
-    expect(main.getByRole("link", { name: "Create an account" }).getAttribute("href")).toMatch(/^\/account\?(mode=signup&next=tester|next=tester&mode=signup)$/);
-    expect(tab.header().getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account?next=tester");
+    expect(tab.app.state.location.pathname).toBe("/account");
+    expect(main.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    expect(main.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/account?mode=signup");
+    expect(tab.header().getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account");
     tab.press("Open menu");
     const menu = tab.within(await tab.screen.findByRole("dialog"));
     expect(menu.getByRole("link", { name: "Sign up for beta" }).getAttribute("href")).toContain("next=tester");
-    expect(menu.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/account?next=tester");
+    expect(menu.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account");
   });
 
   it("leaves the header link plain elsewhere and ignores any other target", async () => {
@@ -141,28 +160,37 @@ describe("returning to the beta page", () => {
     expect(m.auth.signUp.mock.calls[0]?.[0].options).toEqual({ emailRedirectTo: `${origin}/account?next=tester`, data: { display_name: "Player_1" } });
   });
 
-  it("opens the beta page after signing in, and the profile after a generic sign-in", async () => {
-    for (const [address, text] of [["/account?next=tester", "You're in the draw"], ["/account", "Profile page"]] as const) {
+  it("shows tickets and settings together after any sign-in", async () => {
+    for (const address of ["/account?next=tester", "/account", "/tester"]) {
       const tab = await openTab(address);
       tab.type("Email", EMAIL);
       tab.type("Password", "secret-pass");
       tab.press("Sign in");
       await tab.waitFor(() => expect(m.auth.signInWithPassword).toHaveBeenCalledWith({ email: EMAIL, password: "secret-pass" }));
       tab.act(() => m.emit("SIGNED_IN", { user }));
-      expect(await tab.screen.findByText(text)).toBeInTheDocument();
+      expect(await tab.main().findByText("You're in the draw")).toBeInTheDocument();
+      expect(tab.app.state.location.pathname).toBe("/account");
+      expect(tab.main().getByTestId("ticket-total")).toHaveTextContent("1");
+      const settings = tab.main().getByText("Account settings");
+      expect(settings.closest("details")).not.toHaveAttribute("open");
+      tab.fireEvent.click(settings);
+      expect(tab.main().getByLabelText("Display name")).toBeVisible();
+      expect(await tab.main().findByText("Connected and in the SIXM server")).toBeVisible();
+      expect(tab.main().getByRole("button", { name: "Sign out" })).toBeVisible();
+      expect(document.querySelector('a[href^="/tester"]')).toBeNull();
       expect(m.auth.resend).not.toHaveBeenCalled();
       tab.cleanup();
     }
   });
 
-  it("opens the beta page from a confirmation link in a fresh tab", async () => {
+  it("shows the beta status on the account from a confirmation link in a fresh tab", async () => {
     m.auth.setSession.mockImplementation(async () => {
       m.emit("SIGNED_IN", { user });
       return { error: null };
     });
     const tab = await openTab("/account?next=tester#access_token=a&refresh_token=b&type=signup");
     expect(await tab.screen.findByText("You're in the draw")).toBeInTheDocument();
-    expect(tab.app.state.location.pathname).toBe("/tester");
+    expect(tab.app.state.location.pathname).toBe("/account");
   });
 });
 
@@ -328,17 +356,91 @@ describe("password resets stay separate", () => {
   });
 });
 
-describe("beta wording", () => {
-  it("separates the private beta draw from the alpha build and promises no access", async () => {
+describe("account shortcuts", () => {
+  it("copies the personal invite and returns to sign-in when the account signs out", async () => {
+    m.session = { user, access_token: "mock-session" };
     const tab = await openTab("/tester");
-    const text = tab.screen.getByRole("main").textContent ?? "";
-        expect(text).toMatch(/does not guarantee access/);
-    expect(text).toContain("Approved testers receive an alpha build.");
-    expect(text).not.toContain("Selected testers");
-    expect(text).not.toContain("access programme;");
-    const { Route } = await import("@/routes/tester");
-    const head = JSON.stringify(await (Route.options.head as unknown as () => unknown)());
-    expect(head).toContain("Private Beta Draw");
-    expect(head + text).not.toMatch(/private alpha/i);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      tab.fireEvent.click(await tab.main().findByRole("button", { name: "Copy link" }));
+      await tab.main().findByText("Copied");
+      expect(writeText).toHaveBeenCalledExactlyOnceWith("https://joinsixm.com/account?mode=signup&invite=ABCD2345");
+    } finally {
+      if (original) Object.defineProperty(navigator, "clipboard", original);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+    tab.fireEvent.click(tab.main().getByText("Account settings"));
+    tab.fireEvent.click(tab.main().getByRole("button", { name: "Sign out" }));
+    await tab.waitFor(() => expect(m.auth.signOut).toHaveBeenCalledWith({ scope: "local" }));
+    tab.act(() => m.emit("SIGNED_OUT", null));
+    expect(await tab.main().findByRole("button", { name: "Sign in" })).toBeVisible();
+    expect(tab.main().queryByTestId("ticket-total")).toBeNull();
+    expect(tab.app.state.location.pathname).toBe("/account");
+  });
+
+  it("preserves old invites on /tester and ignores unrelated parameters", async () => {
+    const tab = await openTab("/tester?invite=abcd2345&next=https://example.com");
+    await tab.main().findByLabelText("Display name");
+    expect(tab.app.state.location.pathname).toBe("/account");
+    expect(tab.app.state.location.search).toEqual({ mode: "signup", invite: "ABCD2345" });
+    expect(tab.main().getByText(/does not guarantee access/)).toBeInTheDocument();
+  });
+
+  it("keeps a legacy Discord callback visible and offers a single account link on mobile", async () => {
+    m.session = { user, access_token: "mock-session" };
+    const tab = await openTab("/tester?discord=failed");
+    await tab.main().findByText("You're in the draw");
+    expect(tab.app.state.location.pathname).toBe("/account");
+    expect(tab.app.state.location.search).toEqual({ discord: "failed" });
+    expect(await tab.main().findByText("Discord was not connected. You can try again.")).toBeVisible();
+    expect(tab.main().getByText("Approved testers receive an alpha build.", { exact: false })).toBeInTheDocument();
+    tab.press("Open menu");
+    const menu = tab.within(await tab.screen.findByRole("dialog"));
+    expect(menu.getByRole("link", { name: "My account" })).toHaveAttribute("href", "/account");
+    expect(menu.queryByRole("link", { name: /beta access|sign up for beta/i })).toBeNull();
+  });
+
+  it("keeps a single Discord step when settings are open and returns to /account", async () => {
+    m.session = { user, access_token: "mock-session" };
+    m.getBeta.mockResolvedValue({
+      ...beta,
+      tickets: { ...beta.tickets, complete: false, needsDiscord: true, entered: false, tickets: 0 },
+    });
+    m.getDiscord.mockResolvedValue({ configured: true, linked: false, member: false });
+    m.startDiscord.mockResolvedValue({ ok: false, error: "Connection cancelled" });
+    const tab = await openTab("/account");
+    await tab.main().findByRole("button", { name: "Connect Discord" });
+    tab.fireEvent.click(tab.main().getByText("Account settings"));
+    await tab.main().findByRole("button", { name: "Sign out" });
+    expect(tab.main().getAllByRole("group", { name: "Discord" })).toHaveLength(1);
+    expect(tab.main().queryByTestId("ticket-total")).toBeNull();
+    tab.press("Connect Discord");
+    await tab.main().findByText("Connection cancelled");
+    expect(m.startDiscord).toHaveBeenCalledExactlyOnceWith({ data: "/account" });
+  });
+
+  it("leaves settings usable when the beta service fails and recovers on retry", async () => {
+    m.session = { user, access_token: "mock-session" };
+    m.getBeta.mockRejectedValueOnce(new Error("offline"));
+    const tab = await openTab("/account");
+    await tab.main().findByText(/Beta access could not be checked/);
+    tab.fireEvent.click(tab.main().getByText("Account settings"));
+    expect(await tab.main().findByRole("button", { name: "Sign out" })).toBeVisible();
+    tab.press("Try again");
+    expect(await tab.main().findByText("You're in the draw")).toBeVisible();
+    expect(tab.main().getByRole("button", { name: "Sign out" })).toBeVisible();
+  });
+
+  it("requests a password reset for the signed-in email only on demand", async () => {
+    m.session = { user, access_token: "mock-session" };
+    const tab = await openTab("/account");
+    tab.fireEvent.click(await tab.main().findByText("Account settings"));
+    expect(m.auth.resetPasswordForEmail).not.toHaveBeenCalled();
+    tab.press("Email me a password reset link");
+    await tab.main().findByText(/for your password reset link/);
+    expect(m.auth.resetPasswordForEmail).toHaveBeenCalledExactlyOnceWith(EMAIL, { redirectTo: `${origin}/reset-password` });
+    expect(m.auth.resend).not.toHaveBeenCalled();
   });
 });

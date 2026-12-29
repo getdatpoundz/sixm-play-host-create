@@ -15,12 +15,12 @@ const description =
 export const Route = createFileRoute("/account")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: "signup" | "forgot"; next?: "tester"; invite?: string } => {
+  ): { mode?: "signup" | "forgot" | "confirm"; next?: "tester"; invite?: string } => {
     const mode = search["mode"];
     const invite = cleanInviteCode(search["invite"]);
     // "next" only ever names a fixed page of this site, never a free address.
     return {
-      ...(mode === "signup" || mode === "forgot" ? { mode } : {}),
+      ...(mode === "signup" || mode === "forgot" || mode === "confirm" ? { mode } : {}),
       ...(search["next"] === "tester" ? { next: "tester" as const } : {}),
       ...(invite ? { invite } : {}),
     };
@@ -47,21 +47,22 @@ function AccountPage() {
     );
   }
 
+  const heading = {
+    signup: {
+      title: "Sign up for the SIXM beta",
+      intro: "Create your account to enter the beta draw. A ticket does not guarantee access.",
+    },
+    forgot: { title: "Account recovery", intro: "Get back into your SIXM account." },
+    confirm: { title: "Confirm your email" },
+    signin: { title: "Sign in to SIXM", intro: "Manage your profile and check your beta tickets." },
+  };
+  const screen = mode ?? "signin";
   return (
-    <AccountShell
-      title={mode === "signup" ? "Sign up for the SIXM beta" : mode === "forgot" ? "Account recovery" : "Sign in to SIXM"}
-      intro={
-        mode === "signup"
-          ? "Create your account to enter the beta draw. A ticket does not guarantee access."
-          : mode === "forgot"
-            ? "Get back into your SIXM account."
-            : "Manage your profile and check your beta tickets."
-      }
-    >
+    <AccountShell {...heading[screen]}>
       {status === "loading" ? (
         <LoadingPanel label="Checking your session" />
       ) : (
-        <AuthForms mode={mode ?? "signin"} next={next} invite={invite} />
+        <AuthForms mode={screen} next={next} invite={invite} />
       )}
     </AccountShell>
   );

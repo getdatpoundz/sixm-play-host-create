@@ -12,7 +12,7 @@ import { nameProblem } from "@/lib/profile";
 import { checkSignupName } from "@/lib/profile.functions";
 import { cn } from "@/lib/utils";
 
-export type AuthMode = "signin" | "signup" | "forgot";
+export type AuthMode = "signin" | "signup" | "forgot" | "confirm";
 
 function redirectTo(path: string) {
   return `${authRedirectBase(window.location.hostname, window.location.origin)}${path}`;
@@ -20,6 +20,7 @@ function redirectTo(path: string) {
 
 const tabClass =
   "eyebrow flex-1 border-b-2 px-2 pb-3 text-center text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+const textLink = "font-medium text-primary underline underline-offset-4 hover:text-foreground";
 
 /** Keeps the page to return to after sign-in while moving between the account forms. */
 type Next = "tester" | undefined;
@@ -30,9 +31,33 @@ const keep = (next: Next, invite: Invite) => ({ ...(next ? { next } : {}), ...(i
 export function AuthForms({ mode, next, invite }: { mode: AuthMode; next?: Next; invite?: Invite }) {
   const { linkError, resetLinkFailed, clearLinkError } = useAuth();
   const [email, setEmail] = useState("");
-  const [linkResent, setLinkResent] = useState(false);
   const cooldown = useCooldown();
   const form = { email, setEmail, onSubmit: clearLinkError, next, invite, cooldown };
+
+  if (mode === "confirm") {
+    return (
+      <div className="grid gap-5">
+        {linkError && !resetLinkFailed ? (
+          <p role="alert" className="text-secondary-text">{linkError}</p>
+        ) : null}
+        <ResendConfirmation email={email} setEmail={setEmail} cooldown={cooldown} onRequest={clearLinkError} />
+        <p className="text-secondary-text">
+          Already confirmed?{" "}
+          <Link to="/account" search={keep(next, invite)} onClick={clearLinkError} className={textLink}>
+            Sign in
+          </Link>
+        </p>
+        <Link
+          to="/account"
+          search={{ ...keep(next, invite), mode: "signup" }}
+          onClick={clearLinkError}
+          className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          Create an account
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-6">
@@ -66,16 +91,7 @@ export function AuthForms({ mode, next, invite }: { mode: AuthMode; next?: Next;
           </Link>
         </nav>
       )}
-      {linkError && !linkResent ? <Notice tone="error">{linkError}</Notice> : null}
-      {linkError && !resetLinkFailed && mode !== "forgot" ? (
-        <section aria-labelledby="resend-title" className="grid gap-4 border border-border p-4">
-          <div>
-            <h2 id="resend-title" className="display text-2xl">Confirming a new account?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Enter the email you signed up with to get a new link. No password needed.</p>
-          </div>
-          <ResendConfirmation email={email} setEmail={setEmail} cooldown={cooldown} onSent={() => setLinkResent(true)} />
-        </section>
-      ) : null}
+      {resetLinkFailed && mode === "forgot" ? <Notice tone="error">{linkError}</Notice> : null}
       {mode === "signin" ? (
         <SignInForm key="signin" {...form} />
       ) : mode === "signup" ? (
@@ -109,8 +125,10 @@ function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
         password,
       });
       if (failure) {
-        setError(authErrorMessage(failure));
-        if (failure.code === "email_not_confirmed") setUnconfirmed(address);
+        if (failure.code === "email_not_confirmed") {
+          setPassword("");
+          setUnconfirmed(address);
+        } else setError(authErrorMessage(failure));
       }
     } catch (failure) {
       setError(authErrorMessage(failure));
@@ -119,9 +137,24 @@ function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
     }
   }
 
+  if (unconfirmed) {
+    return (
+      <div className="grid gap-4">
+        <p className="text-secondary-text">
+          Confirm your email first. Open the latest SIXM link sent to{" "}
+          <span className="break-all font-medium text-foreground">{unconfirmed}</span>.
+        </p>
+        <ResendConfirmation email={unconfirmed} cooldown={cooldown} />
+        <button type="button" className={cn(textLink, "justify-self-start text-sm")} onClick={() => setUnconfirmed(null)}>
+          Back to sign in
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-5">
-      <form onSubmit={submit} className="grid gap-5" noValidate={false}>
+      <form onSubmit={submit} className="grid gap-5">
         <EmailField id="signin-email" value={email} onChange={setEmail} />
         <PasswordField
           id="signin-password"
@@ -132,15 +165,24 @@ function SignInForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
         />
         {error ? <Notice tone="error">{error}</Notice> : null}
         <SubmitButton busy={busy}>{busy ? "Signing in" : "Sign in"}</SubmitButton>
+      </form>
+      <div className="flex flex-wrap justify-between gap-3 text-sm text-muted-foreground">
         <Link
           to="/account"
           search={{ ...keep(next, invite), mode: "forgot" }}
-          className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
+          className="underline underline-offset-4 hover:text-primary"
         >
           Forgot your password?
         </Link>
-      </form>
-      {unconfirmed ? <ResendConfirmation key={unconfirmed} email={unconfirmed} cooldown={cooldown} onSent={() => setError(null)} /> : null}
+        <Link
+          to="/account"
+          search={{ ...keep(next, invite), mode: "confirm" }}
+          onClick={onSubmit}
+          className="underline underline-offset-4 hover:text-primary"
+        >
+          Need a confirmation email?
+        </Link>
+      </div>
     </div>
   );
 }
@@ -214,8 +256,8 @@ function SignUpForm({ email, setEmail, onSubmit, next, invite, cooldown }: FormP
           <MailCheck className="h-8 w-8 text-primary" aria-hidden="true" />
           <h2 className="display text-3xl">Check your email</h2>
           <p className="text-foreground/80">
-            If <span className="break-all font-medium text-foreground">{sentTo}</span> needs confirmation, look for a link
-            in your inbox or spam folder. Open the newest link to continue. Already confirmed? Sign in or reset your password.
+            Check the inbox and spam folder for <span className="break-all font-medium text-foreground">{sentTo}</span>.
+            Open the newest SIXM link to continue.
           </p>
         </div>
         <ResendConfirmation email={sentTo} cooldown={cooldown} />

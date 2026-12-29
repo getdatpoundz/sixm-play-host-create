@@ -16,7 +16,7 @@ const description =
 const reasons = [
   ["Beta draw", "Each confirmed account gets one ticket. Access isn’t guaranteed."],
   ["Launcher profile", "Choose the name and picture your friends will see."],
-  ["Free scripts", "Download reviewed scripts or publish your own."],
+  ["Community events", "Join the SIXM Discord for event and playtest announcements."],
 ] as const;
 
 export const Route = createFileRoute("/account")({
@@ -63,7 +63,9 @@ function AccountPage() {
       eyebrow="SIXM account"
       title={
         mode === "signup"
-          ? "Create your SIXM account"
+          ? next === "tester"
+            ? "Sign up for the SIXM beta"
+            : "Create your SIXM account"
           : mode === "forgot"
             ? "Account recovery"
             : "Sign in to SIXM"
@@ -72,10 +74,10 @@ function AccountPage() {
         mode === "forgot"
           ? "Request a password reset link for the email you registered with SIXM."
           : mode === "signup"
-            ? "Use one account for the website and launcher. Public servers and downloads are still in development."
+            ? "Create your SIXM account and confirm your email to enter the beta draw. No invitation is required."
             : next === "tester"
               ? "Sign in or create an account to see your beta tickets."
-              : "Manage your profile, scripts and beta tickets in one place."
+              : "Manage your profile and check your beta tickets."
       }
       aside={
         <ul className="grid max-w-md gap-4 border-t border-border pt-6">

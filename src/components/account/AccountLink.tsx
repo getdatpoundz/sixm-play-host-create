@@ -48,9 +48,7 @@ export function AccountLink({
       ) : (
         <UserRound className={compact ? "h-4 w-4" : "h-5 w-5"} aria-hidden="true" />
       )}
-      <span
-        className={cn("max-w-32 truncate", compact && "hidden md:inline lg:max-w-20 xl:max-w-32")}
-      >
+      <span className={cn("max-w-32 truncate", compact && "hidden md:inline lg:hidden xl:inline")}>
         {label}
       </span>
     </>
@@ -96,8 +94,8 @@ export function AccountLink({
           </>
         ) : null}
         <DropdownMenuItem asChild className={menuItem}>
-          <Link to="/marketplace/dashboard" {...go}>
-            Creator dashboard
+          <Link to="/tester" {...go}>
+            My beta access
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className={menuItem}>

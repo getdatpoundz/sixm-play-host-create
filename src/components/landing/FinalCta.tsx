@@ -1,46 +1,36 @@
-import { useAuth } from "@/components/account/AuthProvider";
 import car from "@/assets/sixm-roadmap-branded-car.png.asset.json";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 
-const stages = [
+const roadmap = [
   [
-    "Available now",
-    "Accounts and free scripts",
-    "Set up your profile, browse reviewed releases and submit scripts.",
+    "Built",
+    "Multiplayer foundation",
+    "The Windows launcher is built and the first version of our multiplayer networking is working.",
   ],
   [
     "In development",
-    "Multiplayer networking",
-    "The Windows launcher is ready. Work is focused on keeping players and shared gameplay in sync.",
+    "Better sync",
+    "We’re refining how player movement and changes in the world appear on everyone’s screen.",
   ],
   [
-    "Next",
-    "Public servers and downloads",
-    "Public Free Roam and the launcher download follow the networking work.",
+    "Beta goal",
+    "One SIXM community server",
+    "We want everyone to be able to test together on one official server run by the SIXM team.",
+  ],
+  [
+    "Coming soon",
+    "More ways to play",
+    "Documentation, the script marketplace and the server directory will open later.",
   ],
 ] as const;
 
 export function FinalCta() {
-  const { isAdmin } = useAuth();
-  const roadmap = [
-    ...stages,
-    isAdmin
-      ? [
-          "Later",
-          "Self-hosting and FiveM migration (admin)",
-          "Run your own server or adapt an existing one. Paid scripts are planned for a later stage.",
-        ]
-      : [
-          "Later",
-          "Paid scripts",
-          "Paid releases are planned for a later stage of the marketplace.",
-        ],
-  ];
   return (
     <section id="roadmap" aria-labelledby="roadmap-title" className="site-width py-16 sm:py-20">
       <div className="grid items-center gap-8 md:grid-cols-2">
-        <SectionHeading id="roadmap-title" eyebrow="Roadmap" title="The road to public servers">
-          These are the planned stages of development. There’s no public release date yet.
+        <SectionHeading id="roadmap-title" eyebrow="Roadmap" title="The road to beta">
+          Our first goal is to make driving together feel consistent for everyone. We haven’t set a
+          public release date.
         </SectionHeading>
         <img
           src={car.url}

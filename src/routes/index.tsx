@@ -1,4 +1,3 @@
-import { useAuth } from "@/components/account/AuthProvider";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AudiencePaths } from "@/components/landing/AudiencePaths";
@@ -24,8 +23,7 @@ const structuredData = {
       alternateName: ["Six M", "SIXM Multiplayer"],
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/favicon.png`,
-      description:
-        "SIXM is an independent multiplayer platform in development for GTA VI (GTA 6), for players and script creators.",
+      description: "SIXM is an independent GTA VI multiplayer platform in development.",
       sameAs: [DISCORD_URL],
     },
     {
@@ -40,9 +38,9 @@ const structuredData = {
   ],
 };
 
-const title = "SIXM — GTA 6 Multiplayer Platform: Free Roam & Community Scripts";
+const title = "SIXM — GTA VI Multiplayer Beta Signups";
 const description =
-  "SIXM is an independent GTA 6 (GTA VI) multiplayer platform in development: Free Roam with friends, roleplay servers and free community scripts.";
+  "Sign up for the SIXM GTA VI multiplayer beta draw and join us on Discord for community events.";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -54,16 +52,15 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { isAdmin } = useAuth();
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main id="top">
         <Hero />
-        {isAdmin ? <ServerOwners /> : null}
-        <LauncherShowcase />
+        <ServerOwners />
         <AudiencePaths />
         <CommunityBlock id="community" />
+        <LauncherShowcase />
         <FinalCta />
         <Faq />
       </main>

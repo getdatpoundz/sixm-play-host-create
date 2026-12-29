@@ -1,3 +1,5 @@
+import { ComingSoon } from "@/components/landing/ComingSoon";
+import { betaSignupOnly, upcomingHead } from "@/lib/upcoming";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, stripSearchParams, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -33,22 +35,42 @@ const listOptions = (filters: Filters) =>
   });
 
 export const Route = createFileRoute("/marketplace/")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: !betaSignupOnly },
   validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams({ q: "", category: "", page: 1, officialPage: 1 })] },
-  loaderDeps: ({ search }) => ({ q: search.q, category: search.category, page: search.page, officialPage: search.officialPage }),
-  loader: ({ context, deps }) => Promise.all([
-    context.queryClient.ensureQueryData(listOptions({ q: deps.q, category: deps.category, page: deps.page })),
-    context.queryClient.ensureQueryData(listOptions({ q: deps.q, category: deps.category, page: deps.officialPage, official: true })),
-  ]),
-  head: () => pageHead({ title, description, path: "/marketplace" }),
+  loaderDeps: ({ search }) => ({
+    q: search.q,
+    category: search.category,
+    page: search.page,
+    officialPage: search.officialPage,
+  }),
+  loader: ({ context, deps }) =>
+    betaSignupOnly
+      ? undefined
+      : Promise.all([
+          context.queryClient.ensureQueryData(
+            listOptions({ q: deps.q, category: deps.category, page: deps.page }),
+          ),
+          context.queryClient.ensureQueryData(
+            listOptions({
+              q: deps.q,
+              category: deps.category,
+              page: deps.officialPage,
+              official: true,
+            }),
+          ),
+        ]),
+  head: () =>
+    betaSignupOnly
+      ? upcomingHead("/marketplace")
+      : pageHead({ title, description, path: "/marketplace" }),
   errorComponent: MarketplaceError,
   notFoundComponent: () => (
     <MarketplaceShell>
       <PageHeading eyebrow="Script marketplace" title="Page not found" />
     </MarketplaceShell>
   ),
-  component: MarketplacePage,
+  component: betaSignupOnly ? () => <ComingSoon path="/marketplace" /> : MarketplacePage,
 });
 
 function MarketplaceError({ reset }: ErrorComponentProps) {

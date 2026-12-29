@@ -1,6 +1,6 @@
 import { ArrowUpRight, Youtube } from "lucide-react";
 
-import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
+import { DiscordButton } from "@/components/landing/Buttons";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 import { YOUTUBE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const channels = [
   ["#preview", "See what the team is building"],
   ["#feedback", "Suggest changes for your community"],
-  ["#dev-talk", "Discuss C++, networking, Lua and server tools"],
+  ["#dev-talk", "Talk about multiplayer sync and development"],
   ["#creator-collabs", "Find interviews, previews and playtests"],
 ] as const;
 
@@ -24,13 +24,13 @@ export function CommunityBlock({ id, className }: { id?: string; className?: str
           <SectionHeading
             id="community-block-title"
             eyebrow="Community"
-            title="Meet the team on Discord"
+            title="Join us on Discord for events"
           >
-            Follow development and talk to the players and creators shaping SIXM.
+            Find community events, get playtest announcements and meet other players before the
+            beta.
           </SectionHeading>
           <div className="mt-8 flex flex-wrap gap-3">
             <DiscordButton />
-            <RegistrationButton />
           </div>
           <a
             href={YOUTUBE_URL}

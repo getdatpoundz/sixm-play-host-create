@@ -1,3 +1,4 @@
+import { redirectIfComingSoon } from "@/lib/upcoming";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,6 +12,7 @@ import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { getDashboard } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/marketplace/dashboard")({
+  beforeLoad: () => redirectIfComingSoon("/marketplace"),
   staticData: { sitemap: false },
   head: () => ({
     meta: [

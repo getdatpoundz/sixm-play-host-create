@@ -78,7 +78,7 @@ describe("Admin page visibility", () => {
     expect(filter).toHaveBeenCalledWith("role", "admin");
   });
 
-  it("keeps player guides public and labels each restricted hosting topic", () => {
+  it("keeps hosting topics separate and labelled in the paused documentation", () => {
     const topics = (admin: boolean) =>
       visibleDocumentation(admin).flatMap((group) => [...group.topics]);
     const publicTopics = topics(false).map((topic) => topic.slug);

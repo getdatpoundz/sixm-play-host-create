@@ -60,6 +60,7 @@
   --font-sans: "Barlow", "SIXM Body Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --color-surface: var(--surface);
+  --color-hero-symbol: var(--hero-symbol);
   --color-secondary-text: var(--secondary-text);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -108,6 +109,13 @@
   --radius: 0.75rem;
   --background: oklch(0.175 0.006 190);
   --surface: oklch(0.201 0.006 190);
+  --hero-symbol: oklch(0.253 0.008 170);
+  --snail-ink: oklch(0.102 0.009 211);
+  --snail-graphite: oklch(0.281 0.016 202);
+  --snail-metal: oklch(0.417 0.02 200);
+  --snail-silver: oklch(0.814 0.019 198);
+  --snail-mid: oklch(0.727 0.184 124);
+  --snail-shine: oklch(0.979 0.088 114);
   --card: oklch(0.235 0.006 190);
   --foreground: oklch(0.975 0.004 130);
   --secondary-text: oklch(0.835 0.008 155);
@@ -239,37 +247,6 @@
     margin-inline: 0.125rem;
     transform: skewX(-18deg);
     background-color: var(--primary);
-  }
-}
-
-@utility scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: oklch(0.124 0.008 208);
-
-  & img {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: min(53%, 25rem);
-    object-fit: cover;
-    object-position: 76% 56%;
-    mask-image: linear-gradient(transparent, oklch(0 0 0) 44%);
-  }
-
-  @media (width >= 48rem) {
-    & img {
-      height: 100%;
-      object-position: 68% 55%;
-      mask-image: linear-gradient(to right, transparent, oklch(0 0 0 / 38%) 44%, oklch(0 0 0) 76%);
-    }
-  }
-
-  @media (width >= 64rem) {
-    & img {
-      mask-image: linear-gradient(to right, transparent, oklch(0 0 0) 75%);
-    }
   }
 }
 

@@ -1,3 +1,4 @@
+import { redirectIfComingSoon } from "@/lib/upcoming";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -27,6 +28,7 @@ const title = "Publish a GTA 6 Server Script — SIXM Script Marketplace";
 const description = "Share your custom GTA 6 (GTA VI) server script with SIXM server owners. Upload a .zip, describe it and SIXM reviews it before it is listed.";
 
 export const Route = createFileRoute("/marketplace/publish")({
+  beforeLoad: () => redirectIfComingSoon("/marketplace"),
   staticData: { sitemap: false },
   head: () => pageHead({ title, description, path: "/marketplace/publish" }),
   component: PublishPage,

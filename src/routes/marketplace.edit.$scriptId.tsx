@@ -1,3 +1,4 @@
+import { redirectIfComingSoon } from "@/lib/upcoming";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +24,7 @@ import { firstIssue, formatBytes, formatDate, listingSchema, versionSchema, type
 import { addVersion, getOwnScript, setPublished, updateScript } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/marketplace/edit/$scriptId")({
+  beforeLoad: () => redirectIfComingSoon("/marketplace"),
   staticData: { sitemap: false },
   head: () => ({
     meta: [

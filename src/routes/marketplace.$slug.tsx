@@ -1,3 +1,4 @@
+import { redirectIfComingSoon, betaSignupOnly } from "@/lib/upcoming";
 import { queryOptions, useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -26,7 +27,8 @@ const scriptOptions = (slug: string) =>
   });
 
 export const Route = createFileRoute("/marketplace/$slug")({
-  staticData: { sitemap: true },
+  beforeLoad: () => redirectIfComingSoon("/marketplace"),
+  staticData: { sitemap: !betaSignupOnly },
   loader: ({ context, params }) => context.queryClient.ensureQueryData(scriptOptions(params.slug)),
   head: ({ loaderData }) => {
     if (!loaderData) {

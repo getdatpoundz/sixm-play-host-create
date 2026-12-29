@@ -1,3 +1,4 @@
+import { useAuth } from "@/components/account/AuthProvider";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -5,16 +6,14 @@ import migrationArtwork from "@/assets/sixm-fivem-folders.png.asset.json";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 
 const steps = [
-  [
-    "Choose your setup",
-    "Select your FiveM server folder or a ZIP copy. Files stay in your browser.",
-  ],
-  ["Check server.cfg", "The tool reads your configuration and resource manifests."],
-  ["Review resources", "Check the report for dependencies and resources that need work."],
-  ["Plan your changes", "Identify scripts to rewrite and assets that need SIXM support."],
+  ["Folder or ZIP", "The check starts with a FiveM server folder or ZIP file."],
+  ["Configuration", "The tool reads your configuration and resource manifests."],
+  ["Resources", "Check the report for dependencies and resources that need work."],
+  ["Next steps", "Identify scripts to rewrite and assets that need SIXM support."],
 ] as const;
 
 export function ServerOwners() {
+  const { isAdmin } = useAuth();
   return (
     <section
       id="server-owners"
@@ -24,26 +23,30 @@ export function ServerOwners() {
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
         <div>
           <SectionHeading
-            eyebrow="FiveM import · In testing"
+            eyebrow="Migration preview"
             id="server-owners-title"
-            title="Check your FiveM setup for SIXM (admin)"
+            title="FiveM to SIXM"
           >
-            See which resources your server depends on and what needs to change before you move it.
+            We’re testing a compatibility checker for FiveM communities. It reads your setup in the
+            browser and shows which resources need changes before a move to SIXM.
           </SectionHeading>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
-            <Link
-              to="/fivem-import"
-              className="inline-flex items-center gap-2 rounded-md border border-input px-4 py-3 transition-colors hover:bg-card"
-            >
-              Check your setup (admin) <ArrowUpRight aria-hidden="true" />
-            </Link>
-            <Link to="/docs" hash="fivem-import" className="py-2 hover:text-primary">
-              Import guide (admin)
-            </Link>
-            <Link to="/server-hosting" className="py-2 hover:text-primary">
-              Server hosting (admin)
-            </Link>
-          </div>
+          {isAdmin ? (
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
+              <Link
+                to="/fivem-import"
+                className="inline-flex items-center gap-2 rounded-md border border-input px-4 py-3 transition-colors hover:bg-card"
+              >
+                Check your setup (admin) <ArrowUpRight aria-hidden="true" />
+              </Link>
+              <Link to="/server-hosting" className="py-2 hover:text-primary">
+                Server hosting (admin)
+              </Link>
+            </div>
+          ) : (
+            <p className="mt-5 text-sm text-muted-foreground">
+              The checker is coming soon. Your files stay on your device.
+            </p>
+          )}
         </div>
         <figure>
           <img

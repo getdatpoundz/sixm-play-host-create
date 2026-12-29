@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { ImportTool } from "@/components/importer/ImportTool";
 import { SiteFooter } from "@/components/landing/SiteFooter";
@@ -24,14 +24,7 @@ function FivemImportPage() {
         <h1 className="headline mt-3 text-4xl sm:text-6xl">FiveM compatibility check (admin)</h1>
         <p className="mt-4 max-w-2xl text-lg text-secondary-text">
           See which resources need changes before moving to SIXM. This check doesn’t convert, run or
-          deploy files.{" "}
-          <Link
-            to="/docs"
-            hash="fivem-import"
-            className="underline underline-offset-4 hover:text-primary"
-          >
-            Read the guide (admin)
-          </Link>
+          deploy files.
         </p>
         <div className="mt-8">
           <ImportTool />

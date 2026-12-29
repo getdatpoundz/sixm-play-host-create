@@ -12,6 +12,7 @@ import { dangerButton, fieldClass, outlineButton, primaryButton } from "@/compon
 import { Textarea } from "@/components/ui/textarea";
 import { formatBytes, formatDate, type ActionResult, type ReportItem, type ReviewItem } from "@/lib/marketplace";
 import { getReviewQueue, removeScript, resolveReport, reviewVersion } from "@/lib/marketplace.functions";
+import { betaSignupOnly } from "@/lib/upcoming";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/marketplace/review")({
@@ -192,7 +193,7 @@ function ReportCard({ report }: { report: ReportItem }) {
         </p>
       </header>
       <p className="whitespace-pre-line break-words text-foreground/85">{report.reason}</p>
-      {report.script.live ? (
+      {report.script.live && !betaSignupOnly ? (
         <Link to="/marketplace/$slug" params={{ slug: report.script.slug }} className={cn(outlineButton, "justify-self-start")}>
           View listing
         </Link>

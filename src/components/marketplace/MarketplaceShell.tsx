@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useAuth } from "@/components/account/AuthProvider";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
+import { betaSignupOnly } from "@/lib/upcoming";
 import { tabClass } from "@/components/marketplace/styles";
 
 export function MarketplaceShell({ children }: { children: ReactNode }) {
@@ -19,21 +20,29 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
           <span className="hidden shrink-0 border-r border-border pr-5 text-sm text-muted-foreground sm:inline">
             Script marketplace
           </span>
-          <Link
-            to="/marketplace"
-            activeOptions={{ exact: true, includeSearch: false }}
-            className={tabClass}
-          >
-            Browse
-          </Link>
-          <Link to="/marketplace/publish" className={tabClass}>
-            Publish a script
-          </Link>
-          {status === "signedIn" ? (
-            <Link to="/marketplace/dashboard" className={tabClass}>
-              My scripts
+          {betaSignupOnly ? (
+            <Link to="/marketplace" className={tabClass}>
+              Marketplace · Coming soon
             </Link>
-          ) : null}
+          ) : (
+            <>
+              <Link
+                to="/marketplace"
+                activeOptions={{ exact: true, includeSearch: false }}
+                className={tabClass}
+              >
+                Browse
+              </Link>
+              <Link to="/marketplace/publish" className={tabClass}>
+                Publish a script
+              </Link>
+              {status === "signedIn" ? (
+                <Link to="/marketplace/dashboard" className={tabClass}>
+                  My scripts
+                </Link>
+              ) : null}
+            </>
+          )}
           {isAdmin ? (
             <Link to="/marketplace/review" className={tabClass}>
               Review (admin)

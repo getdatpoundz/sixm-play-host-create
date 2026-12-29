@@ -1,63 +1,69 @@
-import { useAuth } from "@/components/account/AuthProvider";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
-import { RegistrationButton } from "@/components/landing/Buttons";
+import { useAuth } from "@/components/account/AuthProvider";
+import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
+import { SixmSnail } from "@/components/landing/SixmSnail";
 
 const milestones = [
-  ["Windows launcher", "Built"],
-  ["Multiplayer networking", "In development"],
-  ["Public servers and downloads", "Planned"],
+  ["Built", "Windows launcher"],
+  ["In development", "Multiplayer sync improvements"],
+  ["Beta goal", "Official SIXM community server"],
 ] as const;
 
 export function Hero() {
   const { isAdmin } = useAuth();
   return (
     <section aria-labelledby="hero-title" className="pt-16">
-      <div className="relative isolate">
+      <div className="relative isolate bg-surface">
         <HeroBackdrop />
-        <div className="site-width flex min-h-[min(44rem,80svh)] flex-col justify-center pt-12 pb-64 sm:pb-80 md:min-h-[clamp(32rem,72svh,48rem)] md:py-20">
-          <div className="md:max-w-[52%]">
-            <p className="marker text-sm font-medium text-secondary-text">SIXM · In development</p>
+        <div className="site-width grid items-center gap-6 pt-12 pb-6 sm:pt-16 md:grid-cols-[1.1fr_1fr] md:gap-0 md:py-20 lg:min-h-[min(42rem,72svh)] lg:py-24">
+          <div className="relative z-10">
+            <p className="marker text-sm font-medium text-secondary-text">
+              SIXM · Beta signups open
+            </p>
             <h1
               id="hero-title"
-              className="headline mt-5 text-5xl sm:text-6xl md:text-[5.6vw] xl:text-[5rem]"
+              className="headline mt-5 text-[clamp(2.6rem,12.8vw,4.5rem)] md:text-[5.85vw] xl:text-[5.4rem]"
             >
               GTA VI multiplayer
               <br />
-              with your crew
+              <span className="text-primary">with your crew</span>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-7 text-secondary-text">
-              We’re building SIXM for Free Roam with friends and community-run servers. Confirm your
-              account to enter the private beta draw.
+              We’re building an official SIXM community server for the beta. Sign up for a chance to
+              play and join our Discord for community events.
             </p>
-            <div className="mt-8 flex flex-col gap-3 min-[360px]:flex-row min-[360px]:flex-wrap">
+            <div className="mt-8 flex flex-wrap gap-3 max-[380px]:flex-col">
               <RegistrationButton />
-              <Link
-                to="/tester"
-                className="inline-flex min-h-12 items-center justify-center rounded-md border border-input bg-background/70 px-4 font-medium transition-colors hover:bg-card"
-              >
-                Beta details
-              </Link>
+              <DiscordButton />
             </div>
+            <Link
+              to="/"
+              hash="beta"
+              className="mt-3 inline-flex py-2 text-sm text-secondary-text underline underline-offset-4 hover:text-primary"
+            >
+              How the beta draw works
+            </Link>
           </div>
+          <SixmSnail className="mx-auto w-[86%] max-w-sm md:w-full md:max-w-[35rem]" />
         </div>
       </div>
-      <div className="border-y border-border bg-surface">
+      <div className="border-y border-border">
         <div className="site-width flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:gap-10">
-          <dl className="grid flex-1 gap-4 sm:grid-cols-3 sm:items-start sm:gap-6">
-            {milestones.map(([item, state]) => (
+          <dl className="grid flex-1 gap-4 sm:grid-cols-3 sm:gap-6">
+            {milestones.map(([state, item]) => (
               <div
                 key={item}
-                className="flex items-center justify-between gap-2 sm:grid sm:justify-start"
+                className="flex items-center justify-between gap-3 sm:grid sm:justify-start sm:gap-1"
               >
-                <dt className="text-sm text-secondary-text">{item}</dt>
+                <dt className="text-right font-medium sm:text-left">{item}</dt>
                 <dd
                   className={
                     state === "In development"
-                      ? "marker shrink-0 text-sm font-medium"
-                      : "shrink-0 text-sm font-medium"
+                      ? "marker order-first shrink-0 text-sm"
+                      : "order-first shrink-0 text-sm text-muted-foreground"
                   }
                 >
                   {state}

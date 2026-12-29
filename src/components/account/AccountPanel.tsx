@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgeCheck, FlaskConical, Loader2, LogOut, Package, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, FlaskConical, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { useAuth } from "@/components/account/AuthProvider";
@@ -58,27 +58,14 @@ export function AccountPanel({ user }: { user: User }) {
 
       <div className="grid gap-4">
         <Card
-          icon={<Package className="h-5 w-5" aria-hidden="true" />}
-          title="Script Marketplace"
-          text="Your published scripts and the ones you have downloaded."
-        >
-          <Link to="/marketplace/dashboard" className={cardLink}>
-            My scripts & library <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link to="/marketplace" className={cardLink}>
-            Browse scripts <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Card>
-
-        <Card
           icon={<FlaskConical className="h-5 w-5" aria-hidden="true" />}
-          title="Launcher"
-          text="Public downloads open with the public servers. Your confirmed account has a ticket in the private beta draw, and each qualified referral adds one more."
+          title="SIXM beta"
+          text="Your confirmed account has a ticket in the beta draw. Check your ticket count and whether you’ve been selected."
         >
           <DownloadButton size="sm" className="w-full" describedBy="account-release" />
           <ReleaseMeta id="account-release" />
           <Link to="/tester" className={cardLink}>
-            Beta access <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            My beta access <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </Card>
 
@@ -98,7 +85,7 @@ export function AccountPanel({ user }: { user: User }) {
         ) : null}
 
         <section className="grid gap-3 border border-border bg-surface p-6">
-          <p className="text-sm text-muted-foreground">Follow development and meet the community on Discord.</p>
+          <p className="text-sm text-muted-foreground">Join Discord for community events and playtest announcements.</p>
           <DiscordButton size="sm" className="w-full" />
           {error ? <Notice tone="error">{error}</Notice> : null}
           <button

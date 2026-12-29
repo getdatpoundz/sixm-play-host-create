@@ -7,6 +7,10 @@ import {
 } from "@tanstack/react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Route as docsRoute } from "@/routes/docs";
+import { Route as marketplaceRoute } from "@/routes/marketplace.index";
+import { Route as serversRoute } from "@/routes/servers.index";
+import { DISCORD_URL } from "@/lib/site";
 import { Route as homeRoute } from "@/routes/index";
 import { Hero } from "@/components/landing/Hero";
 import { LauncherShowcase } from "@/components/landing/LauncherShowcase";
@@ -33,21 +37,27 @@ async function renderLanding(status: "signedIn" | "signedOut", isAdmin = false, 
 }
 
 describe("SIXM landing actions", () => {
-  it("sends visitors to registration and beta information without exposing hosting", async () => {
+  it("offers the beta draw and Discord without exposing hosting", async () => {
     await renderLanding("signedOut");
-    expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Sign up for beta" })).toHaveAttribute(
       "href",
-      "/account?mode=signup",
+      "/account?mode=signup&next=tester",
     );
-    expect(screen.getByRole("link", { name: "Beta details" })).toHaveAttribute("href", "/tester");
+    expect(screen.getByRole("link", { name: "Join Discord" })).toHaveAttribute("href", DISCORD_URL);
+    expect(screen.getByRole("link", { name: "How the beta draw works" })).toHaveAttribute(
+      "href",
+      "/#beta",
+    );
+    expect(screen.getByRole("img", { name: /SIXM racing snail/ })).toBeVisible();
+    expect(document.querySelector("img")).toBeNull();
     expect(screen.queryByRole("link", { name: /host a server/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /download/i })).not.toBeInTheDocument();
   });
 
-  it("takes members to their existing account", async () => {
+  it("takes existing members to their beta access", async () => {
     await renderLanding("signedIn");
     expect(screen.queryByRole("link", { name: /host a server/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/account");
+    expect(screen.getByRole("link", { name: "My beta access" })).toHaveAttribute("href", "/tester");
   });
 
   it("labels the hosting link for administrators", async () => {
@@ -58,27 +68,52 @@ describe("SIXM landing actions", () => {
     );
   });
 
-  it.each([false, true])(
-    "applies the same hosting visibility throughout the home page (admin %s)",
-    async (isAdmin) => {
+  it.each([
+    ["signedOut", false],
+    ["signedIn", false],
+    ["signedIn", true],
+  ] as const)(
+    "shows the migration preview to %s visitors, with admin tools only for admins (%s)",
+    async (status, isAdmin) => {
       const Home = homeRoute.options.component!;
-      await renderLanding("signedIn", isAdmin, () => <Home />);
-      const restricted = document.querySelectorAll(
-        'a[href="/server-hosting"], a[href="/fivem-import"], a[href$="#fivem-import"], a[href$="#server-owners"]',
+      await renderLanding(status, isAdmin, () => <Home />);
+      expect(screen.getByRole("heading", { name: "FiveM to SIXM" })).toBeVisible();
+      expect(document.querySelector("main > section:nth-child(2)")).toHaveAttribute(
+        "id",
+        "server-owners",
       );
-      if (!isAdmin) {
-        expect(restricted).toHaveLength(0);
-        expect(document.body).not.toHaveTextContent(/\(admin\)|host a server|fiveM migration/i);
+      expect(screen.getByText("Official SIXM community server")).toBeVisible();
+      expect(screen.getByText("Multiplayer sync improvements")).toBeVisible();
+      expect(screen.getByRole("heading", { name: "Join us on Discord for events" })).toBeVisible();
+      expect(document.querySelector('a[href="/marketplace/publish"]')).toBeNull();
+
+      const tools = document.querySelectorAll('a[href="/server-hosting"],a[href="/fivem-import"]');
+      if (isAdmin) {
+        expect(screen.getByRole("link", { name: "Check your setup (admin)" })).toHaveAttribute(
+          "href",
+          "/fivem-import",
+        );
+        for (const link of tools) expect(link).toHaveTextContent(/\(admin\)/);
       } else {
-        expect(restricted.length).toBeGreaterThan(5);
-        for (const link of restricted) expect(link).toHaveTextContent(/\(admin\)/);
-        expect(screen.getByRole("button", { name: "Can I host a server? (admin)" })).toBeVisible();
-        expect(
-          screen.getByRole("heading", { name: "Self-hosting and FiveM migration (admin)" }),
-        ).toBeVisible();
+        expect(tools).toHaveLength(0);
+        expect(document.body).not.toHaveTextContent(/\(admin\)|host a server/i);
       }
     },
   );
+
+  it.each([
+    ["Documentation", docsRoute],
+    ["Marketplace", marketplaceRoute],
+    ["Servers", serversRoute],
+  ] as const)("shows a beta signup and Discord invite in place of %s", async (name, route) => {
+    const Page = route.options.component!;
+    await renderLanding("signedOut", false, () => <Page />);
+    const main = screen.getByRole("main");
+    expect(main).toHaveTextContent(name);
+    expect(screen.getByRole("heading", { name: "Coming soon", level: 1 })).toBeVisible();
+    expect(main.querySelector('a[href="/account?mode=signup&next=tester"]')).not.toBeNull();
+    expect(main.querySelector('a[href="' + DISCORD_URL + '"]')).not.toBeNull();
+  });
 
   it("explains the unavailable download next to the launcher preview", () => {
     render(<LauncherShowcase />);

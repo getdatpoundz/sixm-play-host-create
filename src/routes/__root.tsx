@@ -85,14 +85,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "SIXM is an independent multiplayer platform in development for GTA VI. Register now and explore the free script marketplace.",
+          "SIXM is an independent multiplayer platform in development for GTA VI. Sign up for the beta draw and join Discord for events.",
       },
       { name: "author", content: "SIXM" },
       { property: "og:title", content: "SIXM — GTA 6 Multiplayer Platform" },
       {
         property: "og:description",
         content:
-          "SIXM is an independent multiplayer platform in development for GTA VI. Register now and explore the free script marketplace.",
+          "SIXM is an independent multiplayer platform in development for GTA VI. Sign up for the beta draw and join Discord for events.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

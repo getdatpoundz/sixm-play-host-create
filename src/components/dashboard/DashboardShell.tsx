@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  PackageOpen,
   Plus,
   Server,
   Settings,
@@ -77,10 +76,6 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
         <Link to="/fivem-import" className={item} {...close}>
           <FolderInput className="h-4 w-4" aria-hidden="true" />
           FiveM import (admin)
-        </Link>
-        <Link to="/marketplace/dashboard" className={item} {...close}>
-          <PackageOpen className="h-4 w-4" aria-hidden="true" />
-          Creator dashboard
         </Link>
         <Link to="/account" className={item} {...close}>
           <Settings className="h-4 w-4" aria-hidden="true" />

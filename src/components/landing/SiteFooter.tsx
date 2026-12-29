@@ -1,6 +1,7 @@
 import { useAuth } from "@/components/account/AuthProvider";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { upcomingPaths, upcomingSections } from "@/lib/upcoming";
 
 import { DiscordButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
@@ -26,18 +27,13 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           <div>
             <h2 className={heading}>Platform</h2>
-            <Link to="/servers" className={item}>
-              Servers
+            <Link to="/" hash="server-owners" className={item}>
+              FiveM to SIXM
             </Link>
             {isAdmin ? (
-              <>
-                <Link to="/" hash="server-owners" className={item}>
-                  FiveM to SIXM (admin)
-                </Link>
-                <Link to="/server-hosting" className={item}>
-                  Server hosting (admin)
-                </Link>
-              </>
+              <Link to="/server-hosting" className={item}>
+                Server hosting (admin)
+              </Link>
             ) : null}
             <Link to="/" hash="launcher" className={item}>
               Launcher
@@ -50,21 +46,17 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
             </Link>
           </div>
           <div>
-            <h2 className={heading}>Create</h2>
-            <Link to="/marketplace" className={item}>
-              Script marketplace
-            </Link>
-            <Link to="/marketplace/publish" className={item}>
-              Publish a script
-            </Link>
-            <Link to="/docs" className={item}>
-              Documentation
-            </Link>
+            <h2 className={heading}>Coming soon</h2>
+            {upcomingPaths.map((path) => (
+              <Link key={path} to={path} className={item}>
+                {upcomingSections[path].name}
+              </Link>
+            ))}
           </div>
           <div>
             <h2 className={heading}>Community</h2>
             <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={item}>
-              Discord
+              Discord events
             </a>
             <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className={item}>
               YouTube

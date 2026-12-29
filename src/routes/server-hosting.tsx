@@ -1,7 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
-import { RegistrationButton } from "@/components/landing/Buttons";
 import { PlanCards } from "@/components/dashboard/PlanCards";
 import { CommunityBlock } from "@/components/landing/CommunityBlock";
 import hostingCity from "@/assets/path-host.jpg";
@@ -82,7 +81,6 @@ function ServerHostingPage() {
                   >
                     Create a server (admin) <ArrowUpRight aria-hidden="true" />
                   </Link>
-                  <RegistrationButton className="border border-input bg-surface text-foreground hover:bg-card hover:text-foreground" />
                 </div>
                 <p className="mt-5 max-w-lg text-sm leading-relaxed text-muted-foreground">
                   Running a server requires the development build. Public servers and launcher
@@ -129,11 +127,10 @@ function ServerHostingPage() {
               <p className="text-sm text-muted-foreground">Planned</p>
               <h3 className="display mt-3 text-2xl">Start from scratch (admin)</h3>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-secondary-text">
-                Plan your scripts, menus and economy. Read the guide for supported game modes, setup
-                requirements and current limits.
+                Choose your game mode, seat count and visibility when you register a server.
               </p>
-              <Link to="/docs" hash="create-server" className={`${guideLink} mt-7`}>
-                Read the setup guide (admin) <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              <Link to="/servers/create" className={`${guideLink} mt-7`}>
+                Create a server (admin) <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </article>
             <article className="border border-border bg-card p-6 sm:p-8">
@@ -172,9 +169,9 @@ function ServerHostingPage() {
                 ],
                 [
                   "02",
-                  "Public servers & launcher downloads",
+                  "Official SIXM community server",
                   "Next",
-                  "Open public multiplayer alongside the downloadable launcher.",
+                  "Test multiplayer together on one official community server during beta.",
                 ],
                 [
                   "03",
@@ -194,24 +191,6 @@ function ServerHostingPage() {
               ))}
             </ol>
           </div>
-        </section>
-
-        <section
-          aria-labelledby="hosting-scripts"
-          className="site-width flex flex-col justify-between gap-8 py-16 md:flex-row md:items-center"
-        >
-          <div>
-            <h2 id="hosting-scripts" className="headline text-4xl sm:text-5xl">
-              Free server scripts
-            </h2>
-            <p className="mt-4 max-w-2xl text-muted-foreground">
-              Browse approved free community scripts, read their requirements or share your own.
-              Review is not a guarantee of security or compatibility.
-            </p>
-          </div>
-          <Link to="/marketplace" className={`${guideLink} shrink-0 self-start md:self-center`}>
-            Explore free scripts <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
         </section>
 
         <CommunityBlock />

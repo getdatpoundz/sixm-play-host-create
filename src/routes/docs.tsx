@@ -1,3 +1,5 @@
+import { ComingSoon } from "@/components/landing/ComingSoon";
+import { betaSignupOnly, upcomingHead } from "@/lib/upcoming";
 import { useAuth } from "@/components/account/AuthProvider";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/landing/SiteHeader";
@@ -9,15 +11,17 @@ import { visibleDocumentation } from "@/lib/documentation";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/docs")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: !betaSignupOnly },
   head: () =>
-    pageHead({
-      title: "SIXM Docs — Play and create scripts",
-      description:
-        "SIXM guides for your account, the launcher, community scripts and the marketplace.",
-      path: "/docs",
-    }),
-  component: DocumentationPage,
+    betaSignupOnly
+      ? upcomingHead("/docs")
+      : pageHead({
+          title: "SIXM Docs — Play and create scripts",
+          description:
+            "SIXM guides for your account, the launcher, community scripts and the marketplace.",
+          path: "/docs",
+        }),
+  component: betaSignupOnly ? () => <ComingSoon path="/docs" /> : DocumentationPage,
 });
 
 function DocumentationPage() {

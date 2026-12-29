@@ -1,3 +1,5 @@
+import { ComingSoon } from "@/components/landing/ComingSoon";
+import { betaSignupOnly, upcomingHead } from "@/lib/upcoming";
 import { useAuth } from "@/components/account/AuthProvider";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Star } from "lucide-react";
@@ -16,19 +18,22 @@ import { MODES, MODE_IDS, isMode, seatLine } from "@/lib/servers";
 type Search = { q?: string; mode?: string; saved?: boolean };
 
 export const Route = createFileRoute("/servers/")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: !betaSignupOnly },
   validateSearch: (search: Record<string, unknown>): Search => ({
     ...(typeof search["q"] === "string" && search["q"] ? { q: search["q"].slice(0, 60) } : {}),
     ...(typeof search["mode"] === "string" && search["mode"] ? { mode: search["mode"] } : {}),
     ...(search["saved"] === true || search["saved"] === "true" ? { saved: true } : {}),
   }),
-  head: () => pageHead({
-    title: "SIXM Servers — Public GTA 6 Multiplayer Servers",
-      description:
-        "Public SIXM servers for GTA 6 (GTA VI) that are online right now. Public servers are not open yet.",
-    path: "/servers",
-  }),
-  component: ServersPage,
+  head: () =>
+    betaSignupOnly
+      ? upcomingHead("/servers")
+      : pageHead({
+          title: "SIXM Servers — Public GTA 6 Multiplayer Servers",
+          description:
+            "Public SIXM servers for GTA 6 (GTA VI) that are online right now. Public servers are not open yet.",
+          path: "/servers",
+        }),
+  component: betaSignupOnly ? () => <ComingSoon path="/servers" /> : ServersPage,
 });
 
 function ServersPage() {

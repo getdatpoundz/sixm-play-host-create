@@ -1,5 +1,4 @@
 import { useAuth } from "@/components/account/AuthProvider";
-import { Link } from "@tanstack/react-router";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
@@ -13,24 +12,23 @@ import {
 const faq = [
   {
     q: "What is SIXM?",
-    a: "SIXM is an independent GTA 6 (GTA VI) multiplayer platform in development for players and script creators. Free Roam with friends is the first goal, followed by tools for custom communities.",
+    a: "SIXM is an independent multiplayer platform for GTA VI. Our goal for the beta is an official SIXM community server where everyone can test together.",
   },
   {
-    q: "Can I download or play SIXM now?",
-    a: "Public downloads and public servers are not available yet. The Windows launcher is complete; multiplayer networking is the current focus. You will need your own compatible GTA VI installation. Game files are not included, and final supported versions will be confirmed before release. No release date is promised.",
-  },
-  {
-    q: "What does registration give me today?",
-    a: "Create and confirm your SIXM account to use the free script marketplace and get one ticket in the private beta draw. Registration does not unlock immediate gameplay or guarantee beta access.",
+    q: "Can I play SIXM now?",
+    a: "Public downloads and servers are still closed. We have the multiplayer foundation in place and we’re improving how players and the world stay in sync. Testing is currently limited to approved accounts. You’ll need your own compatible GTA VI installation.",
   },
   {
     q: "How does the private beta draw work?",
-    a: "Every confirmed SIXM account has one ticket, with no invites required. Each new account created through your personal link adds one more ticket once its email and SIXM Discord membership are verified. There is no limit. Winners are picked at random: more tickets improve your chances, but never guarantee a place. The SIXM team makes the final decision on access.",
+    a: "Confirm your email for one ticket. Each new player who signs up through your personal link, confirms their email and verifies their SIXM Discord membership adds another ticket. There’s no limit. More tickets improve your odds, but a place isn’t guaranteed. The team reviews selections before granting access.",
   },
   {
-    adminOnly: true,
-    q: "Can I bring my FiveM server to SIXM? (admin)",
-    a: "A FiveM import tool is in testing. It reads server.cfg and flags resources and dependencies to review so you can plan adaptations. It does not automatically convert every resource or guarantee compatibility. Keep a backup of your existing setup; detailed steps will follow the public hosting release.",
+    q: "Where do I find SIXM events?",
+    a: "Join the official SIXM Discord for announcements and playtest updates. Joining the server is optional for your own beta entry.",
+  },
+  {
+    q: "Can I move my FiveM setup to SIXM?",
+    a: "The compatibility checker is in internal testing. It flags resources and dependencies that need work. It doesn’t automatically convert a FiveM server.",
   },
   {
     adminOnly: true,
@@ -38,12 +36,12 @@ const faq = [
     a: "You can register a server and get its license. Running it requires the SIXM development build.",
   },
   {
-    q: "Can I share scripts?",
-    a: "You can submit free scripts on the website today. Scripts and file releases are reviewed before listing; a review is not a security or compatibility guarantee. Paid scripts are planned for later.",
+    q: "When will the documentation, marketplace and server list open?",
+    a: "All three are coming soon. We’re focusing on beta testing first and will share updates in Discord.",
   },
   {
     q: "Is SIXM affiliated with Rockstar Games or FiveM?",
-    a: "No. SIXM is an independent project, not affiliated with, endorsed by or sponsored by Rockstar Games, Take-Two Interactive or FiveM. All trademarks belong to their respective owners.",
+    a: "No. SIXM is an independent project. Rockstar Games, Take-Two Interactive and FiveM do not sponsor or endorse it. All trademarks belong to their respective owners.",
   },
 ];
 
@@ -84,9 +82,7 @@ export function Faq() {
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <RegistrationButton />
-            <Link to="/tester" className="py-2 text-sm font-medium hover:text-primary">
-              Beta details
-            </Link>
+            <DiscordButton />
           </div>
         </div>
       </div>

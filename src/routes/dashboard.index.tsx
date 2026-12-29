@@ -42,12 +42,12 @@ function DashboardHome() {
         <div className={stat}>
           <dt className="eyebrow text-xs text-muted-foreground">Published scripts</dt>
           <dd className="display mt-2 text-3xl">{data.publishedScripts}</dd>
-          <dd className="mt-1 text-sm"><Link to="/marketplace/dashboard" className="text-primary hover:text-foreground">Creator Dashboard</Link></dd>
+          <dd className="mt-1 text-sm text-muted-foreground">Marketplace coming soon</dd>
         </div>
         <div className={stat}>
           <dt className="eyebrow text-xs text-muted-foreground">Script library</dt>
           <dd className="display mt-2 text-3xl">{data.libraryScripts}</dd>
-          <dd className="mt-1 text-sm"><Link to="/marketplace" className="text-primary hover:text-foreground">Browse scripts</Link></dd>
+          <dd className="mt-1 text-sm text-muted-foreground">Marketplace coming soon</dd>
         </div>
       </dl>
 

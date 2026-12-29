@@ -31,8 +31,17 @@ describe("App routing", () => {
       expect(match?.routeId).not.toBe(rootRouteId);
       expect(isSitemapRouteIncluded(router.routesById[match!.routeId])).toBe(false);
     }
-    expect(isSitemapRouteIncluded(router.routesById["/servers/"])).toBe(true);
+    expect(isSitemapRouteIncluded(router.routesById["/"])).toBe(true);
   });
+
+  it.each(["/docs", "/marketplace/", "/marketplace/$slug", "/servers/", "/servers/$slug"] as const)(
+    "excludes the upcoming section %s from the sitemap",
+    (id) => {
+      const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+      expect(router.routesById[id]).toBeDefined();
+      expect(isSitemapRouteIncluded(router.routesById[id])).toBe(false);
+    },
+  );
 
   it("matches the dashboard pages", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });

@@ -67,25 +67,27 @@ export function DownloadButton({
 export function RegistrationButton({
   className,
   onNavigate,
+  size = "lg",
 }: {
   className?: string;
   onNavigate?: () => void;
+  size?: Size;
 }) {
   const { status } = useAuth();
   const signedIn = status === "signedIn";
   return (
     <Link
-      to="/account"
-      search={signedIn ? {} : { mode: "signup" }}
+      to={signedIn ? "/tester" : "/account"}
+      search={signedIn ? {} : { mode: "signup", next: "tester" }}
       {...(onNavigate ? { onClick: onNavigate } : {})}
       className={cn(
         base,
-        sizes.lg,
+        sizes[size],
         "bg-primary text-primary-foreground hover:bg-foreground hover:text-background",
         className,
       )}
     >
-      {signedIn ? "Your account" : "Create account"}
+      {signedIn ? "My beta access" : "Sign up for beta"}
       <ArrowUpRight className="size-4" aria-hidden="true" />
     </Link>
   );

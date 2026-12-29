@@ -81,6 +81,7 @@ function PlatformLinks({ label, close }: { label: string; close: () => void }) {
 }
 
 export function SiteHeader() {
+  const { status } = useAuth();
   const betaReturn = useBetaReturn();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -111,7 +112,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <AccountLink compact />
-          <RegistrationButton size="sm" className="hidden sm:inline-flex" />
+          {status !== "signedIn" ? <RegistrationButton size="sm" className="hidden sm:inline-flex" /> : null}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button
@@ -148,7 +149,7 @@ export function SiteHeader() {
                     onClick={closeMenu}
                     className="block border-b border-border py-3.5 font-medium"
                   >
-                    Your account
+                    {status === "signedIn" ? "My account" : "Sign in"}
                   </Link>
                 </nav>
                 <h2 className="mt-6 mb-2 text-sm text-muted-foreground">{platform}</h2>
@@ -157,7 +158,7 @@ export function SiteHeader() {
                 </div>
               </div>
               <div className="grid shrink-0 gap-2 border-t border-border p-4">
-                <RegistrationButton onNavigate={closeMenu} />
+                {status === "signedOut" ? <RegistrationButton onNavigate={closeMenu} /> : null}
                 <DiscordButton size="sm" />
               </div>
             </SheetContent>

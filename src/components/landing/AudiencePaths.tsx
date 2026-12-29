@@ -1,8 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-
 import { RegistrationButton } from "@/components/landing/Buttons";
 import { SectionHeading } from "@/components/landing/SectionHeading";
+import { DrawRules } from "@/components/tester/BetaTickets";
 
 const steps = [
   ["Create your SIXM account", "Choose a display name and use an email you can check."],
@@ -25,14 +23,9 @@ export function AudiencePaths() {
             Three steps put you in the draw. Places are limited, so signing up doesn’t guarantee
             access.
           </SectionHeading>
-          <div className="mt-7 flex flex-wrap items-center gap-5">
+          <div className="mt-7 grid justify-items-start gap-5">
             <RegistrationButton />
-            <Link
-              to="/tester"
-              className="inline-flex items-center gap-2 py-2 text-sm font-medium hover:text-primary"
-            >
-              Draw details <ArrowUpRight aria-hidden="true" />
-            </Link>
+            <DrawRules />
           </div>
         </div>
         <ol className="divide-y divide-border border-y border-border">

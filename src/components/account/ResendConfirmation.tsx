@@ -2,9 +2,9 @@ import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { EmailField, Notice } from "@/components/account/Fields";
-import { outlineButton } from "@/components/marketplace/styles";
+import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { supabase } from "@/integrations/supabase/client";
-import { CONFIRMATION_PATH, RESEND_COOLDOWN_SECONDS, RESEND_SENT_MESSAGE, authRedirectBase, resendResult } from "@/lib/account";
+import { CONFIRMATION_PATH, RESEND_COOLDOWN_SECONDS, RESEND_MESSAGE, authRedirectBase, resendResult } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 export type Cooldown = { seconds: number; start: () => void };
@@ -33,23 +33,22 @@ export function ResendConfirmation({
   email,
   setEmail,
   cooldown,
-  onSent,
+  onRequest,
 }: {
   email: string;
   setEmail?: (value: string) => void;
   cooldown: Cooldown;
-  onSent?: () => void;
+  onRequest?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [result, setResult] = useState<ReturnType<typeof resendResult> | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || cooldown.seconds > 0) return;
     setBusy(true);
-    setError(null);
-    setSent(false);
+    setResult(null);
+    onRequest?.();
     let failure: unknown;
     try {
       const base = authRedirectBase(window.location.hostname, window.location.origin);
@@ -62,26 +61,39 @@ export function ResendConfirmation({
       failure = thrown ?? new Error("Resend failed");
     }
     const result = resendResult(failure);
-    if (result.sent) {
-      setSent(true);
-      onSent?.();
-    } else setError(result.message);
-    if (result.sent || result.wait) cooldown.start();
+    setResult(result);
+    if (result.neutral || result.wait) cooldown.start();
     setBusy(false);
   }
 
   return (
     <form onSubmit={submit} aria-label="Resend confirmation email" aria-busy={busy} className="grid gap-4">
-      {setEmail ? <EmailField id="resend-email" label="Email to confirm" value={email} onChange={setEmail} /> : null}
-      {error ? <Notice tone="error">{error}</Notice> : null}
-      {sent ? <Notice tone="success">{RESEND_SENT_MESSAGE}</Notice> : null}
-      <button type="submit" disabled={busy || cooldown.seconds > 0} className={cn(outlineButton, "w-full")}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-        {busy ? "Sending" : "Resend confirmation email"}
-      </button>
-      {cooldown.seconds > 0 ? (
-        <p className="text-sm text-muted-foreground">You can request another email in {cooldown.seconds} s.</p>
+      {setEmail ? (
+        <fieldset disabled={busy} className="min-w-0">
+          <EmailField
+            id="resend-email"
+            label="Email to confirm"
+            value={email}
+            onChange={(value) => {
+              setResult(null);
+              setEmail(value);
+            }}
+          />
+        </fieldset>
       ) : null}
+      {result?.neutral ? (
+        <p role="status" className="text-sm text-secondary-text">{RESEND_MESSAGE}</p>
+      ) : result ? (
+        <Notice tone="error">{result.message}</Notice>
+      ) : null}
+      <button
+        type="submit"
+        disabled={busy || cooldown.seconds > 0}
+        className={cn(setEmail ? primaryButton : outlineButton, "min-h-12 w-full text-base")}
+      >
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+        {busy ? "Requesting link" : cooldown.seconds > 0 ? `Resend in ${cooldown.seconds}s` : "Resend email"}
+      </button>
     </form>
   );
 }

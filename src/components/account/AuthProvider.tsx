@@ -23,6 +23,7 @@ import {
 
 import { supabase } from "@/integrations/supabase/client";
 import { LINK_ERROR_MESSAGE } from "@/lib/account";
+import { cleanInviteCode } from "@/lib/tester";
 
 type AuthValue = {
   /** "loading" until the saved session has been restored in the browser. */
@@ -92,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
       }
+      if (session?.user && !resetLanding) setLinkError(null);
       setUser(session?.user ?? null);
       setReady(true);
     });
@@ -109,11 +111,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (recovery && landing.recovery && path !== "/reset-password") {
       landing.recovery = false;
       void router.navigate({ to: "/reset-password", replace: true });
-    } else if (linkError && landing.error && path !== "/reset-password" && path !== "/account") {
+    } else if (linkError && !user && !resetLanding && path !== "/reset-password") {
+      // Route the failed link once. Subsequent visits to sign in or register must open those forms.
+      const params = new URLSearchParams(window.location.search);
+      if (path === "/account" && params.get("mode") === "forgot") return;
+      const tester = path === "/tester" || (path === "/account" && params.get("next") === "tester");
+      const invite = path === "/account" ? cleanInviteCode(params.get("invite")) : null;
       landing.error = null;
-      void router.navigate({ to: "/account", search: path === "/tester" ? { next: "tester" } : {}, replace: true });
+      void router.navigate({
+        to: "/account",
+        search: { mode: "confirm", ...(tester ? { next: "tester" as const } : {}), ...(invite ? { invite } : {}) },
+        replace: true,
+      });
     }
-  }, [ready, recovery, linkError, router]);
+  }, [ready, recovery, linkError, user, router]);
 
   const clearLinkError = useCallback(() => setLinkError(null), []);
 

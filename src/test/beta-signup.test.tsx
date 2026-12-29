@@ -35,8 +35,8 @@ const EMAIL = "player@example.com";
 const origin = window.location.origin;
 const EXPIRED = "#error=access_denied&error_code=otp_expired";
 const user = { id: "u1", email: EMAIL };
-const NEUTRAL = /If this email has an account waiting to be confirmed/;
-const CHECK_EMAIL = `If ${EMAIL} needs confirmation, look for a link in your inbox or spam folder. Open the newest link to continue. Already confirmed? Sign in or reset your password.`;
+const NEUTRAL = /Only unconfirmed accounts get a new link/;
+const CHECK_EMAIL = `Check the inbox and spam folder for ${EMAIL}. Open the newest SIXM link to continue.`;
 
 let close = () => {};
 
@@ -166,6 +166,47 @@ describe("returning to the beta page", () => {
   });
 });
 
+describe("sign-in errors", () => {
+  it.each([
+    ["user_not_found", "No account found with this email address."],
+    ["invalid_credentials", "This email may not be registered, or the password may be wrong."],
+  ])("offers signup for %s without losing the email or beta invite", async (code, message) => {
+    m.auth.signInWithPassword.mockResolvedValue({ error: { code } });
+    const tab = await openTab("/account?next=tester&invite=ABCD2345");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "example-password");
+    tab.press("Sign in");
+    const alert = await tab.main().findByRole("alert");
+    expect(alert).toHaveTextContent(message);
+    if (code === "invalid_credentials") expect(alert).not.toHaveTextContent("No account found");
+    tab.fireEvent.click(tab.within(alert).getByRole("link", { name: "Create an account" }));
+    await tab.main().findByLabelText("Display name");
+    expect(tab.main().getByLabelText("Email")).toHaveValue(EMAIL);
+    expect(tab.main().getByLabelText("Password")).toHaveValue("");
+    expect(tab.app.state.location.search).toEqual({ mode: "signup", next: "tester", invite: "ABCD2345" });
+    expect(m.auth.signInWithPassword).toHaveBeenCalledOnce();
+    expect(m.auth.signUp).not.toHaveBeenCalled();
+    expect(m.auth.resend).not.toHaveBeenCalled();
+  });
+
+  it("clears an outdated message when editing and keeps network errors separate", async () => {
+    m.auth.signInWithPassword
+      .mockResolvedValueOnce({ error: { code: "user_not_found" } })
+      .mockRejectedValueOnce({ name: "AuthRetryableFetchError", status: 0 });
+    const tab = await openTab("/account");
+    tab.type("Email", EMAIL);
+    tab.type("Password", "example-password");
+    tab.press("Sign in");
+    await tab.main().findByText(/No account found/);
+    tab.type("Email", "other@example.com");
+    expect(tab.main().queryByRole("alert")).toBeNull();
+    tab.press("Sign in");
+    const alert = await tab.main().findByRole("alert");
+    expect(alert).toHaveTextContent("Could not reach SIXM");
+    expect(tab.within(alert).queryByRole("link")).toBeNull();
+  });
+});
+
 describe("confirmation emails", () => {
   it.each([
     ["/account?mode=signup&next=tester", "/account?next=tester"],
@@ -175,7 +216,7 @@ describe("confirmation emails", () => {
     const tab = await signUp(address);
     expect(m.auth.signUp).toHaveBeenCalledWith({ email: EMAIL, password: "long-enough-1", options: { emailRedirectTo: origin + target, data: { display_name: "Player_1" } } });
     // The signup email just went out: nothing is sent by itself and the button waits a minute.
-    const button = tab.screen.getByRole("button", { name: "Resend confirmation email" });
+    const button = tab.within(tab.form()).getByRole("button", { name: /Resend in/ });
     expect(button).toBeDisabled();
     await tab.act(() => vi.advanceTimersByTimeAsync(61_000));
     expect(button).toBeEnabled();
@@ -236,27 +277,82 @@ describe("confirmation emails", () => {
     expect(m.auth.resend).not.toHaveBeenCalled();
   });
 
-  it("offers a resend by email beside an expired link, without a password", async () => {
+  it("shows a single confirmation step for an expired link and prevents duplicate requests", async () => {
     const tab = await openTab(`/account?next=tester${EXPIRED}`);
-    expect(tab.screen.getByRole("alert")).toHaveTextContent("no longer valid");
+    expect(await tab.screen.findByRole("alert")).toHaveTextContent("expired or was already used");
+    expect(tab.main().queryByLabelText("Password")).toBeNull();
     expect(m.auth.resend).not.toHaveBeenCalled();
-    tab.press("Resend confirmation email", tab.form());
+    tab.press("Resend email", tab.form());
     tab.type("Email to confirm", "not-an-email");
-    tab.press("Resend confirmation email", tab.form());
+    tab.press("Resend email", tab.form());
     expect(m.auth.resend).not.toHaveBeenCalled();
 
     let finish: (value: unknown) => void = () => {};
     m.auth.resend.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     tab.type("Email to confirm", EMAIL);
-    tab.press("Resend confirmation email", tab.form());
+    tab.press("Resend email", tab.form());
     tab.fireEvent.submit(tab.form());
     expect(tab.within(tab.form()).getByRole("button")).toBeDisabled();
+    expect(tab.screen.getByLabelText("Email to confirm")).toBeDisabled();
     expect(tab.form()).toHaveAttribute("aria-busy", "true");
     await tab.act(async () => finish({ error: null }));
     expect(tab.screen.getByRole("status")).toHaveTextContent(NEUTRAL);
     expect(tab.screen.queryByRole("alert")).toBeNull();
     expect(m.auth.resend).toHaveBeenCalledExactlyOnceWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account?next=tester` } });
     expect(m.auth.signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it("keeps an expired confirmation separate from signup, even after a neutral response", async () => {
+    const tab = await openTab(`/account?mode=signup&next=tester&invite=ABCD2345${EXPIRED}`);
+    await tab.main().findByRole("heading", { name: "Confirm your email" });
+    expect(tab.main().getAllByRole("textbox")).toHaveLength(1);
+    expect(tab.main().queryByLabelText("Password")).toBeNull();
+    expect(tab.main().queryByLabelText("Display name")).toBeNull();
+    expect(tab.main().queryByRole("button", { name: "Create account" })).toBeNull();
+    m.auth.resend.mockResolvedValue({ error: { code: "email_exists" } });
+    tab.type("Email to confirm", EMAIL);
+    tab.press("Resend email");
+    expect(await tab.main().findByRole("status")).toHaveTextContent(NEUTRAL);
+    expect(tab.main().queryByText(/on its way|already exists/i)).toBeNull();
+    expect(tab.main().getAllByRole("textbox")).toHaveLength(1);
+    expect(tab.main().queryByLabelText("Display name")).toBeNull();
+    tab.fireEvent.click(tab.main().getByRole("link", { name: "Sign in" }));
+    await tab.main().findByLabelText("Password");
+    expect(tab.main().getByLabelText("Email")).toHaveValue(EMAIL);
+    expect(tab.app.state.location.search).toMatchObject({ next: "tester", invite: "ABCD2345" });
+    expect(tab.app.state.location.href).not.toContain(EMAIL);
+    expect(tab.main().queryByRole("form")).toBeNull();
+    tab.fireEvent.click(tab.main().getByRole("link", { name: "Create account" }));
+    await tab.main().findByLabelText("Display name");
+    expect(tab.main().queryByLabelText("Email to confirm")).toBeNull();
+    expect(m.auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it("allows a manual request without an old link and drops stale feedback when the email changes", async () => {
+    const tab = await openTab("/account?next=tester");
+    tab.type("Email", EMAIL);
+    tab.fireEvent.click(tab.main().getByRole("link", { name: "Need a confirmation email?" }));
+    expect(await tab.main().findByLabelText("Email to confirm")).toHaveValue(EMAIL);
+    expect(tab.main().queryByRole("alert")).toBeNull();
+    expect(m.auth.resend).not.toHaveBeenCalled();
+    tab.press("Resend email");
+    await tab.main().findByText(NEUTRAL);
+    tab.type("Email to confirm", "other@example.com");
+    expect(tab.main().queryByText(NEUTRAL)).toBeNull();
+    expect(tab.within(tab.form()).getByRole("button")).toBeDisabled();
+    tab.fireEvent.click(tab.main().getByRole("link", { name: "Create an account" }));
+    await tab.main().findByLabelText("Display name");
+    expect(tab.main().getByLabelText("Email")).toHaveValue("other@example.com");
+    expect(tab.main().queryByLabelText("Email to confirm")).toBeNull();
+    expect(m.auth.resend).toHaveBeenCalledOnce();
+  });
+
+  it("shows the beta ticket when a signed-in visitor reopens a used link", async () => {
+    m.session = { user, access_token: "mock-session" };
+    const tab = await openTab(`/account?next=tester${EXPIRED}`);
+    expect(await tab.screen.findByText("You're in the draw")).toBeInTheDocument();
+    expect(tab.main().getByTestId("ticket-total")).toHaveTextContent("1");
+    expect(m.auth.resend).not.toHaveBeenCalled();
   });
 
   it("offers the resend when an expired link lands on the home page", async () => {
@@ -266,14 +362,15 @@ describe("confirmation emails", () => {
   });
 
   it.each([
-    [{ code: "over_email_send_rate_limit", status: 429 }, /Please wait before requesting/, true],
+    [{ code: "over_email_send_rate_limit", status: 429 }, /Too many requests/, true],
     [{ code: "unexpected_failure", status: 500 }, /could not be sent/, false],
     [{ name: "AuthRetryableFetchError", status: 0 }, /Could not reach SIXM/, false],
   ])("explains a failed resend %#", async (error, message, waits) => {
     m.auth.resend.mockResolvedValue({ data: null, error });
     const tab = await openTab(`/account${EXPIRED}`);
+    await tab.screen.findByLabelText("Email to confirm");
     tab.type("Email to confirm", EMAIL);
-    tab.press("Resend confirmation email", tab.form());
+    tab.press("Resend email", tab.form());
     expect(await tab.within(tab.form()).findByRole("alert")).toHaveTextContent(message);
     expect(tab.within(tab.form()).getByRole("button")).toHaveProperty("disabled", waits);
     expect(tab.screen.queryByText(NEUTRAL)).toBeNull();
@@ -281,7 +378,10 @@ describe("confirmation emails", () => {
 
   it("does not reveal account state from a resend error", async () => {
     const { resendResult } = await import("@/lib/account");
-    for (const code of ["user_not_found", "email_exists", "user_already_exists", "user_banned"]) expect(resendResult({ code })).toEqual({ sent: true });
+    expect(resendResult(null)).toEqual({ neutral: true });
+    for (const code of ["user_not_found", "email_exists", "user_already_exists", "user_banned"]) {
+      expect(resendResult({ code })).toEqual(resendResult(null));
+    }
   });
 
   it("still resends after an unconfirmed sign-in, to the address that was tried", async () => {
@@ -291,11 +391,16 @@ describe("confirmation emails", () => {
     tab.type("Password", "secret-pass");
     tab.press("Sign in");
     await tab.screen.findByText(/Confirm your email first/);
-    tab.type("Email", "other@example.com");
-    tab.press("Resend confirmation email");
+    expect(tab.main().queryByLabelText("Password")).toBeNull();
+    expect(tab.main().getByText(EMAIL)).toBeInTheDocument();
+    tab.press("Resend email");
     expect(await tab.screen.findByText(NEUTRAL)).toBeInTheDocument();
     expect(m.auth.resend).toHaveBeenCalledWith({ type: "signup", email: EMAIL, options: { emailRedirectTo: `${origin}/account?next=tester` } });
     expect(m.auth.signInWithPassword).toHaveBeenCalledOnce();
+    tab.press("Back to sign in");
+    expect(tab.main().getByLabelText("Email")).toHaveValue(EMAIL);
+    expect(tab.main().getByLabelText("Password")).toHaveValue("");
+    expect(tab.main().queryByRole("form", { name: "Resend confirmation email" })).toBeNull();
   });
 });
 

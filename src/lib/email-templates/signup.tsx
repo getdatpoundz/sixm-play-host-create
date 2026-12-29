@@ -12,13 +12,13 @@ interface SignupEmailProps {
 export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl }: SignupEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Welcome to SIXM. Verify your email to complete your account setup.</Preview>
+    <Preview>Verify your email to finish setting up your SIXM account.</Preview>
     <Body style={styles.body}>
       <Container style={styles.container}>
         <Section style={styles.header}>
           <Img src={new URL(logo.url, 'https://joinsixm.com').href} width="160" alt={siteName} style={{ display: 'block', height: 'auto' }} />
           <Text style={styles.label}>YOUR SIXM ACCOUNT</Text>
-          <Heading style={styles.heading}>Welcome to the community.</Heading>
+          <Heading style={styles.heading}>Confirm your SIXM account</Heading>
           <Text style={styles.intro}>One account for the SIXM website and Windows launcher.</Text>
         </Section>
         <Section style={styles.content}>

@@ -4,6 +4,13 @@ export const PRODUCTION_ORIGIN = "https://joinsixm.com";
 export const MIN_PASSWORD_LENGTH = 8;
 export const EXISTING_ACCOUNT_MESSAGE = "An account with this email already exists. Sign in instead.";
 
+/** Limit the browser fallback to new confirmations, never ordinary later logins. */
+export function recentlyConfirmed(confirmedAt: string | undefined) {
+  if (!confirmedAt) return false;
+  const age = Date.now() - Date.parse(confirmedAt);
+  return age >= -60_000 && age < 15 * 60_000;
+}
+
 /**
  * Where links in account emails return to. Live hosts always return to joinsixm.com;
  * previews and local development return to themselves so the flow can be tried there.

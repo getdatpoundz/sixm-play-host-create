@@ -21,6 +21,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useWelcomeEmail } from "@/components/account/useWelcomeEmail";
 import { supabase } from "@/integrations/supabase/client";
 import { LINK_ERROR_MESSAGE } from "@/lib/account";
 
@@ -130,6 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) throw error;
   }, [queryClient]);
+
+  useWelcomeEmail(ready && !recovery && !resetLanding && !linkError ? user : null);
 
   // One role check for all menus and pages. Privileged actions still verify the caller on the server.
   const userId = user?.id;

@@ -4,6 +4,7 @@
 -- Run it as a migration; it must fail with BETA_DRAW_SELFTEST ... fail=0.
 do $t$
 #variable_conflict use_column
+<<fixture>>
 declare
   goals integer[] := array[0, 1, 4, 5, 6, 50, 73]; people uuid[] := '{}'; admin_id uuid := gen_random_uuid(); other_admin uuid := gen_random_uuid();
   approved uuid := gen_random_uuid(); denied uuid := gen_random_uuid(); waiting uuid := gen_random_uuid(); banned uuid := gen_random_uuid(); unconfirmed uuid := gen_random_uuid();
@@ -166,7 +167,7 @@ begin
   insert into t(name, ok, got) values ('before the start a confirmed email is enough', public.beta_tickets() ->> 'tickets' = '1' and exists (select 1 from sixm_private.beta_pool where user_id = heavy), '');
   insert into t(name, ok, got) values ('a non-admin cannot start the rules', public.beta_signup_rules_start(four) is null and public.beta_signup_rules_start(heavy) is null and not exists (select 1 from sixm_private.beta_signup_rules), '');
   insert into t(name, ok, got) values ('an admin starts them once; the moment never moves', public.beta_signup_rules_start(admin_id) = now() and public.beta_signup_rules_start(other_admin) = now()
-    and (select count(*) = 1 from public.admin_actions where action = 'start_signup_rules' and admin_id in (admin_id, other_admin) and target_user_id = (select started_by from sixm_private.beta_signup_rules)), '');
+    and (select count(*) = 1 from public.admin_actions where action = 'start_signup_rules' and admin_id in (fixture.admin_id, fixture.other_admin) and target_user_id = (select started_by from sixm_private.beta_signup_rules)), '');
   insert into t(name, ok, got) values ('an account from before the start keeps its ticket', (select tickets = 1 from sixm_private.beta_pool where user_id = g), '');
   r := public.beta_tickets();
   insert into t(name, ok, got) values ('a new account has no ticket yet and sees what is missing', r ->> 'tickets' = '0' and r ->> 'complete' = 'false' and r ->> 'needs_name' = 'true' and r ->> 'needs_discord' = 'true' and r ->> 'entered' = 'false', r::text);

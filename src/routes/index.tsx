@@ -23,8 +23,7 @@ const structuredData = {
       alternateName: ["Six M", "SIXM Multiplayer"],
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/favicon.png`,
-      description:
-        "SIXM is an independent multiplayer platform in development for GTA VI (GTA 6), for players, server owners and script creators.",
+      description: "SIXM is an independent GTA VI multiplayer platform in development.",
       sameAs: [DISCORD_URL],
     },
     {
@@ -39,9 +38,9 @@ const structuredData = {
   ],
 };
 
-const title = "SIXM — GTA 6 Multiplayer Platform: Roleplay & Custom Servers";
+const title = "SIXM — GTA VI Multiplayer Beta Signups";
 const description =
-  "SIXM is an independent GTA 6 (GTA VI) multiplayer platform in development: Free Roam with friends, roleplay servers, FiveM import and free scripts. Register now.";
+  "Sign up for the SIXM GTA VI multiplayer beta draw and join us on Discord for community events.";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -59,9 +58,9 @@ function Index() {
       <main id="top">
         <Hero />
         <ServerOwners />
-        <LauncherShowcase />
         <AudiencePaths />
         <CommunityBlock id="community" />
+        <LauncherShowcase />
         <FinalCta />
         <Faq />
       </main>

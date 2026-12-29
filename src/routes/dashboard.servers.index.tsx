@@ -26,7 +26,15 @@ function ServerTable({ servers, caption }: { servers: ServerSummary[]; caption: 
               <td className="p-3">{MODES[server.mode].label}</td>
               <td className="p-3 font-mono">{server.capacity}</td>
               <td className="p-3"><ConnectionLabel online={server.online} /></td>
-              <td className="p-3 text-right"><Link to="/dashboard/servers/$serverId" params={{ serverId: server.id }} className={`${outlineButton} px-4 py-2`}>Manage</Link></td>
+              <td className="p-3 text-right">
+                <Link
+                  to="/dashboard/servers/$serverId"
+                  params={{ serverId: server.id }}
+                  className={`${outlineButton} px-4 py-2`}
+                >
+                  Manage (admin)
+                </Link>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -37,7 +45,7 @@ function ServerTable({ servers, caption }: { servers: ServerSummary[]; caption: 
 
 export const Route = createFileRoute("/dashboard/servers/")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "My Servers — SIXM" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
   component: ServersPage,
 });
 
@@ -55,8 +63,14 @@ function ServersPage() {
   return (
     <>
       <DashboardHeading
-        title="My Servers"
-        action={canCreate ? <Link to="/servers/create" className={`${primaryButton} px-4 py-2.5`}>Create a server</Link> : undefined}
+        title="My servers"
+        action={
+          canCreate ? (
+            <Link to="/servers/create" className={`${primaryButton} px-4 py-2.5`}>
+              Create a server (admin)
+            </Link>
+          ) : undefined
+        }
       >
         {data.servers.length} of {data.serverLimit} server {data.serverLimit === 1 ? "license" : "licenses"} in use on {data.planName}.
       </DashboardHeading>
@@ -65,14 +79,18 @@ function ServersPage() {
       ) : (
         <div className="mt-8 max-w-xl border border-border bg-card p-6">
           <p className="text-muted-foreground">No servers yet. Register one to get its license and hosting steps.</p>
-          <Link to="/servers/create" className={`${primaryButton} mt-5`}>Create your first server</Link>
+          <Link to="/servers/create" className={`${primaryButton} mt-5`}>
+            Create your first server (admin)
+          </Link>
         </div>
       )}
       <p className="mt-4 text-sm text-muted-foreground">A server shows as online only while it is connected. Connecting needs server agent support in SIXM, which is not released yet.</p>
 
       {data.invitations.length ? (
         <section aria-labelledby="staff-invitations" className="mt-10">
-          <h2 id="staff-invitations" className="display text-3xl">Staff invitations</h2>
+          <h2 id="staff-invitations" className="display text-3xl">
+            Staff invitations (admin)
+          </h2>
           <ul className="mt-4 grid gap-2">
             {data.invitations.map((invitation) => (
               <li key={invitation.serverId} className="grid gap-3 border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
@@ -81,8 +99,30 @@ function ServersPage() {
                   <p className="mt-1 text-sm text-muted-foreground">{invitation.permissions.filter(isPermission).map((id) => PERMISSIONS[id]).join(", ")}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" disabled={respond.isPending} className={`${primaryButton} px-4 py-2`} onClick={() => respond.mutate({ data: { id: invitation.serverId, action: "accept" } })}>Accept</button>
-                  <button type="button" disabled={respond.isPending || !user} className={`${outlineButton} px-4 py-2`} onClick={() => (user ? respond.mutate({ data: { id: invitation.serverId, action: "remove", target: user.id } }) : undefined)}>Decline</button>
+                  <button
+                    type="button"
+                    disabled={respond.isPending}
+                    className={`${primaryButton} px-4 py-2`}
+                    onClick={() =>
+                      respond.mutate({ data: { id: invitation.serverId, action: "accept" } })
+                    }
+                  >
+                    Accept (admin)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={respond.isPending || !user}
+                    className={`${outlineButton} px-4 py-2`}
+                    onClick={() =>
+                      user
+                        ? respond.mutate({
+                            data: { id: invitation.serverId, action: "remove", target: user.id },
+                          })
+                        : undefined
+                    }
+                  >
+                    Decline (admin)
+                  </button>
                 </div>
               </li>
             ))}
@@ -93,7 +133,9 @@ function ServersPage() {
 
       {data.staffServers.length ? (
         <section aria-labelledby="staff-servers" className="mt-10">
-          <h2 id="staff-servers" className="display text-3xl">Servers you help run</h2>
+          <h2 id="staff-servers" className="display text-3xl">
+            Servers you help run (admin)
+          </h2>
           <div className="mt-4"><ServerTable servers={data.staffServers} caption="Servers where you are staff" /></div>
         </section>
       ) : null}

@@ -21,12 +21,8 @@ function TesterPage() {
   return (
     <AccountShell
       eyebrow="SIXM beta"
-      title={
-        <>
-          Beta <span className="text-primary">access</span>.
-        </>
-      }
-      intro="Your confirmed SIXM account is one ticket in the draw for private alpha builds. Every qualified referral adds another. Public launcher downloads are not open yet."
+      title="Private beta draw"
+      intro="Confirm your account for a chance to test private alpha builds. Each qualified referral adds a ticket. Public downloads are still closed."
     >
       <TesterPanel />
     </AccountShell>

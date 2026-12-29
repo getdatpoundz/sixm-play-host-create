@@ -54,7 +54,9 @@ function Report({ name, report }: { name: string; report: ImportReport }) {
   return (
     <div className="mt-8 grid gap-6" data-testid="import-report">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
-        <h2 className="display min-w-0 break-words text-3xl sm:text-4xl">Report for {name}</h2>
+        <h2 className="display min-w-0 break-words text-3xl sm:text-4xl">
+          Report for {name} (admin)
+        </h2>
         <p className="font-mono text-xs text-muted-foreground">{report.mappingVersion}</p>
       </div>
 
@@ -102,7 +104,9 @@ function Report({ name, report }: { name: string; report: ImportReport }) {
           {config.startedMissing.length ? (
             <p className="mt-5 text-sm text-muted-foreground"><span className="text-foreground">Started but not in this upload:</span> <span className="break-words font-mono text-xs">{config.startedMissing.slice(0, 40).join(", ")}</span></p>
           ) : null}
-          <Link to="/servers/create" className={`${primaryButton} mt-6`}>Register this server on SIXM</Link>
+          <Link to="/servers/create" className={`${primaryButton} mt-6`}>
+            Register this server (admin)
+          </Link>
         </section>
       ) : resources.length ? (
         <p className="text-sm text-muted-foreground">No server.cfg was found, so the report cannot tell which resources your server starts.</p>
@@ -129,9 +133,12 @@ function Report({ name, report }: { name: string; report: ImportReport }) {
               <li key={verdict}><span className="text-foreground">{counts[verdict]} · {VERDICTS[verdict].label}.</span> {VERDICTS[verdict].reason}</li>
             ))}
           </ul>
-          <ul className="mt-5 grid gap-2">
+          <ul className="mt-5 divide-y divide-border">
             {shown.map((resource) => (
-              <li key={resource.path} className="grid gap-2 border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+              <li
+                key={resource.path}
+                className="grid gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6"
+              >
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{resource.name}</p>
                   <p className="mt-1 break-words font-mono text-xs text-muted-foreground">
@@ -139,7 +146,9 @@ function Report({ name, report }: { name: string; report: ImportReport }) {
                   </p>
                   {resource.missing.length ? <p className="mt-1 break-words text-xs text-foreground/85">Needs, but not found: {resource.missing.join(", ")}</p> : null}
                 </div>
-                <span className={`eyebrow justify-self-start border px-2 py-1 text-[0.6875rem] sm:justify-self-end ${resource.verdict === "escrowed" ? "border-destructive/70 text-foreground" : "border-foreground/30 text-foreground/80"}`}>
+                <span
+                  className={`eyebrow justify-self-start border px-2 py-1 rounded-sm text-xs sm:justify-self-end ${resource.verdict === "escrowed" ? "border-destructive/70 text-foreground" : "border-foreground/30 text-foreground/80"}`}
+                >
                   {VERDICTS[resource.verdict].label}
                 </span>
               </li>
@@ -190,19 +199,19 @@ export function ImportTool() {
     <div>
       <div className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="display text-3xl">Check your setup</h2>
+          <h2 className="display text-2xl">Check your setup (admin)</h2>
           <StatusBadge status="In testing" />
         </div>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Choose your FiveM server folder or a ZIP of it. The report reads file names, server.cfg and resource manifests only.
-          Everything stays in your browser: nothing is uploaded, run or changed.
+          Files stay in your browser. The tool never uploads or changes them.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" disabled={busy} onClick={() => folderInput.current?.click()} className={primaryButton}>
-            <FolderOpen className="h-4 w-4" aria-hidden="true" /> Choose folder
+            <FolderOpen className="h-4 w-4" aria-hidden="true" /> Choose folder (admin)
           </button>
           <button type="button" disabled={busy} onClick={() => zipInput.current?.click()} className={outlineButton}>
-            <FileArchive className="h-4 w-4" aria-hidden="true" /> Choose ZIP
+            <FileArchive className="h-4 w-4" aria-hidden="true" /> Choose ZIP (admin)
           </button>
         </div>
         <input ref={zipInput} type="file" accept=".zip,application/zip" className="sr-only" tabIndex={-1} aria-label="ZIP of your FiveM server" onChange={onZip} />
@@ -215,10 +224,15 @@ export function ImportTool() {
       {state.step === "done" ? <Report name={state.name} report={state.report} /> : null}
 
       <section aria-labelledby="import-carries" className="mt-10">
-        <h2 id="import-carries" className="display text-3xl">What moves to SIXM today</h2>
-        <ul className="mt-4 grid gap-2">
+        <h2 id="import-carries" className="display text-2xl">
+          What SIXM supports today (admin)
+        </h2>
+        <ul className="mt-4 divide-y divide-border border-y border-border">
           {carries.map(({ item, status, note }) => (
-            <li key={item} className="grid gap-2 border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+            <li
+              key={item}
+              className="grid gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6"
+            >
               <div className="min-w-0"><p className="font-semibold">{item}</p><p className="mt-1 text-sm text-muted-foreground">{note}</p></div>
               <StatusBadge status={status} className="justify-self-start sm:justify-self-end" />
             </li>

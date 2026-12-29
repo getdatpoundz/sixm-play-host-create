@@ -1,3 +1,4 @@
+import { redirectIfComingSoon, betaSignupOnly } from "@/lib/upcoming";
 import { queryOptions, useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -26,7 +27,8 @@ const scriptOptions = (slug: string) =>
   });
 
 export const Route = createFileRoute("/marketplace/$slug")({
-  staticData: { sitemap: true },
+  beforeLoad: () => redirectIfComingSoon("/marketplace"),
+  staticData: { sitemap: !betaSignupOnly },
   loader: ({ context, params }) => context.queryClient.ensureQueryData(scriptOptions(params.slug)),
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -47,7 +49,7 @@ export const Route = createFileRoute("/marketplace/$slug")({
 function ScriptMissing() {
   return (
     <MarketplaceShell>
-      <PageHeading eyebrow="Script Marketplace" title="Script not found">
+      <PageHeading eyebrow="Script marketplace" title="Script not found">
         This script does not exist, is still in review or has been removed.
       </PageHeading>
       <Link to="/marketplace" className={cn(outlineButton, "mt-8")}>
@@ -61,7 +63,7 @@ function ScriptError({ reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <MarketplaceShell>
-      <PageHeading eyebrow="Script Marketplace" title="This script could not load" />
+      <PageHeading eyebrow="Script marketplace" title="This script could not load" />
       <button
         type="button"
         className={cn(primaryButton, "mt-8")}
@@ -88,17 +90,22 @@ function ScriptPage() {
         All scripts
       </Link>
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
-        <article className="min-w-0">
-          <p className="eyebrow text-xs text-primary">{script.category}{script.official ? " · Official SIXM" : " · Community script"}</p>
-          <h1 className="display mt-3 text-5xl break-words sm:text-6xl">{script.title}</h1>
-          <p className="mt-4 text-lg text-foreground/85">{script.summary}</p>
+        <article className="min-w-0 [overflow-wrap:anywhere]">
+          <p className="marker text-sm text-secondary-text">
+            {script.category}
+            {script.official ? " · Official SIXM" : " · Community script"}
+          </p>
+          <h1 className="headline mt-3 text-4xl break-words sm:text-6xl">{script.title}</h1>
+          <p className="mt-4 text-lg text-secondary-text">{script.summary}</p>
           <p className="mt-3 text-sm text-muted-foreground">by {script.official ? "SIXM" : script.creator}</p>
 
           <section aria-labelledby="about-script" className="mt-10 border-t border-border pt-8">
             <h2 id="about-script" className="display text-3xl">
               About this script
             </h2>
-            <p className="mt-4 whitespace-pre-line break-words text-foreground/85">{script.description}</p>
+            <p className="mt-4 whitespace-pre-line break-words text-secondary-text">
+              {script.description}
+            </p>
           </section>
 
           {script.installGuide ? (
@@ -106,7 +113,9 @@ function ScriptPage() {
               <h2 id="install-script" className="display text-3xl">
                 How to install
               </h2>
-              <p className="mt-4 whitespace-pre-line break-words text-foreground/85">{script.installGuide}</p>
+              <p className="mt-4 whitespace-pre-line break-words text-secondary-text">
+                {script.installGuide}
+              </p>
             </section>
           ) : null}
 
@@ -116,7 +125,7 @@ function ScriptPage() {
             </h2>
             <ol className="mt-4 grid gap-4">
               {script.versions.map((version) => (
-                <li key={version.id} className="border border-border p-4">
+                <li key={version.id} className="border border-border bg-surface p-4">
                   <p className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-mono text-sm text-primary">v{version.version}</span>
                     <span className="font-mono text-xs text-muted-foreground">
@@ -124,7 +133,9 @@ function ScriptPage() {
                     </span>
                   </p>
                   {version.changelog ? (
-                    <p className="mt-2 whitespace-pre-line break-words text-sm text-foreground/85">{version.changelog}</p>
+                    <p className="mt-2 whitespace-pre-line break-words text-sm text-secondary-text">
+                      {version.changelog}
+                    </p>
                   ) : null}
                 </li>
               ))}
@@ -132,7 +143,7 @@ function ScriptPage() {
           </section>
         </article>
 
-        <aside className="lg:sticky lg:top-8 lg:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <div className="border border-border bg-surface p-6">
             <p className="display text-4xl">Free</p>
             <dl className="mt-5 grid gap-2 font-mono text-xs text-muted-foreground">

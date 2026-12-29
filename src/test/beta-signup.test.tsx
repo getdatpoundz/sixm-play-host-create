@@ -393,12 +393,12 @@ describe("password resets stay separate", () => {
 });
 
 describe("beta wording", () => {
-  it("separates the private beta draw from the alpha build and promises no access", async () => {
+  it("separates the early beta draw from the alpha build and promises no access", async () => {
     m.session = { user, access_token: "fake" };
     const tab = await openTab("/account");
     await tab.screen.findByText("You're in the draw");
     const text = tab.screen.getByRole("main").textContent ?? "";
-        expect(text).toMatch(/never a guaranteed place/);
+        expect(text).toMatch(/never a guaranteed early spot/);
 
     expect(text).not.toContain("Selected testers");
     expect(text).not.toContain("access programme;");

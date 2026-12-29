@@ -19,7 +19,7 @@ export function TicketTotal({ progress }: { progress: TicketProgress }) {
     <section aria-labelledby="tickets-title" className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
       <div>
         <h2 id="tickets-title" className="font-semibold">Your tickets</h2>
-        <p className="mt-1 text-sm text-secondary-text">For early beta access — everyone gets beta access later.</p>
+        <p className="mt-1 text-sm text-secondary-text sm:max-w-44">For early beta access — everyone gets beta access later.</p>
         <p className="mt-2 flex items-center gap-3">
           <TicketIcon className="h-8 w-auto text-primary" />
           <span className="display text-6xl leading-none text-primary" data-testid="ticket-total">{progress.tickets.toLocaleString("en-GB")}</span>

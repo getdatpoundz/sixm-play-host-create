@@ -30,3 +30,8 @@ Approved plan: Discord-steg, profilmilstolpe och bonuslott (2026-12-29). Built i
 - [ ] Owner check: a real confirmation email and a real Discord connection from start to finish
 - [x] One "Join Discord" step that also links the account, automatic re-check on return, and "Change Discord account" (239 app tests, 49 Discord database checks, 28 simulated account states on desktop and mobile)
 - [ ] Owner check: change between two real Discord accounts and see the SIXM Verified role move
+
+Approved plan: Early beta access, two SIXM emails and two Discord choices (2026-12-29).
+
+- [x] Early beta access wording everywhere, separate Connect Discord and Join Discord, snail verification email and one-time welcome email (247 app tests, 10 welcome email database checks, six simulated account states on desktop and mobile)
+- [ ] After publishing: owner signs up once with a real address and checks that both emails arrive

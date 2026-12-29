@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { StatusBadge } from "./StatusBadge";
 
 const steps = [
@@ -12,7 +13,7 @@ export function HostingGuide() {
     <section aria-labelledby="hosting-guide" className="border border-border bg-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="hosting-guide" className="display text-2xl">
-          Running your server (admin)
+          Running your server<AdminTag feature="server_hosting" />
         </h2>
         <StatusBadge status="In testing" />
       </div>

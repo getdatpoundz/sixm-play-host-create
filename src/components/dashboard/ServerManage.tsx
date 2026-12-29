@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -58,7 +59,7 @@ export function UnavailablePanel({ title, children }: { title: string; children:
   return (
     <section className={`${panel} max-w-2xl`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="display text-2xl">{title} (admin)</h2>
+        <h2 className="display text-2xl">{title}<AdminTag feature="server_hosting" /></h2>
         <StatusBadge status="Unavailable" />
       </div>
       <p className="mt-3 text-muted-foreground">{children}</p>
@@ -83,7 +84,7 @@ function CopyAddress({ address }: { address: string }) {
       className={`${outlineButton} px-3 py-1.5 text-xs`}
       onClick={() => void navigator.clipboard.writeText(address).then(() => setCopied(true), () => setCopied(false))}
     >
-      {copied ? "Copied" : "Copy address"} (admin)
+      {copied ? "Copied" : "Copy address"}<AdminTag feature="server_hosting" />
     </button>
   );
 }
@@ -96,7 +97,7 @@ export function OverviewPanel({ data }: { data: ManageData }) {
       <section aria-labelledby="overview-status" className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="overview-status" className="display text-2xl">
-            Connection (admin)
+            Connection<AdminTag feature="server_hosting" />
           </h2>
           <ConnectionLabel online={server.online} />
         </div>
@@ -131,7 +132,7 @@ export function OverviewPanel({ data }: { data: ManageData }) {
         <section aria-labelledby="overview-power" className={panel}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="overview-power" className="display text-2xl">
-              Power (admin)
+              Power<AdminTag feature="server_hosting" />
             </h2>
             <StatusBadge status="Unavailable" />
           </div>
@@ -144,7 +145,7 @@ export function OverviewPanel({ data }: { data: ManageData }) {
                 aria-describedby="power-reason"
                 className={`${outlineButton} ${small}`}
               >
-                {label} (admin)
+                {label}<AdminTag feature="server_hosting" />
               </button>
             ))}
           </div>
@@ -152,7 +153,7 @@ export function OverviewPanel({ data }: { data: ManageData }) {
         </section>
         <section aria-labelledby="overview-server" className={panel}>
           <h2 id="overview-server" className="display text-2xl">
-            Server (admin)
+            Server<AdminTag feature="server_hosting" />
           </h2>
           <dl className="mt-4 grid gap-2 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Mode</dt><dd>{MODES[server.mode].label}</dd></div>
@@ -183,7 +184,7 @@ export function PlayersPanel({ data }: { data: ManageData }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <section aria-labelledby="players-list" className={panel}>
         <h2 id="players-list" className="display text-2xl">
-          Connected players (admin)
+          Connected players<AdminTag feature="server_hosting" />
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">Only players whose SIXM account has been verified on this server are listed.</p>
         {data.players.length ? (
@@ -205,7 +206,7 @@ export function PlayersPanel({ data }: { data: ManageData }) {
                             title={kick.reason ?? undefined}
                             className={`${dangerButton} px-3 py-1.5 text-xs`}
                           >
-                            Remove (admin)
+                            Remove<AdminTag feature="server_hosting" />
                           </button>
                         </AlertDialogTrigger>
                         <AlertDialogContent className="rounded-md border-border bg-card">
@@ -222,7 +223,7 @@ export function PlayersPanel({ data }: { data: ManageData }) {
                                 })
                               }
                             >
-                              Remove player (admin)
+                              Remove player<AdminTag feature="server_hosting" />
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -242,7 +243,7 @@ export function PlayersPanel({ data }: { data: ManageData }) {
       <div className="grid content-start gap-6">
         <section aria-labelledby="players-announce" className={panel}>
           <h2 id="players-announce" className="display text-2xl">
-            Announcement (admin)
+            Announcement<AdminTag feature="server_hosting" />
           </h2>
           <form onSubmit={submit} className="mt-4 grid gap-3">
             <Label htmlFor="announce-text" className={labelClass}>Message to all players</Label>
@@ -253,7 +254,7 @@ export function PlayersPanel({ data }: { data: ManageData }) {
               disabled={!announce.enabled || send.isPending || !text.trim()}
               className={`${primaryButton} ${small} w-fit`}
             >
-              Send (admin)
+              Send<AdminTag feature="server_hosting" />
             </button>
           </form>
           <Outcome action={send} done="Sent to the server. It shows as confirmed below once the server reports back." />
@@ -261,7 +262,7 @@ export function PlayersPanel({ data }: { data: ManageData }) {
         {data.commands.length ? (
           <section aria-labelledby="players-actions" className={panel}>
             <h2 id="players-actions" className="display text-2xl">
-              Recent actions (admin)
+              Recent actions<AdminTag feature="server_hosting" />
             </h2>
             <ul className="mt-4 grid gap-2 text-sm">
               {data.commands.map((command) => (
@@ -305,7 +306,7 @@ export function StaffPanel({ data }: { data: ManageData }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <section aria-labelledby="staff-list" className={panel}>
         <h2 id="staff-list" className="display text-2xl">
-          Staff (admin)
+          Staff<AdminTag feature="server_hosting" />
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">Staff permissions apply to this server only. They are separate from SIXM platform admin.</p>
         {data.staff.length ? (
@@ -336,7 +337,7 @@ export function StaffPanel({ data }: { data: ManageData }) {
                             )
                           }
                         >
-                          {open ? "Cancel" : "Edit (admin)"}
+                          {open ? "Cancel" : <>Edit<AdminTag feature="server_hosting" /></>}
                         </button>
                         <button
                           type="button"
@@ -350,7 +351,7 @@ export function StaffPanel({ data }: { data: ManageData }) {
                             })
                           }
                         >
-                          Remove (admin)
+                          Remove<AdminTag feature="server_hosting" />
                         </button>
                       </div>
                     )}
@@ -374,7 +375,7 @@ export function StaffPanel({ data }: { data: ManageData }) {
                           )
                         }
                       >
-                        Save permissions (admin)
+                        Save permissions<AdminTag feature="server_hosting" />
                       </button>
                     </div>
                   ) : null}
@@ -390,7 +391,7 @@ export function StaffPanel({ data }: { data: ManageData }) {
 
       <section aria-labelledby="staff-invite" className={`${panel} h-fit`}>
         <h2 id="staff-invite" className="display text-2xl">
-          Invite staff (admin)
+          Invite staff<AdminTag feature="server_hosting" />
         </h2>
         <form onSubmit={invite} className="mt-4 grid gap-4">
           <div className="grid gap-2">
@@ -404,7 +405,7 @@ export function StaffPanel({ data }: { data: ManageData }) {
             disabled={act.isPending || !chosen.length}
             className={`${primaryButton} ${small} w-fit`}
           >
-            Send invitation (admin)
+            Send invitation<AdminTag feature="server_hosting" />
           </button>
         </form>
       </section>
@@ -424,14 +425,14 @@ export function SettingsPanel({ data }: { data: ManageData }) {
       {data.permissions.includes("settings") ? (
         <section aria-labelledby="server-settings" className={panel}>
           <h2 id="server-settings" className="display text-2xl">
-            Settings (admin)
+            Settings<AdminTag feature="server_hosting" />
           </h2>
           <div className="mt-5">
             <ServerForm
               key={server.id}
               initial={{ name: server.name, slug: server.slug, description: server.description, mode: server.mode, region: server.region, language: server.language, seats: server.seats, discordUrl: server.discordUrl }}
               planSlots={planSlots}
-              submitLabel="Save settings (admin)"
+              submitLabel={<>Save settings<AdminTag feature="server_hosting" /></>}
               busy={save.isPending}
               error={save.data && !save.data.ok ? save.data.error : save.isError ? "Could not save. Please try again." : null}
               onSubmit={({ slug: _slug, ...details }) => save.mutate({ id: server.id, details })}
@@ -444,7 +445,7 @@ export function SettingsPanel({ data }: { data: ManageData }) {
       )}
       <section aria-labelledby="server-visibility" className={`${panel} h-fit`}>
         <h2 id="server-visibility" className="display text-2xl">
-          Public listing (admin)
+          Public listing<AdminTag feature="server_hosting" />
         </h2>
         <p className="mt-3 text-sm">This server is <strong>{isPublic ? "public" : "private"}</strong>.</p>
         <p className="mt-2 text-sm text-muted-foreground">A public server appears in the server list only while it is connected and reporting. A private server is never listed.</p>
@@ -457,7 +458,7 @@ export function SettingsPanel({ data }: { data: ManageData }) {
               className={`${outlineButton} ${small} mt-4`}
               onClick={() => visibility.mutate({ id: server.id, visibility: isPublic ? "private" : "public" })}
             >
-              {isPublic ? "Make private" : "Make public"} (admin)
+              {isPublic ? "Make private" : "Make public"}<AdminTag feature="server_hosting" />
             </button>
             <p id="visibility-reason" className="mt-3 text-sm text-muted-foreground">
               {data.canList ? "Your plan includes a public listing." : `${server.planName} does not include a public listing. Plans that do cannot be bought yet.`}
@@ -490,7 +491,7 @@ export function LicensePanel({ data }: { data: ManageData }) {
     <div className="grid gap-6 xl:grid-cols-2">
       <section aria-labelledby="server-license" className={panel}>
         <h2 id="server-license" className="display text-2xl">
-          License (admin)
+          License<AdminTag feature="server_hosting" />
         </h2>
         <p className="mt-3 break-all font-mono text-sm">{maskedLicense(server.licenseHint)}</p>
         {server.licenseIssuedAt ? <p className="mt-1 text-xs text-muted-foreground">Issued {new Date(server.licenseIssuedAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}</p> : null}
@@ -503,7 +504,7 @@ export function LicensePanel({ data }: { data: ManageData }) {
               disabled={rotating.isPending}
               className={`${dangerButton} mt-4 ${small}`}
             >
-              Replace license (admin)
+              Replace license<AdminTag feature="server_hosting" />
             </button>
           </AlertDialogTrigger>
           <AlertDialogContent className="rounded-md border-border bg-card">
@@ -514,7 +515,7 @@ export function LicensePanel({ data }: { data: ManageData }) {
                 className="rounded-md"
                 onClick={() => rotating.mutate({ data: { id: server.id } })}
               >
-                Replace license (admin)
+                Replace license<AdminTag feature="server_hosting" />
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -524,7 +525,7 @@ export function LicensePanel({ data }: { data: ManageData }) {
       <section aria-labelledby="server-billing" className={`${panel} h-fit`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="server-billing" className="display text-2xl">
-            Plan and billing (admin)
+            Plan and billing<AdminTag feature="server_hosting" />
           </h2>
           <StatusBadge status="Planned" />
         </div>

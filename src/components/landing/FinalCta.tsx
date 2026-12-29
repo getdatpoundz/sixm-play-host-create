@@ -19,8 +19,8 @@ const roadmap = [
   ],
   [
     "Coming soon",
-    "More ways to play",
-    "Documentation, the script marketplace and the server directory will open later.",
+    "More of the platform",
+    "Hosting, the marketplace, the server browser, documentation and developer tools will open one by one as each is ready.",
   ],
 ] as const;
 

@@ -27,7 +27,7 @@ export function OfficialManager() {
     >
       <p className="eyebrow text-xs text-primary">Team publishing</p>
       <h2 id="official-management" className="display mt-2 text-3xl">
-        Official SIXM releases (admin)
+        Official SIXM releases (Admin)
       </h2>
       <p className="mt-3 max-w-2xl text-muted-foreground">Only designate genuine scripts released by SIXM. These are your most recent 100 uploads. Designation does not approve a script or skip review.</p>
       {query.data.length ? <ul className="mt-5 grid gap-3">{query.data.map(script => (
@@ -42,7 +42,7 @@ export function OfficialManager() {
                 }
               >
                 {script.official ? "Remove official designation" : "Designate as official SIXM"}{" "}
-                (admin)
+                (Admin)
               </button>
         </li>
       ))}</ul> : <p className="mt-5 text-muted-foreground">Upload your genuine SIXM package using Publish a script, then designate it here.</p>}

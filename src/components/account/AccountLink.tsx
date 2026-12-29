@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { UserRound } from "lucide-react";
 
 import { useAuth } from "@/components/account/AuthProvider";
+import { AdminTag } from "@/components/features/AdminTag";
+import { useFeature } from "@/components/features/useFeatures";
 import { useBetaReturn } from "@/components/account/useBetaReturn";
 import { useAvatarUrl, useProfile } from "@/components/account/useProfile";
 import {
@@ -27,6 +29,7 @@ export function AccountLink({
   className?: string;
 }) {
   const { status, user, signOut, isAdmin } = useAuth();
+  const hosting = useFeature("server_hosting");
   const betaReturn = useBetaReturn();
   const profile = useProfile(user?.id ?? null);
   const avatarUrl = useAvatarUrl(profile.data?.avatarPath ?? null);
@@ -78,20 +81,24 @@ export function AccountLink({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56 rounded-md border-border bg-card p-1">
         {isAdmin ? (
-          <>
             <DropdownMenuItem asChild className={menuItem}>
               <Link to="/admin" {...go}>
-                Site panel (admin)
+                Site panel (Admin)
               </Link>
             </DropdownMenuItem>
+        ) : null}
+        {hosting.allowed ? (
+          <>
             <DropdownMenuItem asChild className={menuItem}>
               <Link to="/dashboard" {...go}>
-                Dashboard (admin)
+                Dashboard
+                <AdminTag feature="server_hosting" />
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className={menuItem}>
               <Link to="/dashboard/servers" {...go}>
-                My servers (admin)
+                My servers
+                <AdminTag feature="server_hosting" />
               </Link>
             </DropdownMenuItem>
           </>

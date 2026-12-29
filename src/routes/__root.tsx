@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { AuthProvider } from "../components/account/AuthProvider";
+import { loadFeatures } from "../components/features/useFeatures";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -74,6 +75,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
+  // Every page needs to know which features are open; a failed read keeps them closed.
+  beforeLoad: async ({ context }) => ({ features: await loadFeatures(context.queryClient) }),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or

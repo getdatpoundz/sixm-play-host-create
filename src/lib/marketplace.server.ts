@@ -1,8 +1,9 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 
+import { readClient } from "./features.server";
 import {
   MAX_FILE_BYTES,
   MAX_PENDING_SCRIPTS,
@@ -37,25 +38,6 @@ export type Caller = { supabase: Db; userId: string };
 
 const fail = (error: string) => ({ ok: false as const, error });
 
-function publicClient(): Db {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("Marketplace backend is not configured");
-  return createClient<Database>(url, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const headers = new Headers(init?.headers);
-        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
-          headers.delete("Authorization");
-        }
-        headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
-}
-
 type VersionRow = {
   id: string;
   version: string;
@@ -86,13 +68,13 @@ function toVersions(rows: VersionRow[] | null | undefined): VersionData[] {
 
 // ---------- Public reads ----------
 
-export async function listScripts(input: { q: string; category: string; page: number; official?: boolean | undefined }): Promise<{
+export async function listScripts(input: { q: string; category: string; page: number; official?: boolean | undefined }, token: string | null = null): Promise<{
   items: ScriptCardData[];
   total: number;
   page: number;
 }> {
   const page = Math.max(1, Math.min(500, Math.floor(input.page) || 1));
-  let query = publicClient()
+  let query = readClient(token)
     .from("scripts")
     .select("id, slug, title, summary, category, download_count, published_at, is_official, creators(display_name)", {
       count: "exact",
@@ -130,8 +112,8 @@ export async function listScripts(input: { q: string; category: string; page: nu
   };
 }
 
-export async function getScript(slug: string): Promise<ScriptDetail | null> {
-  const { data, error } = await publicClient()
+export async function getScript(slug: string, token: string | null = null): Promise<ScriptDetail | null> {
+  const { data, error } = await readClient(token)
     .from("scripts")
     .select(
       `id, slug, title, summary, description, install_guide, category, download_count, published_at, is_official, creators(display_name), script_versions(${VERSION_COLUMNS})`,

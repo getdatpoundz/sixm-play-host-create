@@ -249,6 +249,28 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_access: {
+        Row: {
+          feature: string
+          is_public: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          feature: string
+          is_public?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          feature?: string
+          is_public?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       invite_codes: {
         Row: {
           code: string
@@ -324,6 +346,49 @@ export type Database = {
           slots_open_ended?: boolean
           sort?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      partner_inquiries: {
+        Row: {
+          community: string
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          link: string | null
+          message: string
+          name: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          community: string
+          created_at?: string
+          email: string
+          id?: string
+          kind: string
+          link?: string | null
+          message: string
+          name: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          community?: string
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          message?: string
+          name?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -1198,6 +1263,20 @@ export type Database = {
       discord_oauth_take: {
         Args: { _browser: string; _state: string }
         Returns: Json
+      }
+      feature_access_set: {
+        Args: {
+          _admin: string
+          _email: string
+          _feature: string
+          _public: boolean
+        }
+        Returns: string
+      }
+      feature_allowed: { Args: { _feature: string }; Returns: boolean }
+      feature_allowed_for: {
+        Args: { _account: string; _feature: string }
+        Returns: boolean
       }
       has_role: {
         Args: {

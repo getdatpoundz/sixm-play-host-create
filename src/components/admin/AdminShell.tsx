@@ -19,10 +19,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
             activeOptions={{ exact: true, includeSearch: false }}
             className={tabClass}
           >
-            Signups (admin)
+            Signups (Admin)
+          </Link>
+          <Link to="/admin/partners" className={tabClass}>
+            Partnerships (Admin)
           </Link>
           <Link to="/marketplace/review" className={tabClass}>
-            Review scripts (admin)
+            Review scripts (Admin)
           </Link>
         </nav>
       </div>

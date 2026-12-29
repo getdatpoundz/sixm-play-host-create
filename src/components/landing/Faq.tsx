@@ -1,7 +1,9 @@
-import { useAuth } from "@/components/account/AuthProvider";
+import { AdminTag } from "@/components/features/AdminTag";
+import { useFeature, useFeatures } from "@/components/features/useFeatures";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
+import { FEATURES, FEATURE_IDS } from "@/lib/features";
 import {
   Accordion,
   AccordionContent,
@@ -31,13 +33,13 @@ const faq = [
     a: "The compatibility checker is in internal testing. It flags resources and dependencies that need work. It doesn’t automatically convert a FiveM server.",
   },
   {
-    adminOnly: true,
-    q: "Can I host a server? (admin)",
+    hosting: true,
+    q: "Can I host a server?",
     a: "You can register a server and get its license. Running it requires the SIXM development build.",
   },
   {
-    q: "When will the documentation, marketplace and server list open?",
-    a: "All three are coming soon. We’re focusing on beta testing first and will share updates in Discord.",
+    q: "Can my community or channel partner with SIXM?",
+    a: "Yes. We’re looking for server owners, roleplay communities, developers and content creators. Send your details through the Partnerships page.",
   },
   {
     q: "Is SIXM affiliated with Rockstar Games or FiveM?",
@@ -46,7 +48,20 @@ const faq = [
 ];
 
 export function Faq() {
-  const { isAdmin } = useAuth();
+  const hosting = useFeature("server_hosting");
+  const access = useFeatures();
+  const closed = FEATURE_IDS.filter((id) => !access[id]).map((id) => FEATURES[id].name);
+  const questions = [
+    ...faq.filter((item) => !item.hosting || hosting.allowed),
+    ...(closed.length
+      ? [
+          {
+            q: "Which parts of SIXM are coming soon?",
+            a: `Still coming soon: ${closed.join(", ")}. Each one opens when it’s ready, and we’ll share updates in Discord.`,
+          },
+        ]
+      : []),
+  ];
   return (
     <section id="faq" aria-labelledby="faq-title" className="bg-surface">
       <div className="site-width grid items-start gap-10 py-16 sm:py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
@@ -57,18 +72,19 @@ export function Faq() {
           <DiscordButton size="sm" className="mt-5" />
         </div>
         <Accordion type="single" collapsible className="border-t border-border">
-          {faq
-            .filter((item) => !item.adminOnly || isAdmin)
-            .map((item) => (
+          {questions.map((item) => (
               <AccordionItem key={item.q} value={item.q} className="border-border">
                 <AccordionTrigger className="py-5 text-left gap-4 text-base font-medium hover:text-primary hover:no-underline">
-                  {item.q}
+                  <span>
+                    {item.q}
+                    {"hosting" in item && item.hosting ? <AdminTag feature="server_hosting" /> : null}
+                  </span>
                 </AccordionTrigger>
                 <AccordionContent className="text-base text-muted-foreground">
                   {item.a}
                 </AccordionContent>
               </AccordionItem>
-            ))}
+          ))}
         </Accordion>
       </div>
       <div id="contribute" className="border-t border-border bg-card">

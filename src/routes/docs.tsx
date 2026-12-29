@@ -1,40 +1,53 @@
-import { ComingSoon } from "@/components/landing/ComingSoon";
-import { betaSignupOnly, upcomingHead } from "@/lib/upcoming";
-import { useAuth } from "@/components/account/AuthProvider";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { SiteHeader } from "@/components/landing/SiteHeader";
-import { SiteFooter } from "@/components/landing/SiteFooter";
-import { DiscordButton } from "@/components/landing/Buttons";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
-import { visibleDocumentation } from "@/lib/documentation";
+
+import { useAuth } from "@/components/account/AuthProvider";
+import { AdminTag } from "@/components/features/AdminTag";
+import { FeatureGate } from "@/components/features/FeatureGate";
+import { DiscordButton } from "@/components/landing/Buttons";
+import { SiteFooter } from "@/components/landing/SiteFooter";
+import { SiteHeader } from "@/components/landing/SiteHeader";
+import { getDocumentation } from "@/lib/documentation.functions";
+import { featureHead } from "@/lib/features";
 import { pageHead } from "@/lib/seo";
 
+const docsOptions = (admin: boolean) =>
+  queryOptions({ queryKey: ["documentation", admin], queryFn: () => getDocumentation() });
+
 export const Route = createFileRoute("/docs")({
-  staticData: { sitemap: !betaSignupOnly },
-  head: () =>
-    betaSignupOnly
-      ? upcomingHead("/docs")
-      : pageHead({
-          title: "SIXM Docs — Play and create scripts",
-          description:
-            "SIXM guides for your account, the launcher, community scripts and the marketplace.",
-          path: "/docs",
-        }),
-  component: betaSignupOnly ? () => <ComingSoon path="/docs" /> : DocumentationPage,
+  staticData: { sitemap: true },
+  loader: async ({ context }) => {
+    if (context.features.documentation) await context.queryClient.ensureQueryData(docsOptions(false));
+  },
+  head: ({ match }) =>
+    featureHead(
+      "documentation",
+      match.context.features.documentation,
+      pageHead({
+        title: "SIXM Docs — Play and create scripts",
+        description: "SIXM guides for your account, the launcher, community scripts and the marketplace.",
+        path: "/docs",
+      }),
+    ),
+  component: () => (
+    <FeatureGate feature="documentation">
+      <DocumentationPage />
+    </FeatureGate>
+  ),
 });
 
 function DocumentationPage() {
   const { isAdmin } = useAuth();
-  const documentationGroups = visibleDocumentation(isAdmin);
+  const { data } = useSuspenseQuery(docsOptions(isAdmin));
+  const documentationGroups = data ?? [];
   const [topicsOpen, setTopicsOpen] = useState(false);
 
-  // The target may only appear after the role check on a direct link.
+  // The guides may arrive after the page, so a direct link scrolls once they are here.
   useEffect(() => {
-    if (isAdmin && window.location.hash) {
-      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-    }
-  }, [isAdmin]);
+    if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -43,7 +56,10 @@ function DocumentationPage() {
         <div className="border-b border-border bg-surface">
           <div className="site-width py-10 sm:py-12">
             <p className="marker text-sm text-secondary-text">SIXM guides</p>
-            <h1 className="headline mt-3 text-5xl sm:text-6xl">Documentation</h1>
+            <h1 className="headline mt-3 text-5xl sm:text-6xl">
+              Documentation
+              <AdminTag feature="documentation" />
+            </h1>
             <p className="mt-4 max-w-2xl text-lg text-secondary-text">
               Set up your account, learn about the launcher or publish a script. Each topic shows
               what’s available today.
@@ -80,6 +96,7 @@ function DocumentationPage() {
                       className="block rounded-sm px-3 py-2 text-sm text-secondary-text transition-colors hover:bg-card hover:text-foreground data-[status=active]:bg-card data-[status=active]:text-primary"
                     >
                       {topic.title}
+                      {topic.adminOnly ? " (Admin)" : ""}
                     </Link>
                   ))}
                 </div>
@@ -107,7 +124,10 @@ function DocumentationPage() {
                       >
                         {topic.status}
                       </span>
-                      <h3 className="display mt-2 text-2xl">{topic.title}</h3>
+                      <h3 className="display mt-2 text-2xl">
+                        {topic.title}
+                        {topic.adminOnly ? <span className="text-xs font-normal opacity-70"> (Admin)</span> : null}
+                      </h3>
                       <p className="mt-4 max-w-3xl leading-relaxed text-secondary-text">
                         {topic.text}
                       </p>

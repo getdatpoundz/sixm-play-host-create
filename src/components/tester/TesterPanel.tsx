@@ -135,7 +135,7 @@ function Approved({ state }: { state: TesterState }) {
   return (
     <State
       icon={<ShieldCheck className="h-8 w-8 text-primary" aria-hidden="true" />}
-      title={admin ? "Build access (admin)" : "You have beta access"}
+      title={admin ? "Build access (Admin)" : "You have beta access"}
     >
       {state.fileReady ? (
         <>
@@ -200,7 +200,7 @@ function Approved({ state }: { state: TesterState }) {
       )}
       {admin ? (
         <Link to="/admin" className="justify-self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground">
-          Manage beta access and the build file (admin)
+          Manage beta access and the build file (Admin)
         </Link>
       ) : null}
     </State>

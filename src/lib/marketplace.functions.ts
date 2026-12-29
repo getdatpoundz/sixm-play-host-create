@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { requireFeature } from "./feature-middleware";
+import { requestToken } from "./features.server";
 import * as marketplace from "./marketplace.server";
 
 const text = (max: number) => z.string().max(max);
@@ -22,52 +24,55 @@ const versionInput = {
   fileName: text(260),
 };
 
-// Public reads: approved scripts only.
+// Runs before every member action below.
+const marketplaceAccess = requireFeature("marketplace");
+
+// Approved scripts only. The database answers visitors only while the marketplace is open, admins always.
 export const listScripts = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ q: text(200), category: text(40), page: z.number(), official: z.boolean().optional() }).parse(data))
-  .handler(({ data }) => marketplace.listScripts(data));
+  .handler(({ data }) => marketplace.listScripts(data, requestToken()));
 
 export const getScript = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ slug: text(120) }).parse(data))
-  .handler(({ data }) => marketplace.getScript(data.slug));
+  .handler(({ data }) => marketplace.getScript(data.slug, requestToken()));
 
 // Everything below needs a signed-in SIXM account.
 export const getDashboard = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .handler(({ context }) => marketplace.getDashboard(context));
 
 export const getOwnScript = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .inputValidator((data) => z.object({ id }).parse(data))
   .handler(({ data, context }) => marketplace.getOwnScript(context, data.id));
 
 export const createScript = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .inputValidator((data) => z.object({ displayName: text(80), ...listingInput, ...versionInput }).parse(data))
   .handler(({ data, context }) => marketplace.createScript(context, data));
 
 export const updateScript = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .inputValidator((data) => z.object({ id, ...listingInput }).parse(data))
   .handler(({ data, context }) => marketplace.updateScript(context, data));
 
 export const addVersion = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .inputValidator((data) => z.object({ scriptId: id, ...versionInput }).parse(data))
   .handler(({ data, context }) => marketplace.addVersion(context, data));
 
 export const setPublished = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .inputValidator((data) => z.object({ id, published: z.boolean() }).parse(data))
   .handler(({ data, context }) => marketplace.setPublished(context, data));
 
 export const getDownload = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .inputValidator((data) => z.object({ scriptId: id, versionId: id.optional() }).parse(data))
   .handler(({ data, context }) => marketplace.getDownload(context, data));
 
 export const reportScript = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([marketplaceAccess])
   .inputValidator((data) => z.object({ scriptId: id, reason: text(2000) }).parse(data))
   .handler(({ data, context }) => marketplace.reportScript(context, data));
 

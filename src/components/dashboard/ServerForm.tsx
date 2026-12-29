@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { Notice, SubmitButton } from "@/components/account/Fields";
 import { fieldClass, labelClass } from "@/components/marketplace/styles";
@@ -26,7 +26,7 @@ export function ServerForm({
   withSlug?: boolean;
   /** Seat limit of the plan, to show what the server can really offer. */
   planSlots: number;
-  submitLabel: string;
+  submitLabel: ReactNode;
   busy: boolean;
   error: string | null;
   onSubmit: (value: ServerFormValue) => void;

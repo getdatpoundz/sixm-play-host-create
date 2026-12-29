@@ -6,6 +6,7 @@ import { Faq } from "@/components/landing/Faq";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Hero } from "@/components/landing/Hero";
 import { LauncherShowcase } from "@/components/landing/LauncherShowcase";
+import { Partnerships } from "@/components/landing/Partnerships";
 import { ServerOwners } from "@/components/landing/ServerOwners";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
@@ -40,7 +41,7 @@ const structuredData = {
 
 const title = "SIXM — GTA VI Multiplayer Beta Signups";
 const description =
-  "Sign up for the SIXM GTA VI multiplayer beta draw and join us on Discord for community events.";
+  "Sign up for the SIXM GTA VI multiplayer beta draw, join us on Discord or partner with us as a server owner, developer or creator.";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -60,6 +61,7 @@ function Index() {
         <ServerOwners />
         <AudiencePaths />
         <CommunityBlock id="community" />
+        <Partnerships />
         <LauncherShowcase />
         <FinalCta />
         <Faq />

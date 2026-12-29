@@ -12,7 +12,6 @@ import { dangerButton, fieldClass, outlineButton, primaryButton } from "@/compon
 import { Textarea } from "@/components/ui/textarea";
 import { formatBytes, formatDate, type ActionResult, type ReportItem, type ReviewItem } from "@/lib/marketplace";
 import { getReviewQueue, removeScript, resolveReport, reviewVersion } from "@/lib/marketplace.functions";
-import { betaSignupOnly } from "@/lib/upcoming";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/marketplace/review")({
@@ -25,7 +24,7 @@ function ReviewPage() {
   return (
     <RequireAdmin>
       <MarketplaceShell>
-        <PageHeading eyebrow="Site management" title="Review scripts (admin)">
+        <PageHeading eyebrow="Site management" title="Review scripts (Admin)">
           Scripts become visible in the marketplace only after you approve them here.
         </PageHeading>
         <OfficialManager />
@@ -59,7 +58,7 @@ function Queue() {
     <div className="mt-12 grid gap-14">
       <section aria-labelledby="queue-heading">
         <h2 id="queue-heading" className="display text-4xl">
-          Waiting for review ({data.versions.length}) (admin)
+          Waiting for review ({data.versions.length}) (Admin)
         </h2>
         {data.versions.length ? (
           <ul className="mt-6 grid gap-4">
@@ -76,7 +75,7 @@ function Queue() {
 
       <section aria-labelledby="reports-heading">
         <h2 id="reports-heading" className="display text-4xl">
-          Open reports ({data.reports.length}) (admin)
+          Open reports ({data.reports.length}) (Admin)
         </h2>
         {data.reports.length ? (
           <ul className="mt-6 grid gap-4">
@@ -157,7 +156,7 @@ function ReviewCard({ item }: { item: ReviewItem }) {
       <DownloadAction
         scriptId={item.script.id}
         versionId={item.versionId}
-        label="Download file to inspect (admin)"
+        label="Download file to inspect (Admin)"
         variant="outline"
         className="justify-self-start"
       />
@@ -165,10 +164,10 @@ function ReviewCard({ item }: { item: ReviewItem }) {
       {error ? <Notice tone="error">{error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => approve.mutation.mutate()} className={primaryButton}>
-          Approve (admin)
+          Approve (Admin)
         </button>
         <button type="button" disabled={busy} onClick={() => reject.mutation.mutate()} className={dangerButton}>
-          Reject (admin)
+          Reject (Admin)
         </button>
       </div>
     </article>
@@ -193,7 +192,7 @@ function ReportCard({ report }: { report: ReportItem }) {
         </p>
       </header>
       <p className="whitespace-pre-line break-words text-foreground/85">{report.reason}</p>
-      {report.script.live && !betaSignupOnly ? (
+      {report.script.live ? (
         <Link to="/marketplace/$slug" params={{ slug: report.script.slug }} className={cn(outlineButton, "justify-self-start")}>
           View listing
         </Link>
@@ -202,11 +201,11 @@ function ReportCard({ report }: { report: ReportItem }) {
       {error ? <Notice tone="error">{error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => dismiss.mutation.mutate()} className={outlineButton}>
-          Mark as resolved (admin)
+          Mark as resolved (Admin)
         </button>
         {report.script.live ? (
           <button type="button" disabled={busy} onClick={() => takeDown.mutation.mutate()} className={dangerButton}>
-            Remove script (admin)
+            Remove script (Admin)
           </button>
         ) : null}
       </div>

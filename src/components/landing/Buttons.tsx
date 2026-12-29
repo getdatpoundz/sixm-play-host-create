@@ -1,7 +1,9 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Download } from "lucide-react";
 
 import { useAuth } from "@/components/account/AuthProvider";
+import { useFeature } from "@/components/features/useFeatures";
 import { useBetaReturn } from "@/components/account/useBetaReturn";
 
 import { cn } from "@/lib/utils";
@@ -39,6 +41,21 @@ export function DownloadButton({
   shortOnPhones?: boolean;
   className?: string;
 }) {
+  // Admins get the private build; the public file does not exist yet.
+  const { adminOnly } = useFeature("public_download");
+  if (adminOnly) {
+    return (
+      <Link
+        to="/tester"
+        {...(describedBy ? { "aria-describedby": describedBy } : {})}
+        className={cn(base, sizes[size], "border border-input bg-surface text-foreground hover:bg-accent", className)}
+      >
+        <Download aria-hidden="true" className="size-4" />
+        Download
+        <AdminTag feature="public_download" />
+      </Link>
+    );
+  }
   return (
     <button
       type="button"

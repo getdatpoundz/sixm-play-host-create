@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -42,23 +43,23 @@ function DashboardHome() {
         <div className={stat}>
           <dt className="eyebrow text-xs text-muted-foreground">Published scripts</dt>
           <dd className="display mt-2 text-3xl">{data.publishedScripts}</dd>
-          <dd className="mt-1 text-sm text-muted-foreground">Marketplace coming soon</dd>
+          <dd className="mt-1 text-sm text-muted-foreground">In the script marketplace</dd>
         </div>
         <div className={stat}>
           <dt className="eyebrow text-xs text-muted-foreground">Script library</dt>
           <dd className="display mt-2 text-3xl">{data.libraryScripts}</dd>
-          <dd className="mt-1 text-sm text-muted-foreground">Marketplace coming soon</dd>
+          <dd className="mt-1 text-sm text-muted-foreground">In the script marketplace</dd>
         </div>
       </dl>
 
       <section aria-labelledby="dash-servers" className="mt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="dash-servers" className="display text-3xl">
-            My servers (admin)
+            My servers<AdminTag feature="server_hosting" />
           </h2>
           {canCreate ? (
             <Link to="/servers/create" className={`${primaryButton} px-4 py-2.5`}>
-              Create a server (admin)
+              Create a server<AdminTag feature="server_hosting" />
             </Link>
           ) : null}
         </div>
@@ -75,7 +76,7 @@ function DashboardHome() {
                   params={{ serverId: server.id }}
                   className={`${outlineButton} px-4 py-2.5`}
                 >
-                  Manage (admin)
+                  Manage<AdminTag feature="server_hosting" />
                 </Link>
               </li>
             ))}
@@ -84,7 +85,7 @@ function DashboardHome() {
           <div className="mt-4 border border-border bg-card p-6">
             <p className="text-muted-foreground">You have not set up a server yet. Register one to get its license and hosting steps.</p>
             <Link to="/servers/create" className={`${primaryButton} mt-5`}>
-              Create your first server (admin)
+              Create your first server<AdminTag feature="server_hosting" />
             </Link>
           </div>
         )}
@@ -92,7 +93,7 @@ function DashboardHome() {
 
       <section aria-labelledby="dash-later" className="mt-10">
         <h2 id="dash-later" className="display text-3xl">
-          Coming to your dashboard (admin)
+          Coming to your dashboard<AdminTag feature="server_hosting" />
         </h2>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {([
@@ -112,7 +113,7 @@ function DashboardHome() {
       {data.isAdmin ? (
         <p className="mt-10 text-sm">
           <Link to="/admin" className="text-primary hover:text-foreground">
-            Open the SIXM panel (admin)
+            Open the SIXM panel (Admin)
           </Link>
         </p>
       ) : null}

@@ -1,3 +1,7 @@
+import { pageHead } from "@/lib/seo";
+import { featureHead } from "@/lib/features";
+import { FeatureGate } from "@/components/features/FeatureGate";
+import { AdminTag } from "@/components/features/AdminTag";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -13,15 +17,23 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { RequireAdmin } from "@/components/account/RequireAdmin";
 
 export const Route = createFileRoute("/server-hosting")({
-  staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
+  staticData: { sitemap: true },
+  head: ({ match }) =>
+    featureHead(
+      "server_hosting",
+      match.context.features.server_hosting,
+      pageHead({
+        title: "GTA VI Server Hosting — SIXM",
+        description: "Register your own SIXM GTA VI multiplayer server, get its license and follow the hosting steps.",
+        path: "/server-hosting",
+      }),
+    ),
   component: () => (
-    <RequireAdmin>
+    <FeatureGate feature="server_hosting">
       <ServerHostingPage />
-    </RequireAdmin>
+    </FeatureGate>
   ),
 });
 
@@ -52,7 +64,7 @@ const questions = [
   {
     question: "Does registration give me a launcher download?",
     answer:
-      "No. Only admins can register servers during testing. Registration does not unlock a launcher download or a public server listing.",
+      "No. Registration does not unlock a launcher download or a public server listing.",
   },
 ];
 
@@ -69,7 +81,7 @@ function ServerHostingPage() {
                   as="h1"
                   id="hosting-title"
                   eyebrow="Server hosting · In testing"
-                  title="Host your own SIXM server (admin)"
+                  title={<>Host your own SIXM server<AdminTag feature="server_hosting" /></>}
                 >
                   Register your server to get its license. Start from scratch or check what needs to
                   change in your FiveM setup.
@@ -79,7 +91,7 @@ function ServerHostingPage() {
                     to="/servers/create"
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-foreground"
                   >
-                    Create a server (admin) <ArrowUpRight aria-hidden="true" />
+                    Create a server<AdminTag feature="server_hosting" /> <ArrowUpRight aria-hidden="true" />
                   </Link>
                 </div>
                 <p className="mt-5 max-w-lg text-sm leading-relaxed text-muted-foreground">
@@ -100,7 +112,7 @@ function ServerHostingPage() {
           <div className="flex flex-wrap items-end justify-between gap-5 border-b border-border pb-8">
             <div>
               <h2 id="hosting-plans" className="headline text-4xl sm:text-5xl">
-                Server plans (admin)
+                Server plans<AdminTag feature="server_hosting" />
               </h2>
               <p className="mt-4 max-w-2xl text-muted-foreground">
                 SIXM provides licenses and management tools. You supply the hardware. Starter is
@@ -108,7 +120,7 @@ function ServerHostingPage() {
               </p>
             </div>
             <Link to="/servers/create" className={`${guideLink} shrink-0`}>
-              Create a server (admin) <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              Create a server<AdminTag feature="server_hosting" /> <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>
           <div className="mt-8">
@@ -119,29 +131,29 @@ function ServerHostingPage() {
         <section aria-labelledby="hosting-paths" className="site-width py-16 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-5 border-b border-border pb-8">
             <h2 id="hosting-paths" className="headline text-4xl sm:text-5xl">
-              Server setup options (admin)
+              Server setup options<AdminTag feature="server_hosting" />
             </h2>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <article className="border border-border bg-card p-6 sm:p-8">
               <p className="text-sm text-muted-foreground">Planned</p>
-              <h3 className="display mt-3 text-2xl">Start from scratch (admin)</h3>
+              <h3 className="display mt-3 text-2xl">Start from scratch<AdminTag feature="server_hosting" /></h3>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-secondary-text">
                 Choose your game mode, seat count and visibility when you register a server.
               </p>
               <Link to="/servers/create" className={`${guideLink} mt-7`}>
-                Create a server (admin) <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                Create a server<AdminTag feature="server_hosting" /> <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </article>
             <article className="border border-border bg-card p-6 sm:p-8">
               <p className="text-sm text-muted-foreground">In testing</p>
-              <h3 className="display mt-3 text-2xl">Bring a FiveM setup (admin)</h3>
+              <h3 className="display mt-3 text-2xl">Bring a FiveM setup<AdminTag feature="developer_tools" /></h3>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-secondary-text">
                 The import tool reads your server.cfg and flags dependencies and resources to
                 review. Adapt your existing work without assuming every resource will run unchanged.
               </p>
               <Link to="/fivem-import" className={`${guideLink} mt-7`}>
-                Check your FiveM setup (admin){" "}
+                Check your FiveM setup<AdminTag feature="developer_tools" />{" "}
                 <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </article>
@@ -152,7 +164,7 @@ function ServerHostingPage() {
           <div className="site-width grid gap-10 py-16 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
             <div>
               <h2 id="hosting-progress" className="headline text-4xl sm:text-5xl">
-                When hosting opens (admin)
+                When hosting opens<AdminTag feature="server_hosting" />
               </h2>
               <p className="mt-5 text-muted-foreground">
                 Our current focus is keeping player movement and shared gameplay consistent across
@@ -199,7 +211,7 @@ function ServerHostingPage() {
           <div className="site-width grid gap-10 py-16 lg:grid-cols-[1fr_1.5fr] lg:items-start lg:gap-20">
             <div>
               <h2 id="hosting-faq" className="headline text-4xl sm:text-5xl">
-                Hosting questions (admin)
+                Hosting questions<AdminTag feature="server_hosting" />
               </h2>
               <p className="mt-5 text-muted-foreground">
                 SIXM is independent and is not affiliated with FiveM or Rockstar Games.
@@ -209,7 +221,7 @@ function ServerHostingPage() {
               {questions.map(({ question, answer }) => (
                 <AccordionItem key={question} value={question} className="border-border">
                   <AccordionTrigger className="gap-4 py-5 text-left text-base hover:text-primary hover:no-underline">
-                    {question} (admin)
+                    {question}<AdminTag feature="server_hosting" />
                   </AccordionTrigger>
                   <AccordionContent className="text-base leading-relaxed text-muted-foreground">
                     {answer}

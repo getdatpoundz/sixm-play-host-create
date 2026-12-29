@@ -1,4 +1,5 @@
-import { redirectIfComingSoon, betaSignupOnly } from "@/lib/upcoming";
+import { featureHead } from "@/lib/features";
+import { FeatureGate } from "@/components/features/FeatureGate";
 import { queryOptions, useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 const scriptOptions = (slug: string) =>
   queryOptions({
     queryKey: ["marketplace", "script", slug],
+    retry: false,
     queryFn: async () => {
       const script = await getScript({ data: { slug } });
       if (!script) throw notFound();
@@ -27,10 +29,14 @@ const scriptOptions = (slug: string) =>
   });
 
 export const Route = createFileRoute("/marketplace/$slug")({
-  beforeLoad: () => redirectIfComingSoon("/marketplace"),
-  staticData: { sitemap: !betaSignupOnly },
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(scriptOptions(params.slug)),
-  head: ({ loaderData }) => {
+  staticData: { sitemap: true },
+  loader: ({ context, params }) =>
+    // Closed: nothing is fetched here. An admin's own session loads it after the role check.
+    !context.features.marketplace ? undefined : context.queryClient.ensureQueryData(scriptOptions(params.slug)),
+  head: ({ loaderData, match }) => {
+    if (!match.context.features.marketplace) {
+      return featureHead("marketplace", false, pageHead({ title: "", description: "", path: "" }));
+    }
     if (!loaderData) {
       return { meta: [{ title: "Script — SIXM Script Marketplace" }, { name: "robots", content: "noindex" }] };
     }
@@ -43,7 +49,11 @@ export const Route = createFileRoute("/marketplace/$slug")({
   },
   errorComponent: ScriptError,
   notFoundComponent: ScriptMissing,
-  component: ScriptPage,
+  component: () => (
+    <FeatureGate feature="marketplace">
+      <ScriptPage />
+    </FeatureGate>
+  ),
 });
 
 function ScriptMissing() {

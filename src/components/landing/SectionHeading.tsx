@@ -12,7 +12,7 @@ export function SectionHeading({
 }: {
   as?: "h1" | "h2";
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   children?: ReactNode;
   id?: string;
   className?: string;

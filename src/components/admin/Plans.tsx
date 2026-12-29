@@ -33,7 +33,7 @@ function PlanRow({ plan }: { plan: Plan }) {
           className={`${outlineButton} px-4 py-2`}
           onClick={() => saving.mutate({ data: { id: plan.id, priceCents: Math.round(Number(price) * 100), slotLimit: Number(slots), licenseLimit: licenses.trim() === "" ? null : Number(licenses) } })}
         >
-          Save plan (admin)
+          Save plan (Admin)
         </button>
         <span role="status" className="ml-3 text-sm text-muted-foreground">
           {saving.data?.ok ? "Saved" : saving.data ? saving.data.error : saving.isError ? "Could not save" : ""}
@@ -49,7 +49,7 @@ export function Plans() {
   return (
     <section aria-labelledby="admin-plans">
       <h2 id="admin-plans" className="display text-4xl">
-        Membership plans (admin)
+        Membership plans (Admin)
       </h2>
       <p className="mt-2 max-w-2xl text-muted-foreground">Prices and limits shown on the hosting page and used for server setup. Paid plans cannot be bought yet; an empty license limit means not decided.</p>
       {isPending ? <LoadingPanel label="Loading plans" /> : isError ? (

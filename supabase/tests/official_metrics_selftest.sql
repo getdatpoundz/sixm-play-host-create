@@ -6,6 +6,7 @@ DECLARE
  suffix text:=substr(replace(gen_random_uuid()::text,'-',''),1,12); r jsonb; summary text;
 BEGIN
  CREATE TEMP TABLE results(name text,ok boolean) ON COMMIT DROP;
+ UPDATE public.feature_access SET is_public=true; -- rolled back
  INSERT INTO auth.users(id,instance_id,aud,role,email,email_confirmed_at) SELECT u,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',u::text||'@selftest.invalid',now() FROM unnest(ARRAY[a,b,staff,stranger]) u;
  INSERT INTO public.profiles(user_id,display_name) SELECT u,'z'||substr(replace(u::text,'-',''),1,16) FROM unnest(ARRAY[a,b,staff,stranger]) u;
  INSERT INTO public.creators(user_id,display_name) VALUES(a,'Team '||suffix),(b,'Other '||suffix);

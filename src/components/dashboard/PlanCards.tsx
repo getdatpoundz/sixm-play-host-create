@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { Check } from "lucide-react";
 
 import { LoadingPanel, Notice } from "@/components/account/Fields";
@@ -36,7 +37,7 @@ export function PlanCards({ selected, onSelect }: { selected?: string; onSelect?
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="display text-2xl">{plan.name} (admin)</h3>
+              <h3 className="display text-2xl">{plan.name}<AdminTag feature="server_hosting" /></h3>
               <StatusBadge status={selectable ? "Live" : "Planned"} />
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
@@ -71,7 +72,7 @@ export function PlanCards({ selected, onSelect }: { selected?: string; onSelect?
                       : "border-input hover:bg-accent",
                   )}
                 >
-                  {active ? "Selected" : `Choose ${plan.name}`} (admin)
+                  {active ? "Selected" : `Choose ${plan.name}`}<AdminTag feature="server_hosting" />
                 </button>
               ) : selectable ? (
                 <p className="text-sm text-muted-foreground">Included during admin testing.</p>

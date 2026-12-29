@@ -1,5 +1,6 @@
-import { ComingSoon } from "@/components/landing/ComingSoon";
-import { betaSignupOnly, upcomingHead } from "@/lib/upcoming";
+import { featureHead } from "@/lib/features";
+import { AdminTag } from "@/components/features/AdminTag";
+import { FeatureGate } from "@/components/features/FeatureGate";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, stripSearchParams, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -35,7 +36,7 @@ const listOptions = (filters: Filters) =>
   });
 
 export const Route = createFileRoute("/marketplace/")({
-  staticData: { sitemap: !betaSignupOnly },
+  staticData: { sitemap: true },
   validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams({ q: "", category: "", page: 1, officialPage: 1 })] },
   loaderDeps: ({ search }) => ({
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/marketplace/")({
     officialPage: search.officialPage,
   }),
   loader: ({ context, deps }) =>
-    betaSignupOnly
+    !context.features.marketplace
       ? undefined
       : Promise.all([
           context.queryClient.ensureQueryData(
@@ -60,17 +61,19 @@ export const Route = createFileRoute("/marketplace/")({
             }),
           ),
         ]),
-  head: () =>
-    betaSignupOnly
-      ? upcomingHead("/marketplace")
-      : pageHead({ title, description, path: "/marketplace" }),
+  head: ({ match }) =>
+    featureHead("marketplace", match.context.features.marketplace, pageHead({ title, description, path: "/marketplace" })),
   errorComponent: MarketplaceError,
   notFoundComponent: () => (
     <MarketplaceShell>
       <PageHeading eyebrow="Script marketplace" title="Page not found" />
     </MarketplaceShell>
   ),
-  component: betaSignupOnly ? () => <ComingSoon path="/marketplace" /> : MarketplacePage,
+  component: () => (
+    <FeatureGate feature="marketplace">
+      <MarketplacePage />
+    </FeatureGate>
+  ),
 });
 
 function MarketplaceError({ reset }: ErrorComponentProps) {
@@ -117,7 +120,7 @@ function MarketplacePage() {
   return (
     <MarketplaceShell>
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <PageHeading eyebrow="Free scripts" title="Script marketplace">
+        <PageHeading eyebrow="Free scripts" title={<>Script marketplace<AdminTag feature="marketplace" /></>}>
           Find server scripts from SIXM and independent creators. Every listing goes through review.
         </PageHeading>
         <Link to="/marketplace/publish" className={primaryButton}>

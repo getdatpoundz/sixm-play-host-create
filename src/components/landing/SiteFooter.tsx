@@ -1,7 +1,9 @@
 import { useAuth } from "@/components/account/AuthProvider";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { upcomingPaths, upcomingSections } from "@/lib/upcoming";
+import { AdminTag } from "@/components/features/AdminTag";
+import { useFeatures } from "@/components/features/useFeatures";
+import { FEATURES, FEATURE_IDS } from "@/lib/features";
 
 import { DiscordButton } from "@/components/landing/Buttons";
 import { Logo } from "@/components/landing/Logo";
@@ -14,6 +16,8 @@ const heading = "mb-2 text-sm font-semibold text-foreground";
 /** The same footer on every page. `note` adds a page-specific line above the legal text. */
 export function SiteFooter({ note }: { note?: ReactNode }) {
   const { isAdmin } = useAuth();
+  const access = useFeatures();
+  const open = FEATURE_IDS.some((id) => access[id]);
   return (
     <footer className="border-t border-border bg-surface">
       <div className="site-width grid gap-10 py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)] lg:gap-16">
@@ -30,11 +34,6 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
             <Link to="/" hash="server-owners" className={item}>
               FiveM to SIXM
             </Link>
-            {isAdmin ? (
-              <Link to="/server-hosting" className={item}>
-                Server hosting (admin)
-              </Link>
-            ) : null}
             <Link to="/" hash="launcher" className={item}>
               Launcher
             </Link>
@@ -46,10 +45,11 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
             </Link>
           </div>
           <div>
-            <h2 className={heading}>Coming soon</h2>
-            {upcomingPaths.map((path) => (
-              <Link key={path} to={path} className={item}>
-                {upcomingSections[path].name}
+            <h2 className={heading}>{isAdmin || open ? "Platform features" : "Coming soon"}</h2>
+            {FEATURE_IDS.map((id) => (
+              <Link key={id} to={FEATURES[id].path} className={item}>
+                {FEATURES[id].name}
+                <AdminTag feature={id} />
               </Link>
             ))}
           </div>
@@ -61,6 +61,9 @@ export function SiteFooter({ note }: { note?: ReactNode }) {
             <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className={item}>
               YouTube
             </a>
+            <Link to="/partners" className={item}>
+              Partnerships
+            </Link>
             <Link to="/account" className={item}>
               Your account
             </Link>

@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { Link } from "@tanstack/react-router";
 import { FileArchive, FolderOpen, Loader2 } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
@@ -55,7 +56,7 @@ function Report({ name, report }: { name: string; report: ImportReport }) {
     <div className="mt-8 grid gap-6" data-testid="import-report">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
         <h2 className="display min-w-0 break-words text-3xl sm:text-4xl">
-          Report for {name} (admin)
+          Report for {name}<AdminTag feature="developer_tools" />
         </h2>
         <p className="font-mono text-xs text-muted-foreground">{report.mappingVersion}</p>
       </div>
@@ -105,7 +106,7 @@ function Report({ name, report }: { name: string; report: ImportReport }) {
             <p className="mt-5 text-sm text-muted-foreground"><span className="text-foreground">Started but not in this upload:</span> <span className="break-words font-mono text-xs">{config.startedMissing.slice(0, 40).join(", ")}</span></p>
           ) : null}
           <Link to="/servers/create" className={`${primaryButton} mt-6`}>
-            Register this server (admin)
+            Register this server<AdminTag feature="server_hosting" />
           </Link>
         </section>
       ) : resources.length ? (
@@ -199,7 +200,7 @@ export function ImportTool() {
     <div>
       <div className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="display text-2xl">Check your setup (admin)</h2>
+          <h2 className="display text-2xl">Check your setup<AdminTag feature="developer_tools" /></h2>
           <StatusBadge status="In testing" />
         </div>
         <p className="mt-3 max-w-2xl text-muted-foreground">
@@ -208,10 +209,10 @@ export function ImportTool() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" disabled={busy} onClick={() => folderInput.current?.click()} className={primaryButton}>
-            <FolderOpen className="h-4 w-4" aria-hidden="true" /> Choose folder (admin)
+            <FolderOpen className="h-4 w-4" aria-hidden="true" /> Choose folder<AdminTag feature="developer_tools" />
           </button>
           <button type="button" disabled={busy} onClick={() => zipInput.current?.click()} className={outlineButton}>
-            <FileArchive className="h-4 w-4" aria-hidden="true" /> Choose ZIP (admin)
+            <FileArchive className="h-4 w-4" aria-hidden="true" /> Choose ZIP<AdminTag feature="developer_tools" />
           </button>
         </div>
         <input ref={zipInput} type="file" accept=".zip,application/zip" className="sr-only" tabIndex={-1} aria-label="ZIP of your FiveM server" onChange={onZip} />
@@ -225,7 +226,7 @@ export function ImportTool() {
 
       <section aria-labelledby="import-carries" className="mt-10">
         <h2 id="import-carries" className="display text-2xl">
-          What SIXM supports today (admin)
+          What SIXM supports today<AdminTag feature="developer_tools" />
         </h2>
         <ul className="mt-4 divide-y divide-border border-y border-border">
           {carries.map(({ item, status, note }) => (

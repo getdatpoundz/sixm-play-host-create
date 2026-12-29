@@ -1,4 +1,5 @@
-import { useAuth } from "@/components/account/AuthProvider";
+import { AdminTag } from "@/components/features/AdminTag";
+import { useFeature } from "@/components/features/useFeatures";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -13,7 +14,8 @@ const steps = [
 ] as const;
 
 export function ServerOwners() {
-  const { isAdmin } = useAuth();
+  const tools = useFeature("developer_tools");
+  const hosting = useFeature("server_hosting");
   return (
     <section
       id="server-owners"
@@ -30,23 +32,32 @@ export function ServerOwners() {
             We’re testing a compatibility checker for FiveM communities. It reads your setup in the
             browser and shows which resources need changes before a move to SIXM.
           </SectionHeading>
-          {isAdmin ? (
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
-              <Link
-                to="/fivem-import"
-                className="inline-flex items-center gap-2 rounded-md border border-input px-4 py-3 transition-colors hover:bg-card"
-              >
-                Check your setup (admin) <ArrowUpRight aria-hidden="true" />
-              </Link>
-              <Link to="/server-hosting" className="py-2 hover:text-primary">
-                Server hosting (admin)
-              </Link>
-            </div>
-          ) : (
+          {tools.allowed ? null : (
             <p className="mt-5 text-sm text-muted-foreground">
               The checker is coming soon. Your files stay on your device.
             </p>
           )}
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
+            <Link
+              to="/partners"
+              search={{ type: "server_owner" }}
+              className="inline-flex items-center gap-2 rounded-md border border-input px-4 py-3 transition-colors hover:bg-card"
+            >
+              Partner as a server owner <ArrowUpRight aria-hidden="true" />
+            </Link>
+            {tools.allowed ? (
+              <Link to="/fivem-import" className="py-2 hover:text-primary">
+                Check your setup
+                <AdminTag feature="developer_tools" />
+              </Link>
+            ) : null}
+            {hosting.allowed ? (
+              <Link to="/server-hosting" className="py-2 hover:text-primary">
+                Server hosting
+                <AdminTag feature="server_hosting" />
+              </Link>
+            ) : null}
+          </div>
         </div>
         <figure>
           <img

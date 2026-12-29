@@ -13,12 +13,16 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as DownloadRouteImport } from './routes/download'
 import { Route as FivemImportRouteImport } from './routes/fivem-import'
+import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServerHostingRouteImport } from './routes/server-hosting'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TesterRouteImport } from './routes/tester'
+import { Route as AdminPartnersRouteImport } from './routes/admin_.partners'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceSlugRouteImport } from './routes/marketplace.$slug'
@@ -57,14 +61,29 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevelopersRoute = DevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FivemImportRoute = FivemImportRouteImport.update({
   id: '/fivem-import',
   path: '/fivem-import',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersRoute = PartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -85,6 +104,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TesterRoute = TesterRouteImport.update({
   id: '/tester',
   path: '/tester',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPartnersRoute = AdminPartnersRouteImport.update({
+  id: '/admin_/partners',
+  path: '/admin/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -181,12 +205,16 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
+  '/download': typeof DownloadRoute
   '/fivem-import': typeof FivemImportRoute
+  '/partners': typeof PartnersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
+  '/admin/partners': typeof AdminPartnersRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -209,12 +237,16 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
+  '/download': typeof DownloadRoute
   '/fivem-import': typeof FivemImportRoute
+  '/partners': typeof PartnersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
+  '/admin/partners': typeof AdminPartnersRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -239,12 +271,16 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
+  '/download': typeof DownloadRoute
   '/fivem-import': typeof FivemImportRoute
+  '/partners': typeof PartnersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server-hosting': typeof ServerHostingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tester': typeof TesterRoute
+  '/admin_/partners': typeof AdminPartnersRoute
   '/marketplace/$slug': typeof MarketplaceSlugRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/publish': typeof MarketplacePublishRoute
@@ -270,12 +306,16 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/dashboard'
+    | '/developers'
     | '/docs'
+    | '/download'
     | '/fivem-import'
+    | '/partners'
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
     | '/tester'
+    | '/admin/partners'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -298,12 +338,16 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/developers'
     | '/docs'
+    | '/download'
     | '/fivem-import'
+    | '/partners'
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
     | '/tester'
+    | '/admin/partners'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -327,12 +371,16 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/dashboard'
+    | '/developers'
     | '/docs'
+    | '/download'
     | '/fivem-import'
+    | '/partners'
     | '/reset-password'
     | '/server-hosting'
     | '/sitemap.xml'
     | '/tester'
+    | '/admin_/partners'
     | '/marketplace/$slug'
     | '/marketplace/dashboard'
     | '/marketplace/publish'
@@ -357,12 +405,16 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
   DashboardRoute: typeof DashboardRouteWithChildren
+  DevelopersRoute: typeof DevelopersRoute
   DocsRoute: typeof DocsRoute
+  DownloadRoute: typeof DownloadRoute
   FivemImportRoute: typeof FivemImportRoute
+  PartnersRoute: typeof PartnersRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServerHostingRoute: typeof ServerHostingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TesterRoute: typeof TesterRoute
+  AdminPartnersRoute: typeof AdminPartnersRoute
   MarketplaceSlugRoute: typeof MarketplaceSlugRoute
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
   MarketplacePublishRoute: typeof MarketplacePublishRoute
@@ -409,6 +461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/developers': {
+      id: '/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof DevelopersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs': {
       id: '/docs'
       path: '/docs'
@@ -416,11 +475,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fivem-import': {
       id: '/fivem-import'
       path: '/fivem-import'
       fullPath: '/fivem-import'
       preLoaderRoute: typeof FivemImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners': {
+      id: '/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof PartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -449,6 +522,13 @@ declare module '@tanstack/react-router' {
       path: '/tester'
       fullPath: '/tester'
       preLoaderRoute: typeof TesterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/partners': {
+      id: '/admin_/partners'
+      path: '/admin/partners'
+      fullPath: '/admin/partners'
+      preLoaderRoute: typeof AdminPartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -594,12 +674,16 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
   DashboardRoute: DashboardRouteWithChildren,
+  DevelopersRoute: DevelopersRoute,
   DocsRoute: DocsRoute,
+  DownloadRoute: DownloadRoute,
   FivemImportRoute: FivemImportRoute,
+  PartnersRoute: PartnersRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServerHostingRoute: ServerHostingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TesterRoute: TesterRoute,
+  AdminPartnersRoute: AdminPartnersRoute,
   MarketplaceSlugRoute: MarketplaceSlugRoute,
   MarketplaceDashboardRoute: MarketplaceDashboardRoute,
   MarketplacePublishRoute: MarketplacePublishRoute,

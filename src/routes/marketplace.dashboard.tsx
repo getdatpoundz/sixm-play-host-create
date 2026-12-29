@@ -1,4 +1,4 @@
-import { redirectIfComingSoon } from "@/lib/upcoming";
+import { FeatureGate } from "@/components/features/FeatureGate";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,7 +12,6 @@ import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { getDashboard } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/marketplace/dashboard")({
-  beforeLoad: () => redirectIfComingSoon("/marketplace"),
   staticData: { sitemap: false },
   head: () => ({
     meta: [
@@ -21,7 +20,11 @@ export const Route = createFileRoute("/marketplace/dashboard")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: DashboardPage,
+  component: () => (
+    <FeatureGate feature="marketplace">
+      <DashboardPage />
+    </FeatureGate>
+  ),
 });
 
 function DashboardPage() {

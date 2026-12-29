@@ -1,4 +1,4 @@
-import { redirectIfComingSoon } from "@/lib/upcoming";
+import { FeatureGate } from "@/components/features/FeatureGate";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
@@ -12,11 +12,14 @@ import { FavouriteButton, useDirectory, useFavourites } from "@/components/serve
 import { MODES, seatLine } from "@/lib/servers";
 
 export const Route = createFileRoute("/servers/$slug")({
-  beforeLoad: () => redirectIfComingSoon("/servers"),
   staticData: { sitemap: false },
   // A listing exists only while the server is online, so these pages are not for search engines.
   head: () => ({ meta: [{ title: "Server — SIXM" }, { name: "description", content: "A public SIXM server and how to connect to it." }, { name: "robots", content: "noindex" }] }),
-  component: ServerListingPage,
+  component: () => (
+    <FeatureGate feature="server_browser">
+      <ServerListingPage />
+    </FeatureGate>
+  ),
 });
 
 function ServerListingPage() {

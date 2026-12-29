@@ -21,6 +21,7 @@ declare
     'server_staff', 'server_staff_attempts', 'server_activity', 'server_favourites'];
 begin
   create temp table t (id serial, name text, ok boolean, got text) on commit drop;
+  update public.feature_access set is_public = true; -- rolled back; closed features have their own self-test
   insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
   select u, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', n || sfx || '@selftest.invalid', now()
     from unnest(array[o, o2, s, m, p, z, adm], array['o', 'p', 'q', 'r', 's', 't', 'u']) as x(u, n);

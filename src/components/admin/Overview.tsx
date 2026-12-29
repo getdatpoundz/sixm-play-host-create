@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { FEATURES, type FeatureId } from "@/lib/features";
 import { formatDate } from "@/lib/marketplace";
 import { ACTION_LABELS, ADMIN_ACTIONS, type AdminAction, type AdminOverview } from "@/lib/admin";
 
@@ -13,7 +14,13 @@ function Figure({ label, value, note }: { label: string; value: number; note?: s
   );
 }
 
+function targetLabel(action: string, target: string): string {
+  return action.endsWith("_feature") && target in FEATURES ? FEATURES[target as FeatureId].name : target;
+}
+
 function actionLabel(action: string): string {
+  if (action === "open_feature") return "Opened to everyone:";
+  if (action === "close_feature") return "Closed to the public:";
   return (ADMIN_ACTIONS as readonly string[]).includes(action) ? ACTION_LABELS[action as AdminAction] : action;
 }
 
@@ -27,7 +34,7 @@ export function Overview({ data }: { data: AdminOverview }) {
     <div className="grid gap-10">
       <section aria-labelledby="figures-heading">
         <h2 id="figures-heading" className="sr-only">
-          Signup figures (admin)
+          Signup figures (Admin)
         </h2>
         <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Figure label="Registered" value={stats.total} />
@@ -41,19 +48,19 @@ export function Overview({ data }: { data: AdminOverview }) {
         </dl>
         {data.testerRequests ? (
           <Link to="/admin" search={{ filter: "tester_requests" }} className="eyebrow mt-4 mr-6 inline-block text-xs text-primary hover:underline">
-            Show beta requests (admin) →
+            Show beta requests (Admin) →
           </Link>
         ) : null}
         {data.pendingReviews + data.openReports ? (
           <Link to="/marketplace/review" className="eyebrow mt-4 inline-block text-xs text-primary hover:underline">
-            Open the review queue (admin) →
+            Open the review queue (Admin) →
           </Link>
         ) : null}
       </section>
 
       <section aria-labelledby="chart-heading" className="border border-border bg-card p-5 sm:p-6">
         <h2 id="chart-heading" className="eyebrow text-xs text-muted-foreground">
-          Signups per day · last 30 days UTC (admin)
+          Signups per day · last 30 days UTC (Admin)
         </h2>
         <ol
           className="mt-5 flex h-48 items-end gap-1 border-b border-border"
@@ -84,7 +91,7 @@ export function Overview({ data }: { data: AdminOverview }) {
 
       <section aria-labelledby="log-heading">
         <h2 id="log-heading" className="display text-3xl">
-          Activity log (admin)
+          Activity log (Admin)
         </h2>
         {data.log.length ? (
           <ul className="mt-4 divide-y divide-border border border-border bg-card">
@@ -92,7 +99,7 @@ export function Overview({ data }: { data: AdminOverview }) {
               <li key={item.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3 text-sm">
                 <span className="min-w-0 break-all">
                   <span className="text-muted-foreground">{item.adminEmail}</span> · {actionLabel(item.action)}{" "}
-                  <span className="font-medium">{item.targetEmail}</span>
+                  <span className="font-medium">{targetLabel(item.action, item.targetEmail)}</span>
                 </span>
                 <span className="font-mono text-xs text-muted-foreground">{formatDate(item.createdAt)}</span>
               </li>
@@ -100,7 +107,7 @@ export function Overview({ data }: { data: AdminOverview }) {
           </ul>
         ) : (
           <p className="mt-4 border border-border bg-surface p-5 text-muted-foreground">
-            Nothing yet. Suspensions, deletions, admin and beta access changes are recorded here.
+            Nothing yet. Suspensions, deletions, admin, beta and feature access changes are recorded here.
           </p>
         )}
       </section>

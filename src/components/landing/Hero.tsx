@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
-import { useAuth } from "@/components/account/AuthProvider";
+import { AdminTag } from "@/components/features/AdminTag";
+import { useFeature } from "@/components/features/useFeatures";
 import { DiscordButton, RegistrationButton } from "@/components/landing/Buttons";
 import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { SixmSnail } from "@/components/landing/SixmSnail";
@@ -13,7 +14,7 @@ const milestones = [
 ] as const;
 
 export function Hero() {
-  const { isAdmin } = useAuth();
+  const hosting = useFeature("server_hosting");
   return (
     <section aria-labelledby="hero-title" className="pt-16">
       <div className="relative isolate bg-surface">
@@ -71,12 +72,13 @@ export function Hero() {
               </div>
             ))}
           </dl>
-          {isAdmin ? (
+          {hosting.allowed ? (
             <Link
               to="/server-hosting"
               className="inline-flex items-center gap-2 border-t border-border pt-4 text-sm font-medium transition-colors hover:text-primary lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
             >
-              Host a server (admin) <ArrowUpRight aria-hidden="true" />
+              Host a server
+              <AdminTag feature="server_hosting" /> <ArrowUpRight aria-hidden="true" />
             </Link>
           ) : null}
         </div>

@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -32,7 +33,7 @@ function ServerTable({ servers, caption }: { servers: ServerSummary[]; caption: 
                   params={{ serverId: server.id }}
                   className={`${outlineButton} px-4 py-2`}
                 >
-                  Manage (admin)
+                  Manage<AdminTag feature="server_hosting" />
                 </Link>
               </td>
             </tr>
@@ -67,7 +68,7 @@ function ServersPage() {
         action={
           canCreate ? (
             <Link to="/servers/create" className={`${primaryButton} px-4 py-2.5`}>
-              Create a server (admin)
+              Create a server<AdminTag feature="server_hosting" />
             </Link>
           ) : undefined
         }
@@ -80,7 +81,7 @@ function ServersPage() {
         <div className="mt-8 max-w-xl border border-border bg-card p-6">
           <p className="text-muted-foreground">No servers yet. Register one to get its license and hosting steps.</p>
           <Link to="/servers/create" className={`${primaryButton} mt-5`}>
-            Create your first server (admin)
+            Create your first server<AdminTag feature="server_hosting" />
           </Link>
         </div>
       )}
@@ -89,7 +90,7 @@ function ServersPage() {
       {data.invitations.length ? (
         <section aria-labelledby="staff-invitations" className="mt-10">
           <h2 id="staff-invitations" className="display text-3xl">
-            Staff invitations (admin)
+            Staff invitations<AdminTag feature="server_hosting" />
           </h2>
           <ul className="mt-4 grid gap-2">
             {data.invitations.map((invitation) => (
@@ -107,7 +108,7 @@ function ServersPage() {
                       respond.mutate({ data: { id: invitation.serverId, action: "accept" } })
                     }
                   >
-                    Accept (admin)
+                    Accept<AdminTag feature="server_hosting" />
                   </button>
                   <button
                     type="button"
@@ -121,7 +122,7 @@ function ServersPage() {
                         : undefined
                     }
                   >
-                    Decline (admin)
+                    Decline<AdminTag feature="server_hosting" />
                   </button>
                 </div>
               </li>
@@ -134,7 +135,7 @@ function ServersPage() {
       {data.staffServers.length ? (
         <section aria-labelledby="staff-servers" className="mt-10">
           <h2 id="staff-servers" className="display text-3xl">
-            Servers you help run (admin)
+            Servers you help run<AdminTag feature="server_hosting" />
           </h2>
           <div className="mt-4"><ServerTable servers={data.staffServers} caption="Servers where you are staff" /></div>
         </section>

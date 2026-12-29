@@ -6,6 +6,7 @@ import { LoadingPanel, Notice } from "@/components/account/Fields";
 import { Accounts } from "@/components/admin/Accounts";
 import { BetaDraw } from "@/components/admin/BetaDraw";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { FeatureSwitches } from "@/components/admin/FeatureSwitches";
 import { Overview } from "@/components/admin/Overview";
 import { Plans } from "@/components/admin/Plans";
 import { TesterBuild } from "@/components/admin/TesterBuild";
@@ -60,11 +61,12 @@ function Panel() {
 
   return (
     <>
-      <PageHeading eyebrow="Site management" title="Signups and accounts (admin)">
+      <PageHeading eyebrow="Site management" title="Signups and accounts (Admin)">
         Everyone who has registered for early access, and the tools to manage their accounts.
       </PageHeading>
       <div className="mt-12 grid gap-14">
         <Overview data={data} />
+        <FeatureSwitches />
         <BetaDraw />
         <Accounts query={{ q: search.q ?? "", filter: search.filter ?? "all", days: search.days ?? 0, page: search.page ?? 1 }} />
         <TesterBuild />

@@ -3,10 +3,10 @@ import { HeroBackdrop } from "./HeroBackdrop";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { SixmSnail } from "./SixmSnail";
-import { upcomingSections, type UpcomingPath } from "@/lib/upcoming";
+import { FEATURES, type FeatureId } from "@/lib/features";
 
-export function ComingSoon({ path }: { path: UpcomingPath }) {
-  const { name, description } = upcomingSections[path];
+export function ComingSoon({ feature }: { feature: FeatureId }) {
+  const { name, description } = FEATURES[feature];
   return (
     <div className="flex min-h-svh flex-col">
       <SiteHeader />

@@ -1,3 +1,6 @@
+import { RequireAccount } from "@/components/marketplace/RequireAccount";
+import { FeatureGate } from "@/components/features/FeatureGate";
+import { AdminTag } from "@/components/features/AdminTag";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,23 +13,26 @@ import { LicenseReveal } from "@/components/dashboard/LicenseReveal";
 import { PlanCards } from "@/components/dashboard/PlanCards";
 import { ServerForm } from "@/components/dashboard/ServerForm";
 import { usePlans } from "@/components/dashboard/usePlans";
-import { RequireAdmin } from "@/components/account/RequireAdmin";
 import { outlineButton, primaryButton } from "@/components/marketplace/styles";
 import { createServer, getDashboard } from "@/lib/servers.functions";
 
 export const Route = createFileRoute("/servers/create")({
   staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
-  component: CreatePage,
+  component: () => (
+    <FeatureGate feature="server_hosting">
+      <CreatePage />
+    </FeatureGate>
+  ),
 });
 
 function CreatePage() {
   return (
-    <RequireAdmin>
       <DashboardShell>
-        <Create />
+        <RequireAccount reason="Sign in to register a server.">
+          <Create />
+        </RequireAccount>
       </DashboardShell>
-    </RequireAdmin>
   );
 }
 
@@ -54,7 +60,7 @@ function Create() {
             params={{ serverId: creating.data.id }}
             className={`${primaryButton} w-fit`}
           >
-            Open my server (admin)
+            Open my server<AdminTag feature="server_hosting" />
           </Link>
         </div>
       </>
@@ -70,7 +76,7 @@ function Create() {
         <DashboardHeading title="Create a server">Your {dashboard.data.planName} plan includes {dashboard.data.serverLimit} server {dashboard.data.serverLimit === 1 ? "license" : "licenses"}, already in use.</DashboardHeading>
         <p className="mt-6 max-w-xl text-muted-foreground">Plans with more servers are planned and cannot be bought yet.</p>
         <Link to="/dashboard/servers" className={`${outlineButton} mt-6`}>
-          Open my servers (admin)
+          Open my servers<AdminTag feature="server_hosting" />
         </Link>
       </>
     );
@@ -82,19 +88,19 @@ function Create() {
       <DashboardHeading title="Create a server">Register your server to get its license and hosting steps. SIXM provides the platform; you host the server yourself.</DashboardHeading>
       <section aria-labelledby="create-plan" className="mt-8">
         <h2 id="create-plan" className="display text-2xl">
-          <span className="font-mono text-sm text-primary">01</span> Plan (admin)
+          <span className="font-mono text-sm text-primary">01</span> Plan<AdminTag feature="server_hosting" />
         </h2>
         <div className="mt-4"><PlanCards selected={plan} onSelect={setPlan} /></div>
       </section>
       <section aria-labelledby="create-details" className="mt-10 max-w-4xl">
         <h2 id="create-details" className="display text-2xl">
-          <span className="font-mono text-sm text-primary">02</span> Server details (admin)
+          <span className="font-mono text-sm text-primary">02</span> Server details<AdminTag feature="server_hosting" />
         </h2>
         <div className="mt-4 border border-border bg-card p-6">
           <ServerForm
             withSlug
             planSlots={planSlots}
-            submitLabel="Register server (admin)"
+            submitLabel={<>Register server<AdminTag feature="server_hosting" /></>}
             busy={creating.isPending}
             error={creating.data && !creating.data.ok ? creating.data.error : creating.isError ? "Could not register the server. Please try again." : null}
             onSubmit={(value) => creating.mutate({ data: value })}

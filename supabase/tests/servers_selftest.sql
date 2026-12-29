@@ -11,6 +11,7 @@ declare
   f_rotate constant text := 'public.server_license_rotate(uuid,uuid,text,text)';
 begin
   create temp table t (id serial, name text, ok boolean, got text) on commit drop;
+  update public.feature_access set is_public = true; -- rolled back; closed features have their own self-test
 
   insert into t(name, ok, got) values ('three plans exist', (select count(*) from public.membership_plans where id in ('starter', 'creator', 'network')) = 3, '');
   insert into t(name, ok, got) values ('paid plans cannot be bought', (select bool_and(not purchasable) from public.membership_plans where price_cents > 0), '');

@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { Link } from "@tanstack/react-router";
 import {
   FolderInput,
@@ -63,19 +64,19 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
       <nav aria-label="Dashboard" className="grid gap-1 p-3">
         <Link to="/dashboard" activeOptions={{ exact: true }} className={item} {...close}>
           <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-          Dashboard (admin)
+          Dashboard<AdminTag feature="server_hosting" />
         </Link>
         <Link to="/dashboard/servers" className={item} {...close}>
           <Server className="h-4 w-4" aria-hidden="true" />
-          My servers (admin)
+          My servers<AdminTag feature="server_hosting" />
         </Link>
         <Link to="/servers/create" className={item} {...close}>
           <Plus className="h-4 w-4" aria-hidden="true" />
-          Create a server (admin)
+          Create a server<AdminTag feature="server_hosting" />
         </Link>
         <Link to="/fivem-import" className={item} {...close}>
           <FolderInput className="h-4 w-4" aria-hidden="true" />
-          FiveM import (admin)
+          FiveM import<AdminTag feature="developer_tools" />
         </Link>
         <Link to="/account" className={item} {...close}>
           <Settings className="h-4 w-4" aria-hidden="true" />
@@ -88,7 +89,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
             key={label}
             className="flex items-center justify-between gap-3 px-6 py-2 text-sm text-muted-foreground"
           >
-            {label} (admin) <StatusBadge status={status} />
+            {label}<AdminTag feature="server_hosting" /> <StatusBadge status={status} />
           </li>
         ))}
       </ul>
@@ -122,12 +123,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   type="button"
                   className="eyebrow inline-flex items-center gap-2 py-2 text-xs text-foreground/85 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Menu className="h-4 w-4" aria-hidden="true" /> Dashboard menu (admin)
+                  <Menu className="h-4 w-4" aria-hidden="true" /> Dashboard menu<AdminTag feature="server_hosting" />
                 </button>
               </SheetTrigger>
               <SheetContent side="left" className="w-[min(88vw,20rem)] border-border bg-card p-0">
                 <SheetHeader className="sr-only">
-                  <SheetTitle>Dashboard menu (admin)</SheetTitle>
+                  <SheetTitle>Dashboard menu<AdminTag feature="server_hosting" /></SheetTitle>
                   <SheetDescription>Your servers, scripts and account.</SheetDescription>
                 </SheetHeader>
                 <Navigation onNavigate={() => setOpen(false)} />
@@ -154,7 +155,7 @@ export function DashboardHeading({
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
       <div className="min-w-0">
         <h1 className="display text-3xl sm:text-4xl">
-          {title} <span className="text-sm font-medium text-muted-foreground">(admin)</span>
+          {title}<AdminTag feature="server_hosting" />
         </h1>
         {children ? <p className="mt-2 max-w-2xl text-muted-foreground">{children}</p> : null}
       </div>

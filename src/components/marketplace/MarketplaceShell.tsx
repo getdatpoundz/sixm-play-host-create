@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useAuth } from "@/components/account/AuthProvider";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
-import { betaSignupOnly } from "@/lib/upcoming";
+import { AdminTag } from "@/components/features/AdminTag";
 import { tabClass } from "@/components/marketplace/styles";
 
 export function MarketplaceShell({ children }: { children: ReactNode }) {
@@ -19,13 +19,8 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
         >
           <span className="hidden shrink-0 border-r border-border pr-5 text-sm text-muted-foreground sm:inline">
             Script marketplace
+            <AdminTag feature="marketplace" />
           </span>
-          {betaSignupOnly ? (
-            <Link to="/marketplace" className={tabClass}>
-              Marketplace · Coming soon
-            </Link>
-          ) : (
-            <>
               <Link
                 to="/marketplace"
                 activeOptions={{ exact: true, includeSearch: false }}
@@ -41,16 +36,14 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
                   My scripts
                 </Link>
               ) : null}
-            </>
-          )}
           {isAdmin ? (
             <Link to="/marketplace/review" className={tabClass}>
-              Review (admin)
+              Review (Admin)
             </Link>
           ) : null}
           {isAdmin ? (
             <Link to="/admin" className={tabClass}>
-              Accounts (admin)
+              Accounts (Admin)
             </Link>
           ) : null}
         </nav>
@@ -67,7 +60,7 @@ export function PageHeading({
   children,
 }: {
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   children?: ReactNode;
 }) {
   return (

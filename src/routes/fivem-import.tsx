@@ -1,17 +1,18 @@
+import { FeatureGate } from "@/components/features/FeatureGate";
+import { AdminTag } from "@/components/features/AdminTag";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ImportTool } from "@/components/importer/ImportTool";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
-import { RequireAdmin } from "@/components/account/RequireAdmin";
 
 export const Route = createFileRoute("/fivem-import")({
   staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "SIXM" }, { name: "robots", content: "noindex" }] }),
   component: () => (
-    <RequireAdmin>
+    <FeatureGate feature="developer_tools">
       <FivemImportPage />
-    </RequireAdmin>
+    </FeatureGate>
   ),
 });
 
@@ -21,7 +22,7 @@ function FivemImportPage() {
       <SiteHeader />
       <main className="mx-auto max-w-5xl px-5 pb-20 pt-28 sm:pb-24 sm:pt-32">
         <p className="marker text-sm text-secondary-text">Server tools</p>
-        <h1 className="headline mt-3 text-4xl sm:text-6xl">FiveM compatibility check (admin)</h1>
+        <h1 className="headline mt-3 text-4xl sm:text-6xl">FiveM compatibility check<AdminTag feature="developer_tools" /></h1>
         <p className="mt-4 max-w-2xl text-lg text-secondary-text">
           See which resources need changes before moving to SIXM. This check doesn’t convert, run or
           deploy files.

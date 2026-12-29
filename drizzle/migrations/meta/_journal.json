@@ -169,6 +169,13 @@
       "when": 1798453516470,
       "tag": "0023_sixm_rp_link_two_hosts",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798540477079,
+      "tag": "0024_feature_access_and_partners",
+      "breakpoints": true
     }
   ]
 }

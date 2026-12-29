@@ -1,6 +1,7 @@
-import { ComingSoon } from "@/components/landing/ComingSoon";
-import { betaSignupOnly, upcomingHead } from "@/lib/upcoming";
-import { useAuth } from "@/components/account/AuthProvider";
+import { featureHead } from "@/lib/features";
+import { FeatureGate } from "@/components/features/FeatureGate";
+import { AdminTag } from "@/components/features/AdminTag";
+import { useFeature } from "@/components/features/useFeatures";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
@@ -18,26 +19,33 @@ import { MODES, MODE_IDS, isMode, seatLine } from "@/lib/servers";
 type Search = { q?: string; mode?: string; saved?: boolean };
 
 export const Route = createFileRoute("/servers/")({
-  staticData: { sitemap: !betaSignupOnly },
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): Search => ({
     ...(typeof search["q"] === "string" && search["q"] ? { q: search["q"].slice(0, 60) } : {}),
     ...(typeof search["mode"] === "string" && search["mode"] ? { mode: search["mode"] } : {}),
     ...(search["saved"] === true || search["saved"] === "true" ? { saved: true } : {}),
   }),
-  head: () =>
-    betaSignupOnly
-      ? upcomingHead("/servers")
-      : pageHead({
+  head: ({ match }) =>
+    featureHead(
+      "server_browser",
+      match.context.features.server_browser,
+      pageHead({
           title: "SIXM Servers — Public GTA 6 Multiplayer Servers",
           description:
             "Public SIXM servers for GTA 6 (GTA VI) that are online right now. Public servers are not open yet.",
           path: "/servers",
         }),
-  component: betaSignupOnly ? () => <ComingSoon path="/servers" /> : ServersPage,
+    ),
+  component: () => (
+    <FeatureGate feature="server_browser">
+      <ServersPage />
+    </FeatureGate>
+  ),
 });
 
 function ServersPage() {
-  const { isAdmin } = useAuth();
+  const hosting = useFeature("server_hosting");
+  const docs = useFeature("documentation");
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const directory = useDirectory();
@@ -58,7 +66,7 @@ function ServersPage() {
       <SiteHeader />
       <main className="site-width pb-20 pt-28">
         <p className="marker text-sm text-secondary-text">Server directory</p>
-        <h1 className="headline mt-3 text-5xl sm:text-6xl">Public servers</h1>
+        <h1 className="headline mt-3 text-5xl sm:text-6xl">Public servers<AdminTag feature="server_browser" /></h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
           This directory shows SIXM servers while they’re connected and reporting their status.
         </p>
@@ -124,12 +132,12 @@ function ServersPage() {
                     ready.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    {isAdmin ? (
+                    {hosting.allowed ? (
                       <Link to="/server-hosting" className={primaryButton}>
-                        Host a server (admin)
+                        Host a server<AdminTag feature="server_hosting" />
                       </Link>
                     ) : null}
-                    <Link to="/docs" hash="join-server" className={outlineButton}>How joining will work</Link>
+                    {docs.allowed ? <Link to="/docs" hash="join-server" className={outlineButton}>How joining will work</Link> : null}
                   </div>
                 </>
               )}

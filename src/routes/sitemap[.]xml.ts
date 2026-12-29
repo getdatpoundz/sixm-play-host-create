@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 
+import { openSitemapPaths } from "@/lib/features";
+import { loadFeatureAccess } from "@/lib/features.server";
 import { SITE_URL } from "@/lib/seo";
 import {
   isSitemapRouteIncluded,
@@ -18,10 +20,14 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const router = await getRouterInstance();
-        const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
+        const access = await loadFeatureAccess();
+        const entries: SitemapEntry[] = openSitemapPaths(
+          sitemapStaticPaths(router),
+          access,
+        ).map((path) => ({ path }));
 
         // Approved scripts only, read as a visitor would (public key, existing read rules).
-        if (isSitemapRouteIncluded(router.routesById[SCRIPT_ROUTE])) {
+        if (access.marketplace && isSitemapRouteIncluded(router.routesById[SCRIPT_ROUTE])) {
           const { createClient } = await import("@supabase/supabase-js");
           const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
           const supabase = createClient(process.env["SUPABASE_URL"]!, key, {

@@ -117,7 +117,7 @@ function ExportButton({ query }: { query: AccountQuery }) {
         onClick={() => downloadBlob(file.blob, `sixm-signups-${new Date().toISOString().slice(0, 10)}.csv`)}
       >
         <Download className="h-4 w-4" aria-hidden="true" />
-        Download CSV ({file.count}) (admin)
+        Download CSV ({file.count}) (Admin)
       </button>
     );
   }
@@ -125,7 +125,7 @@ function ExportButton({ query }: { query: AccountQuery }) {
     <div className="flex flex-wrap items-center gap-3">
       {prepare.isError ? <span className="text-sm text-destructive">The export failed. Try again.</span> : null}
       <button type="button" disabled={prepare.isPending} className={cn(outlineButton, small)} onClick={() => prepare.mutate()}>
-        {prepare.isPending ? "Preparing…" : "Export as CSV"} (admin)
+        {prepare.isPending ? "Preparing…" : "Export as CSV"} (Admin)
       </button>
     </div>
   );
@@ -175,7 +175,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
     <section aria-labelledby="accounts-heading" className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="accounts-heading" className="display text-4xl">
-          Signups ({data.total.toLocaleString("en-GB")}) (admin)
+          Signups ({data.total.toLocaleString("en-GB")}) (Admin)
         </h2>
         <ExportButton query={query} />
       </div>
@@ -267,39 +267,39 @@ export function Accounts({ query }: { query: AccountQuery }) {
                       <div className="flex flex-wrap gap-2">
                         {row.tester === "approved" ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "revoke_tester" })}>
-                            Revoke beta (admin)
+                            Revoke beta (Admin)
                           </button>
                         ) : row.tester === "pending" ? (
                           <button type="button" disabled={change.isPending || !allowed(row, "grant_tester")} className={cn(primaryButtonFor(row), small)} onClick={() => setAsking({ row, action: "grant_tester" })}>
-                            Approve (admin)
+                            Approve (Admin)
                           </button>
                         ) : null}
                         {row.tester === "pending" ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "deny_tester" })}>
-                            Deny (admin)
+                            Deny (Admin)
                           </button>
                         ) : null}
                         {row.suspended ? (
                           <button type="button" disabled={change.isPending} className={cn(outlineButton, small)} onClick={() => change.mutate({ row, action: "reactivate" })}>
-                            Reactivate (admin)
+                            Reactivate (Admin)
                           </button>
                         ) : allowed(row, "suspend") ? (
                           <button type="button" className={cn(outlineButton, small)} onClick={() => setAsking({ row, action: "suspend" })}>
-                            Suspend (admin)
+                            Suspend (Admin)
                           </button>
                         ) : null}
                         {row.admin ? (
                           <button type="button" className={cn(outlineButton, small)} onClick={() => setAsking({ row, action: "revoke_admin" })}>
-                            Revoke admin access (admin)
+                            Revoke admin access (Admin)
                           </button>
                         ) : allowed(row, "grant_admin") ? (
                           <button type="button" className={cn(outlineButton, small)} onClick={() => setAsking({ row, action: "grant_admin" })}>
-                            Grant admin access (admin)
+                            Grant admin access (Admin)
                           </button>
                         ) : null}
                         {allowed(row, "delete") ? (
                           <button type="button" className={cn(dangerButton, small)} onClick={() => setAsking({ row, action: "delete" })}>
-                            Delete (admin)
+                            Delete (Admin)
                           </button>
                         ) : null}
                       </div>
@@ -353,7 +353,7 @@ export function Accounts({ query }: { query: AccountQuery }) {
                   className={cn(asking.action === "grant_admin" || asking.action === "grant_tester" ? primaryButton : dangerButton, small)}
                   onClick={() => change.mutate(asking)}
                 >
-                  {CONFIRM[asking.action].button} (admin)
+                  {CONFIRM[asking.action].button} (Admin)
                 </button>
               </AlertDialogFooter>
             </>

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AuthProvider } from "@/components/account/AuthProvider";
 import { RequireAdmin } from "@/components/account/RequireAdmin";
-import { visibleDocumentation } from "@/lib/documentation";
 
 const mocks = vi.hoisted(() => ({ role: vi.fn(), session: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
@@ -76,21 +75,5 @@ describe("Admin page visibility", () => {
     await screen.findByText("Restricted tools");
     expect(mocks.role).toHaveBeenCalledWith("user_id", "staff");
     expect(filter).toHaveBeenCalledWith("role", "admin");
-  });
-
-  it("keeps hosting topics separate and labelled in the paused documentation", () => {
-    const topics = (admin: boolean) =>
-      visibleDocumentation(admin).flatMap((group) => [...group.topics]);
-    const publicTopics = topics(false).map((topic) => topic.slug);
-    expect(publicTopics).toContain("join-server");
-    expect(publicTopics).toContain("publish-script");
-    const privateTopics = topics(true).filter((topic) => !publicTopics.includes(topic.slug));
-    expect(privateTopics.map((topic) => topic.slug)).toEqual([
-      "create-server",
-      "fivem-import",
-      "server-agent",
-      "networking",
-    ]);
-    for (const topic of privateTopics) expect(topic.title).toMatch(/\(admin\)$/);
   });
 });

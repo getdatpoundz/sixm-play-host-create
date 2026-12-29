@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -62,7 +63,7 @@ function ServerPage() {
       <>
         <DashboardHeading title="Server not found">This server does not exist, or your account has no access to it.</DashboardHeading>
         <Link to="/dashboard/servers" className={`${outlineButton} mt-6`}>
-          Back to my servers (admin)
+          Back to my servers<AdminTag feature="server_hosting" />
         </Link>
       </>
     );
@@ -85,7 +86,7 @@ function ServerPage() {
             aria-current={current === id ? "page" : undefined}
             className={`eyebrow shrink-0 border-b-2 px-3 py-3 text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${current === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
-            {label} (admin)
+            {label}<AdminTag feature="server_hosting" />
           </Link>
         ))}
       </nav>

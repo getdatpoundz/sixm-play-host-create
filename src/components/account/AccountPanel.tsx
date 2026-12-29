@@ -72,14 +72,14 @@ export function AccountPanel({ user }: { user: User }) {
         {isAdmin ? (
           <Card
             icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
-            title="Site management (admin)"
+            title="Site management (Admin)"
             text="Signups, accounts, beta access and script review."
           >
             <Link
               to="/admin"
               className="eyebrow inline-flex items-center justify-center bg-primary px-4 py-3 text-sm text-primary-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Open panel (admin)
+              Open panel (Admin)
             </Link>
           </Card>
         ) : null}

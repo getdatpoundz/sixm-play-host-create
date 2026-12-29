@@ -1,3 +1,4 @@
+import { AdminTag } from "@/components/features/AdminTag";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -14,7 +15,7 @@ export function AnalyticsPanel({ serverId }: { serverId: string }) {
   return (
     <section aria-labelledby="server-statistics" className="border border-border bg-card p-6">
       <p className="marker text-sm text-secondary-text">Verified agent reports · Last 7 days</p>
-      <h2 id="server-statistics" className="display mt-2 text-3xl">Server statistics (admin)</h2>
+      <h2 id="server-statistics" className="display mt-2 text-3xl">Server statistics<AdminTag feature="server_hosting" /></h2>
       <p className="mt-3 max-w-2xl text-muted-foreground">One sample per five-minute interval, grouped by hour in UTC. Missing hours mean no reports, not zero players. This is not uptime or a count of unique players. Separate rooms are never added together.</p>
       {rows.length ? <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[40rem] text-right text-sm [&_tr>:first-child]:text-left">
         <caption className="sr-only">Hourly server reports in UTC</caption>

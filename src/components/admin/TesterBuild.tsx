@@ -73,7 +73,7 @@ export function TesterBuild() {
     <section aria-labelledby="tester-build-heading" className="grid gap-5">
       <div>
         <h2 id="tester-build-heading" className="display text-4xl">
-          Tester build (admin)
+          Tester build (Admin)
         </h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           The private file approved testers download from the tester page. It is never public; each download
@@ -82,7 +82,7 @@ export function TesterBuild() {
       </div>
       <ReleasePublisher release={data?.release ?? null} loaded={Boolean(data)} />
       <div className="grid gap-4 border border-border bg-card p-5 sm:p-6">
-        <h3 className="display text-2xl">Fallback build 0.20.5 (admin)</h3>
+        <h3 className="display text-2xl">Fallback build 0.20.5 (Admin)</h3>
         <p className="text-sm text-muted-foreground">
           Offered on the tester page only while no signed update is active. It stays in private storage either way.
         </p>
@@ -134,7 +134,7 @@ export function TesterBuild() {
                 : data?.fileReady
                   ? "Replace build file"
                   : "Upload build file"}{" "}
-            (admin)
+            (Admin)
           </label>
           <p className="text-sm text-muted-foreground">Name, size and checksum are verified before anything is sent.</p>
         </div>
@@ -239,7 +239,7 @@ function ReleasePublisher({ release, loaded }: { release: ReleaseInfo | null; lo
   return (
     <div className="grid gap-5 border border-border bg-card p-5 sm:p-6">
       <div>
-        <h3 className="display text-2xl">Automatic update (admin)</h3>
+        <h3 className="display text-2xl">Automatic update (Admin)</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           Choose the release ZIP and its signed manifest. Both are checked here and again on the server before the
           release becomes active. Published files are kept and cannot be replaced.
@@ -316,7 +316,7 @@ function ReleasePublisher({ release, loaded }: { release: ReleaseInfo | null; lo
           : phase === "activating"
             ? "Verifying and activating…"
             : "Publish update"}{" "}
-        (admin)
+        (Admin)
       </button>
     </div>
   );
